@@ -71,6 +71,21 @@ h3{font-family:var(--hfont);font-weight:700;font-size:20px;line-height:1.4;lette
 .guiaCartaTxt p{margin:0 0 7px}
 .guiaCartaTxt p:last-child{margin-bottom:0}
 @media(max-width:380px){.guiaCarta{grid-template-columns:88px minmax(0,1fr);gap:11px}}
+.sigilosGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 4px;white-space:normal}
+.sigiloBtn{padding:10px 6px 9px;border-radius:16px;text-align:center;background:color-mix(in srgb,var(--card) 82%,var(--bg))}
+.sigiloBtn[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 55%,transparent),0 8px 20px #0005}
+.sigiloBtn svg{width:74px;max-width:100%;height:auto;display:block;margin:0 auto}
+.sigiloBtn b{display:block;font-size:14.5px;line-height:1.25;margin-top:5px}
+.sigiloBtn span{display:block;font-size:11.5px;line-height:1.3;color:var(--mut);margin-top:2px}
+.sigiloGrande{max-width:172px;margin:10px auto 2px;text-align:center;white-space:normal}
+.sigiloGrande svg,.sigiloGrande img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 16px #0007)}
+.sigiloGrande figcaption{font-size:13.5px;line-height:1.4;color:var(--mut);margin-top:7px}
+.sigiloGrande figcaption b{display:block;color:var(--ink);font-size:15px}
+.sigiloSvg .fondo{fill:#2A2145;stroke:#E2C487;stroke-width:2.2}
+.sigiloSvg .anillo{fill:none;stroke:#F98093;stroke-width:1.1;opacity:.7}
+.sigiloSvg .grueso{stroke:#F2C14E;stroke-width:4.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.canvasSigilo{display:block;width:min(240px,80vw);height:auto;aspect-ratio:1;margin:10px auto;background:#2A2145;border:1.5px dashed var(--ac);border-radius:18px;touch-action:none;cursor:crosshair}
+@media(max-width:380px){.sigilosGrid{gap:8px}.sigiloBtn svg{width:64px}}
 .pagoDestacado{flex:1 1 100%;position:relative;margin:14px 0 6px}
 .pagoDestacado .etiqueta{position:absolute;top:-13px;left:14px;z-index:1;background:var(--bg);color:var(--ac);border:1.5px solid var(--ac);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800;letter-spacing:.06em}
 .pagoAnual{display:block;text-align:center;font-size:20px;font-weight:800;line-height:1.35;padding:18px 16px;border-radius:18px;border:2px solid var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent),0 10px 24px #0006;animation:saltoSuave 1.6s ease-in-out infinite;transform-origin:center}
@@ -284,15 +299,44 @@ return card(el('b',{textContent:'🔮 Historial de cartas del día'}),
 h.length?'\n'+h.map(r=>String(r.fecha||'').split('-').reverse().join('/')+' · '+r.desc.replace('Carta del día: ','')).join('\n'):'\nTu carta de hoy se guarda aquí automáticamente.')}
 
 const DEIDADES=[
-{id:'lilith',nombre:'Lilith',emoji:'🦉',quien:'Figura antigua asociada en la práctica moderna con la autonomía, los límites y la sombra personal.',rige:'Autonomía, deseo consciente, límites, trabajo de sombra y recuperación del poder personal.',simbolos:'Luna menguante, búho, serpiente y espejo.',colores:'Negro, rojo vino y dorado.',ofrendas:'Vela roja o negra, flores rojas, chocolate amargo y un espejo limpio.',dia:'Lunes o luna menguante, según tu práctica.',acercamiento:'Acércate con honestidad y límites claros: nombra lo que ya no aceptas y una acción concreta para sostenerlo.'},
-{id:'hecate',nombre:'Hécate',emoji:'🗝️',quien:'Diosa griega de las encrucijadas, los umbrales, la noche y la magia.',rige:'Decisiones, protección, intuición, caminos que se abren y cierres necesarios.',simbolos:'Llaves, antorchas, perros y luna.',colores:'Negro, morado y plata.',ofrendas:'Vela, miel, huevos, una llave simbólica e incienso.',dia:'Sábado o luna nueva.',acercamiento:'Pide claridad en una encrucijada concreta y deja una ofrenda sencilla con respeto, sin prometer lo que no cumplirás.'},
-{id:'freya',nombre:'Freya',emoji:'🌹',quien:'Diosa nórdica del amor, la belleza, la fertilidad y la magia seiðr.',rige:'Amor propio, placer, creatividad, deseo y valentía para elegir.',simbolos:'Gatos, collar Brísingamen, halcón y flores.',colores:'Rosa, dorado y verde.',ofrendas:'Flores, miel, fresas y una vela rosa o dorada.',dia:'Viernes.',acercamiento:'Honra tu cuerpo y tu deseo sin vergüenza: una ofrenda bella y un gesto real de cuidado hacia ti.'},
-{id:'isis',nombre:'Isis',emoji:'🪽',quien:'Diosa egipcia de la maternidad, la magia, la protección y la sabiduría.',rige:'Protección, duelo, sanación simbólica, intuición y renacimiento.',simbolos:'Alas, ankh, trono y flor de loto.',colores:'Blanco, dorado y azul.',ofrendas:'Flores blancas, agua limpia, incienso y una vela blanca.',dia:'Lunes o cuando necesites consuelo y claridad.',acercamiento:'Llega con una petición clara y paciencia: agradece, ofrece agua o flores y escucha antes de pedir más.'},
-{id:'brigid',nombre:'Brigid',emoji:'🔥',quien:'Diosa celta del fuego, la poesía, la herrería y la sanación.',rige:'Creatividad, inspiración, hogar, oficio y recuperación.',simbolos:'Llama, cruz de Brigid, pozo y cisne.',colores:'Blanco, rojo y dorado.',ofrendas:'Vela, pan, leche, flores y un poema escrito por ti.',dia:'Imbolc (1 de febrero) o miércoles.',acercamiento:'Enciende una vela con intención y crea algo con tus manos: su fuego también es trabajo constante.'},
-{id:'santa-muerte',nombre:'Santa Muerte',emoji:'💀',quien:'Devoción popular mexicana asociada con la protección, la justicia y el tránsito entre ciclos.',rige:'Protección, justicia, cierres, duelo y caminos difíciles.',simbolos:'Guadaña, globo, balanza y veladoras de colores.',colores:'Blanco, negro, rojo o dorado según la petición.',ofrendas:'Agua, flores, pan, dulces y una veladora.',dia:'1 y 2 de noviembre, o tu día de devoción personal.',acercamiento:'Trátala con respeto y palabra cumplida: pide con claridad, agradece y no prometas ofrendas que no darás.'},
-{id:'otra',nombre:'Otra deidad',emoji:'✨',quien:'Tu deidad personal o de tu tradición. Escribe su nombre y completa tu relación en tu diario.',rige:'Lo que rige en tu tradición: anótalo en tus señales y sueños.',simbolos:'Los símbolos propios de tu práctica.',colores:'Los colores de tu altar.',ofrendas:'Ofrendas sencillas y respetuosas según tu tradición.',dia:'El día que tu práctica indique.',acercamiento:'Investiga su historia y su cultura, pide permiso con respeto y construye constancia antes que exigencias.'}];
+{id:'lilith',nombre:'Lilith',sigilo:'Luna Negra',emoji:'🦉',quien:'Figura antigua asociada en la práctica moderna con la autonomía, los límites y la sombra personal.',rige:'Autonomía, deseo consciente, límites, trabajo de sombra y recuperación del poder personal.',simbolos:'Luna menguante, búho, serpiente y espejo.',colores:'Negro, rojo vino y dorado.',ofrendas:'Vela roja o negra, flores rojas, chocolate amargo y un espejo limpio.',dia:'Lunes o luna menguante, según tu práctica.',acercamiento:'Acércate con honestidad y límites claros: nombra lo que ya no aceptas y una acción concreta para sostenerlo.'},
+{id:'hecate',nombre:'Hécate',sigilo:'Strophalos, su rueda',emoji:'🗝️',quien:'Diosa griega de las encrucijadas, los umbrales, la noche y la magia.',rige:'Decisiones, protección, intuición, caminos que se abren y cierres necesarios.',simbolos:'Llaves, antorchas, perros y luna.',colores:'Negro, morado y plata.',ofrendas:'Vela, miel, huevos, una llave simbólica e incienso.',dia:'Sábado o luna nueva.',acercamiento:'Pide claridad en una encrucijada concreta y deja una ofrenda sencilla con respeto, sin prometer lo que no cumplirás.'},
+{id:'freya',nombre:'Freya',sigilo:'Fehu y Brísingamen',emoji:'🌹',quien:'Diosa nórdica del amor, la belleza, la fertilidad y la magia seiðr.',rige:'Amor propio, placer, creatividad, deseo y valentía para elegir.',simbolos:'Gatos, collar Brísingamen, halcón y flores.',colores:'Rosa, dorado y verde.',ofrendas:'Flores, miel, fresas y una vela rosa o dorada.',dia:'Viernes.',acercamiento:'Honra tu cuerpo y tu deseo sin vergüenza: una ofrenda bella y un gesto real de cuidado hacia ti.'},
+{id:'isis',nombre:'Isis',sigilo:'Tyet, nudo de Isis',emoji:'🪽',quien:'Diosa egipcia de la maternidad, la magia, la protección y la sabiduría.',rige:'Protección, duelo, sanación simbólica, intuición y renacimiento.',simbolos:'Alas, ankh, trono y flor de loto.',colores:'Blanco, dorado y azul.',ofrendas:'Flores blancas, agua limpia, incienso y una vela blanca.',dia:'Lunes o cuando necesites consuelo y claridad.',acercamiento:'Llega con una petición clara y paciencia: agradece, ofrece agua o flores y escucha antes de pedir más.'},
+{id:'brigid',nombre:'Brigid',sigilo:'Cruz de Brigid',emoji:'🔥',quien:'Diosa celta del fuego, la poesía, la herrería y la sanación.',rige:'Creatividad, inspiración, hogar, oficio y recuperación.',simbolos:'Llama, cruz de Brigid, pozo y cisne.',colores:'Blanco, rojo y dorado.',ofrendas:'Vela, pan, leche, flores y un poema escrito por ti.',dia:'Imbolc (1 de febrero) o miércoles.',acercamiento:'Enciende una vela con intención y crea algo con tus manos: su fuego también es trabajo constante.'},
+{id:'santa-muerte',nombre:'Santa Muerte',sigilo:'Guadaña y reloj de arena',emoji:'💀',quien:'Devoción popular mexicana asociada con la protección, la justicia y el tránsito entre ciclos.',rige:'Protección, justicia, cierres, duelo y caminos difíciles.',simbolos:'Guadaña, globo, balanza y veladoras de colores.',colores:'Blanco, negro, rojo o dorado según la petición.',ofrendas:'Agua, flores, pan, dulces y una veladora.',dia:'1 y 2 de noviembre, o tu día de devoción personal.',acercamiento:'Trátala con respeto y palabra cumplida: pide con claridad, agradece y no prometas ofrendas que no darás.'},
+{id:'otra',nombre:'Otra deidad',sigilo:'Luna y estrella',emoji:'✨',quien:'Tu deidad personal o de tu tradición. Escribe su nombre y completa tu relación en tu diario.',rige:'Lo que rige en tu tradición: anótalo en tus señales y sueños.',simbolos:'Los símbolos propios de tu práctica.',colores:'Los colores de tu altar.',ofrendas:'Ofrendas sencillas y respetuosas según tu tradición.',dia:'El día que tu práctica indique.',acercamiento:'Investiga su historia y su cultura, pide permiso con respeto y construye constancia antes que exigencias.'}];
 const deidadActual=()=>DEIDADES.find(d=>d.id===db.deidadId)||DEIDADES[0];
 const nombreDeidad=()=>db.deidadId==='otra'&&db.deidadOtra?db.deidadOtra:deidadActual().nombre;
+
+function arteSigilo(id){
+const base='<circle class="fondo" cx="60" cy="60" r="54"/><circle class="anillo" cx="60" cy="60" r="47.5"/>';
+if(id==='lilith')return base+'<path class="l" d="M72 22a24.5 24.5 0 0 0 0 42 21 21 0 0 1 0-42Z"/><path class="grueso" d="M60 66v38M46 86h28"/>'+star(90,30,5,'fb2')+star(30,92,4,'fp2');
+if(id==='hecate'){const brazo='<path class="l" d="M25 43a38 38 0 0 1 70 0"/><path class="p" d="M34 58a28 28 0 0 1 52 0"/><path class="b" d="M60 15v13"/>';return base+'<g>'+brazo+'</g><g transform="rotate(120 60 60)">'+brazo+'</g><g transform="rotate(240 60 60)">'+brazo+'</g><circle class="l" cx="60" cy="60" r="15"/><path class="b" d="M60 45q11 13 0 30-11-17 0-30Z"/><circle class="f" cx="60" cy="63" r="4.5"/>'}
+if(id==='freya')return base+'<path class="p" d="M27 50Q14 38 18 20q5 11 15 16M93 50q13-12 9-30-5 11-15 16"/><path class="grueso" d="M48 24v58M48 38l26-15M48 58l26-15"/><path class="b" d="M29 72a40 40 0 0 0 62 0"/><circle class="fb2" cx="35" cy="86" r="3.4"/><circle class="fp2" cx="47" cy="93" r="3.4"/><circle class="f" cx="60" cy="96" r="4"/><circle class="fp2" cx="73" cy="93" r="3.4"/><circle class="fb2" cx="85" cy="86" r="3.4"/>'+star(60,18,5,'fb2');
+if(id==='isis')return base+'<path class="p" d="M47 52Q28 35 13 43q12 3 17 11-11-1-17 5 15 9 34 2M73 52q19-17 34-9-12 3-17 11 11-1 17 5-15 9-34 2"/><path class="l" d="M41 27q19-15 38 0"/><circle class="f" cx="60" cy="18" r="6"/><ellipse class="l" cx="60" cy="39" rx="11" ry="16"/><path class="l" d="M37 56h46M42 56v27q0 9 9 9M78 56v27q0 9-9 9M60 54v48"/><rect class="b" x="49" y="51" width="22" height="10" rx="3"/>';
+if(id==='brigid')return base+'<path class="l" d="M53 13h14v94H53zM13 53h94v14H13z"/><path class="p" d="M60 13v94M13 60h94M46 13h28M46 107h28M13 46v28M107 46v28"/><rect class="b" x="44" y="44" width="32" height="32"/><rect class="p" x="50" y="50" width="20" height="20"/><path class="fb2" d="M60 49q9 10 0 22-9-12 0-22Z"/><circle class="f" cx="60" cy="64" r="3.6"/>';
+if(id==='santa-muerte')return base+'<path class="l" d="M90 15L43 105"/><path class="b" d="M90 15Q59 4 36 27q27-8 48 2-3-8 6-14Z"/><path class="l" d="M37 62a23 27 0 0 1 46 0l-5 22H42Z"/><ellipse class="fondo" cx="60" cy="55" rx="17" ry="20"/><circle class="fb2" cx="53" cy="54" r="4.2"/><circle class="fb2" cx="67" cy="54" r="4.2"/><path class="p" d="M60 60l-4 8h8Z"/><path class="l" d="M50 78v-7M56 78v-7M62 78v-7M68 78v-7"/><path class="p" d="M82 76h22M82 102h22M86 76q7 13 0 26M100 76q-7 13 0 26"/><path class="f" d="M88 96h10l-5-7Z"/><path class="b" d="M16 82h24M28 82v18M16 82l-5 11h10ZM40 82l-5 11h10Z"/>';
+return base+'<circle class="p" cx="60" cy="60" r="38" stroke-dasharray="2 7"/><path class="l" d="M64 32a27 27 0 0 0 0 48 24 24 0 0 1 0-48Z"/>'+star(82,40,11,'fb2')+star(34,88,5,'fp2')+star(88,84,4,'fp2')}
+const svgSigilo=d=>'<svg class="tv sigiloSvg" viewBox="0 0 120 120" role="img" aria-label="Sigilo de '+(d.id==='otra'?nombreDeidad().replace(/["<>]/g,''):d.nombre)+'">'+arteSigilo(d.id)+'</svg>';
+function sigiloVisual(d){
+const fig=el('figure',{className:'sigiloGrande'});
+if(d.id==='otra'&&db.deidadSigiloPropio){const img=el('img',{src:db.deidadSigiloPropio,alt:'Sigilo de '+nombreDeidad()});fig.append(img)}
+else{const arte=el('div',{});arte.innerHTML=svgSigilo(d);fig.append(arte)}
+fig.append(el('figcaption',{},el('b',{textContent:'Sigilo de '+(d.id==='otra'?nombreDeidad():d.nombre)}),d.id==='otra'&&db.deidadSigiloPropio?'Dibujado por ti':d.sigilo));
+return fig}
+function sigiloPropioEditor(){
+const lienzo=el('canvas',{className:'canvasSigilo',width:520,height:520});lienzo.setAttribute('aria-label','Dibuja el sigilo de tu deidad');
+const ctx=lienzo.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=9;ctx.strokeStyle='#F2C14E';
+if(db.deidadSigiloPropio){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,520,520);img.src=db.deidadSigiloPropio}
+let dibujando=false,trazo=false,ultimo=null;
+const punto=e=>{const r=lienzo.getBoundingClientRect();return[(e.clientX-r.left)*520/r.width,(e.clientY-r.top)*520/r.height]};
+lienzo.addEventListener('pointerdown',e=>{e.preventDefault();lienzo.setPointerCapture(e.pointerId);dibujando=true;ultimo=punto(e);ctx.beginPath();ctx.moveTo(...ultimo);ctx.lineTo(ultimo[0]+.1,ultimo[1]+.1);ctx.stroke();trazo=true});
+lienzo.addEventListener('pointermove',e=>{if(!dibujando)return;const p=punto(e);ctx.beginPath();ctx.moveTo(...ultimo);ctx.lineTo(...p);ctx.stroke();ultimo=p});
+const soltar=()=>{if(!dibujando)return;dibujando=false;if(trazo){db.deidadSigiloPropio=lienzo.toDataURL('image/png');save()}};
+lienzo.addEventListener('pointerup',soltar);lienzo.addEventListener('pointercancel',soltar);
+return el('div',{},el('b',{textContent:'Dibuja su sigilo'}),'\nTraza con tu dedo o el cursor; se guarda solo al soltar y viaja en tu respaldo.',lienzo,
+db.deidadSigiloPropio?el('div',{className:'acts'},btn('Borrar mi sigilo',()=>{if(confirm('¿Borrar el sigilo que dibujaste?')){delete db.deidadSigiloPropio;save();render()}})):'')}
 function deidadView(){
 const d=deidadActual();
 const sel=el('select',{onchange:()=>{db.deidadId=sel.value;save();render()}},...DEIDADES.map(x=>new Option(x.nombre,x.id)));
@@ -302,10 +346,12 @@ const tipo=el('select',{},new Option('Señal','Señal'),new Option('Sueño','Sue
 const fecha=el('input',{type:'date',value:today()});
 const texto=el('textarea',{rows:4,placeholder:'Qué viste, soñaste o sentiste…'});
 const entradas=db.diario.filter(r=>String(r.id||'').startsWith('deidad-')).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
-return [card(el('b',{textContent:'🔱 Mi deidad'}),'\n¿Con quién vas a trabajar? Tu elección se guarda en tu respaldo.',
-el('label',{},'Deidad de trabajo',sel),d.id==='otra'?el('label',{},'Su nombre',otra):''),
-card(el('b',{textContent:d.emoji+' '+(d.id==='otra'?nombreDeidad():d.nombre)}),
-'\nQuién es: '+d.quien+'\nQué rige: '+d.rige+'\nSímbolos: '+d.simbolos+'\nColores: '+d.colores+'\nOfrendas: '+d.ofrendas+'\nDía: '+d.dia+'\nCómo acercarte: '+d.acercamiento+'\n\nLas tradiciones varían: investiga, respeta su cultura y no tomes esto como promesa de resultados.'),
+const sigilos=el('div',{className:'sigilosGrid'},...DEIDADES.map(x=>{const arte=el('div',{});arte.innerHTML=svgSigilo(x);const b=el('button',{type:'button',className:'sigiloBtn',onclick:()=>{db.deidadId=x.id;save();render()}},arte,el('b',{textContent:x.id==='otra'?nombreDeidad():x.nombre}),el('span',{textContent:x.sigilo}));b.setAttribute('aria-pressed',String(x.id===d.id));b.setAttribute('aria-label','Trabajar con '+(x.id==='otra'?nombreDeidad():x.nombre));return b}));
+return [card(el('b',{textContent:'🔱 Mi deidad'}),'\n¿Con quién vas a trabajar? Elige su sigilo; tu elección se guarda en tu respaldo.',
+el('label',{},'Deidad de trabajo',sel),sigilos,d.id==='otra'?el('label',{},'Su nombre',otra):''),
+card(el('b',{textContent:d.id==='otra'?nombreDeidad():d.nombre}),sigiloVisual(d),
+'\nQuién es: '+d.quien+'\nQué rige: '+d.rige+'\nSímbolos: '+d.simbolos+'\nColores: '+d.colores+'\nOfrendas: '+d.ofrendas+'\nDía: '+d.dia+'\nCómo acercarte: '+d.acercamiento+'\n\nLas tradiciones varían: investiga, respeta su cultura y no tomes esto como promesa de resultados.',
+d.id==='otra'?sigiloPropioEditor():''),
 card(el('b',{textContent:'🔮 Señales y sueños con '+nombreDeidad()}),
 el('label',{},'Tipo',tipo),el('label',{},'Fecha',fecha),el('label',{},'Registro',texto),
 el('div',{className:'acts'},btn('Guardar en mi diario',()=>{
