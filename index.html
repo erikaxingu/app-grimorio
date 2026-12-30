@@ -1,0 +1,72 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Grimorio"><title>Mi Grimorio</title>
+<style>
+:root{--bg:#161024;--card:#221a38;--ink:#f3ecff;--mut:#b9abd6;--ac:#d9b45b;color-scheme:dark}
+[data-t=rosa]{--bg:#2a1220;--card:#3c1b2f;--ac:#f0a6c4}[data-t=bosque]{--bg:#0e1c17;--card:#172b23;--ac:#a9d18e}[data-t=pergamino]{--bg:#f5ecd9;--card:#fffaf0;--ink:#382a1c;--mut:#705d47;--ac:#80522b;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{font:700 25px Georgia,serif;color:var(--ac);text-align:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 4px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}main,nav,footer{max-width:560px;margin:auto}main{padding:0 12px}
+button,.btn,input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:14px;padding:10px 12px}
+nav button{font-size:11.5px;padding:8px 2px}nav span{display:block;font-size:22px}.pri,nav [aria-current=true]{background:var(--ac);color:var(--bg);font-weight:700}
+input,select,textarea{display:block;width:100%}label{display:block;margin:10px 0}.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+.big{font-size:42px;text-align:center}.acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;white-space:normal}.btn{text-decoration:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{padding:4px 0;font-size:13px;min-height:48px}
+h3{font-family:Georgia,serif;color:var(--ac)}dialog{width:min(500px,94vw);background:var(--bg);color:var(--ink);border:1px solid var(--ac);border-radius:20px}dialog::backdrop{background:#000a}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:24px 16px 80px}
+</style></head><body><header id="h"></header><nav id="nav"></nav><main id="m"></main>
+<footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.<br>Creado por Erika Xingu · InterData.mx</footer><dialog id="d"></dialog>
+<script>
+const $=s=>document.querySelector(s),KEY='grimorio_v1';
+const T=['desc','Título'],N=['notas','Notas','area'],F=['fecha','Fecha','date'];
+const S={grimorio:['Grimorio','📖',[T,['intencion','Intención',['Protección','Amor propio','Abundancia','Limpieza','Sanación emocional','Otra']],['luna','Fase lunar',['Cualquiera','Luna nueva','Creciente','Luna llena','Menguante']],['materiales','Materiales','area'],['notas','Pasos y resultado','area']]],
+altar:['Altar','🕯️',[['desc','Artículo'],['tipo','Tipo',['Vela','Hierba','Cristal','Incienso','Herramienta','Otro']],['hay','¿Cuánto hay?',['Suficiente','Queda poco','Se acabó']],N]],
+saberes:['Saberes','🌿',[T,N]],
+diario:['Diario','🔮',[T,['tipo','Tipo',['Tarot','Sueño','Intención','Reflexión']],F,N]],
+consultas:['Consultas','💌',[['desc','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],F,['hora','Hora','time'],['servicio','Servicio'],['precio','Precio ($)','number'],['pago','Pago',['Pendiente','Pagado']],N]]};
+const starter=()=>({grimorio:[
+{id:'r1',desc:'Intención de luna nueva',intencion:'Abundancia',luna:'Luna nueva',materiales:'Papel, pluma y una vela',notas:'Respira hondo, escribe tres intenciones en presente y léelas en voz alta. Anota una acción para cada una.'},
+{id:'r2',desc:'Soltar en luna menguante',intencion:'Limpieza',luna:'Menguante',materiales:'Papel y pluma',notas:'Escribe lo que quieres dejar ir, rompe el papel y deséchalo. Cierra con tres respiraciones.'},
+{id:'r3',desc:'Espejo de amor propio',intencion:'Amor propio',luna:'Cualquiera',materiales:'Un espejo',notas:'Mírate y di tres cosas que agradeces de ti.'}],
+altar:[],diario:[],consultas:[],
+saberes:[['Colores de velas','Blanca: claridad y calma\nRosa: cariño\nVerde: crecimiento\nDorada: abundancia\nNegra: cierre y protección\nMorada: intuición'],['Hierbas','Romero: protección y memoria\nLavanda: calma\nCanela: prosperidad\nRuda: resguardo\nAlbahaca: armonía'],['Cristales','Cuarzo blanco: claridad\nCuarzo rosa: amor propio\nAmatista: intuición\nCitrino: alegría\nTurmalina negra: protección'],['Días de la semana','Lunes: intuición\nMartes: valor\nMiércoles: comunicación\nJueves: expansión\nViernes: amor\nSábado: límites\nDomingo: éxito']].map((x,i)=>({id:'s'+i,desc:x[0],notas:x[1]}))});
+let db,locked=false,view='inicio';
+const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
+try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):starter();if(!valid(db))throw 0}catch{db=starter();locked=true;alert('No se pudieron leer tus datos. No se guardará nada para no sobrescribirlos.')}
+function save(){if(locked)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo.')}}
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
+const card=(...k)=>el('div',{className:'card'},...k),h3=t=>el('h3',{textContent:t});
+const iso=d=>d.toLocaleDateString('sv'),today=()=>iso(new Date());
+let cm=today().slice(0,7),sel=today();
+const PH=[['🌑','Luna nueva','Sembrar intenciones'],['🌒','Creciente','Dar el primer paso'],['🌓','Cuarto creciente','Decidir y actuar'],['🌔','Gibosa creciente','Afinar detalles'],['🌕','Luna llena','Celebrar y agradecer'],['🌖','Gibosa menguante','Compartir lo aprendido'],['🌗','Cuarto menguante','Soltar'],['🌘','Menguante','Descansar y limpiar']];
+function moon(date){const days=(new Date(date+'T12:00')-Date.UTC(2000,0,6,18,14))/864e5,age=((days%29.530588853)+29.530588853)%29.530588853;return PH[Math.round(age/29.530588853*8)%8]}
+const SB=[['02-01','Imbolc'],['03-20','Ostara'],['05-01','Beltane'],['06-21','Litha'],['08-01','Lughnasadh'],['09-22','Mabon'],['10-31','Samhain'],['12-21','Yule']];
+const sabbat=d=>{const i=SB.findIndex(s=>s[0]===d.slice(5));return i<0?'':SB[(i+(db.sur?4:0))%8][1]};
+function nextSabbat(){const d=new Date();d.setHours(12,0,0,0);for(let i=0;i<370;i++){const s=sabbat(iso(d));if(s)return s+(i?' en '+i+(i===1?' día':' días'):' es hoy');d.setDate(d.getDate()+1)}}
+const TAROT='El Loco:comienzo y confianza|El Mago:usa tus recursos|La Sacerdotisa:escucha tu intuición|La Emperatriz:cuida y crea|El Emperador:pon orden|El Sumo Sacerdote:aprende y honra tus valores|Los Enamorados:elige con el corazón|El Carro:avanza con dirección|La Fuerza:valor suave|El Ermitaño:busca silencio|La Rueda de la Fortuna:todo cambia|La Justicia:equilibrio y honestidad|El Colgado:mira distinto|La Muerte:cierre y transformación|La Templanza:paciencia y medida|El Diablo:revisa tus ataduras|La Torre:cambio que sacude|La Estrella:esperanza|La Luna:lo que aún no está claro|El Sol:alegría y claridad|El Juicio:despierta a tu llamado|El Mundo:ciclo completo'.split('|');
+function form(k,r){const inputs={};
+const fields=S[k][2].map(([f,l,t])=>{const i=Array.isArray(t)?el('select',{},...t.map(x=>new Option(x,x))):el(t==='area'?'textarea':'input');if(i.tagName==='INPUT')i.type=t||'text';if(i.tagName==='TEXTAREA')i.rows=4;
+if(r[f]!=null)i.value=r[f];else if(f==='fecha')i.value=today();i.required=f==='desc'||f==='fecha';inputs[f]=i;return el('label',{},l,i)});
+$('#d').replaceChildren(el('form',{onsubmit:e=>{e.preventDefault();const n={...r,id:r.id||Date.now().toString(36)};for(const f in inputs)n[f]=inputs[f].value;const i=db[k].findIndex(x=>x.id===n.id);i<0?db[k].push(n):db[k][i]=n;save();$('#d').close();render()}},h3(S[k][0]),...fields,el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),btn('Cancelar',()=>$('#d').close()))));$('#d').showModal()}
+function item(k,r){const lines=S[k][2].filter(([f])=>f!=='desc'&&r[f]).map(([f,l])=>l+': '+r[f]);
+const tel=(r.tel||'').replace(/\D/g,'');
+return card(el('b',{textContent:r.desc}),'\n'+lines.join('\n'),el('div',{className:'acts'},tel?el('a',{className:'btn',textContent:'WhatsApp',target:'_blank',rel:'noopener',href:'https://wa.me/'+(tel.length===10?'52':'')+tel+'?text='+encodeURIComponent('Hola '+r.desc+', te confirmo tu consulta del '+r.fecha+(r.hora?' a las '+r.hora:'')+'.')}):'',btn('Editar',()=>form(k,r)),btn('Borrar',()=>{if(confirm('¿Borrar este registro?')){db[k]=db[k].filter(x=>x!==r);save();render()}})))}
+function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),theme=el('select',{},...[['','Noche y oro'],['rosa','Rosa místico'],['bosque','Bosque'],['pergamino','Pergamino']].map(([v,t])=>new Option(t,v))),sur=el('select',{},new Option('Norte (México)',''),new Option('Sur','1'));theme.value=db.tema||'';sur.value=db.sur?'1':'';
+const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
+$('#d').replaceChildren(h3('Mi espacio'),el('label',{},'Tu nombre de bruja',name),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
+btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'mi-grimorio-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
+btn('Guardar',()=>{db.nombre=name.value.trim();db.tema=theme.value;db.sur=!!sur.value;save();$('#d').close();render()},'pri'));$('#d').showModal()}
+function home(){const m=moon(today()),n=[...today().replace(/-/g,'')].reduce((a,c)=>a*31+ +c,7)%22,[name,text]=TAROT[n].split(':');
+const [y,mo]=cm.split('-').map(Number),first=(new Date(y,mo-1,1).getDay()+6)%7,len=new Date(y,mo,0).getDate();
+const move=k=>{cm=iso(new Date(y,mo-1+k,1)).slice(0,7);sel=cm+'-01';render()};
+const grid=el('div',{className:'cal'},...['L','M','M','J','V','S','D'].map(x=>el('b',{textContent:x})),...Array.from({length:first},()=>el('span')));
+for(let i=1;i<=len;i++){const d=cm+'-'+String(i).padStart(2,'0'),mark=sabbat(d)?'✨':db.consultas.some(c=>c.fecha===d)?'💌':moon(d)[0];const b=btn('',()=>{sel=d;render()},d===sel?'pri':'');b.append(String(i),el('br'),mark);grid.append(b)}
+const sm=moon(sel);
+return [card(el('div',{className:'big',textContent:m[0]}),m[1]+': '+m[2].toLowerCase()+'\nPróximo sabbat: '+nextSabbat()),card(el('b',{textContent:'Carta del día: '+name}),'\n'+text),
+el('div',{className:'acts'},btn('‹',()=>move(-1)),el('b',{textContent:new Date(y,mo-1,1).toLocaleDateString('es-MX',{month:'long',year:'numeric'})}),btn('›',()=>move(1))),grid,
+card(sel.split('-').reverse().join('/')+' · '+sm[0]+' '+sm[1]+(sabbat(sel)?'\n✨ '+sabbat(sel):'')),...db.consultas.filter(c=>c.fecha===sel).map(c=>item('consultas',c))]}
+function render(){document.documentElement.dataset.t=db.tema||'';$('#h').textContent=db.nombre?'Grimorio de '+db.nombre:'Mi Grimorio';
+const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['ajustes','Mi espacio','⚙️'],];
+$('#nav').replaceChildren(...tabs.map(([k,t,i])=>{const b=btn('',()=>{if(k==='ajustes')return settings();view=k;render()});b.append(el('span',{textContent:i}),t);b.setAttribute('aria-current',k===view);return b}));
+$('#m').replaceChildren(...(view==='inicio'?home():[btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
+render();
+</script></body></html>
