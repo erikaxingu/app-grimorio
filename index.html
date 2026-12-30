@@ -277,6 +277,7 @@ filtros.append(b)});
 pintar();
 return [card(el('b',{textContent:'🌿 Rituales clásicos de la brujería antigua'}),'\nBiblioteca breve y respetuosa, con textos propios. Filtra por intención o busca por nombre o material. Nada dañino: todo es para ti y tu hogar, con consentimiento y cuidado.',el('label',{},'Buscar',buscar),filtros),
 lista,
+guiaTarotCard(),
 card(el('b',{textContent:'📖 Tus saberes'}),'\nTus notas guardadas, como siempre.'),
 btn('Agregar',()=>form('saberes',{}),'pri'),
 ...[...db.saberes].reverse().map(r=>item('saberes',r))]}
@@ -695,52 +696,172 @@ const numeroHex=lineas=>MATRIZ_HEX[TRIGRAMA(lineas.slice(3,6))][TRIGRAMA(lineas.
 let lec={modo:'tarot',tirada:'tres',pregunta:'',resultado:null};
 const barajar=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
 const veredictoSiNo=s=>s>0?'Sí, con buena señal.':s<0?'No por ahora: la señal pide pausa o cambio.':'Todavía no está claro: espera, reúne información y vuelve a preguntar.';
-function tirarTarot(){
-const [titulo,posiciones]=TIRADAS[lec.tirada];
-const cartas=barajar(MAZO).slice(0,posiciones.length).map(c=>({...c,invertida:Math.random()<.3}));
-const lineas=cartas.map((c,i)=>({pos:posiciones[i],titulo:c.nombre+(c.invertida?' (invertida)':' (derecha)'),detalle:c.invertida?c.invertido:c.derecho}));
-let combinada='';
-if(lec.tirada==='sino'){const c=cartas[0];combinada=veredictoSiNo(c.invertida?-c.si:c.si)+' '+lineas[0].detalle}
-else{const inv=cartas.filter(c=>c.invertida).length,may=cartas.filter(c=>c.mayor).length;
+const POS_INFO={
+'Mensaje para ti':['el mensaje central para tu momento','Quédate con esta idea como brújula del día.'],
+'Pasado':['lo que ya pasó y todavía influye','Míralo como origen, no como condena: explica de dónde viene la situación.'],
+'Presente':['cómo está la energía hoy','Esto es lo que sí puedes mover ahora mismo.'],
+'Futuro':['hacia dónde va si sigues igual','No es una sentencia: cambia si cambias tu decisión de hoy.'],
+'Respuesta':['la respuesta directa a tu sí o no','Léela junto con el veredicto: el porqué está en el significado.'],
+'Situación actual':['el corazón del asunto tal como está hoy','Todo lo demás de la tirada gira alrededor de esto.'],
+'Lo que la cruza':['lo que se atraviesa o te desafía','No es un enemigo: es la fricción que hay que atender.'],
+'Raíz del asunto':['la causa profunda, lo que no siempre se ve','Si trabajas aquí, lo demás se acomoda más fácil.'],
+'Pasado reciente':['lo que acaba de pasar y aún pesa','Reconócelo para no seguir cargándolo sin darte cuenta.'],
+'Lo que puede llegar':['lo mejor que puede abrirse si actúas bien','Es una posibilidad, no una promesa: se cultiva.'],
+'Futuro cercano':['lo próximo que se mueve','Prepárate para esto en los días que vienen.'],
+'Tu actitud':['cómo estás parada frente al asunto','Tu postura puede ayudar o estorbar más de lo que crees.'],
+'Entorno':['las personas y el ambiente que te rodean','Mira quién suma y quién resta en este tema.'],
+'Esperanzas y temores':['lo que deseas y lo que te da miedo, mezclado','Sepáralos: no todo lo que temes va a pasar.'],
+'Resultado':['hacia dónde apunta todo si sigues este camino','Úsalo para decidir hoy, no para esperar sentada.'],
+'Tú':['tu energía y tu parte en la relación','Empieza por ti: esto es lo que tú aportas.'],
+'La otra persona o la relación':['la energía de la otra parte o del vínculo','No lo tomes como lectura de su mente: es el clima del vínculo.'],
+'Lo que une':['el puente que los acerca','Cuida esto si quieres que la relación crezca.'],
+'Lo que pesa':['lo que desgasta o duele en el vínculo','Nombrarlo es el primer paso para soltarlo o hablarlo.'],
+'Consejo':['la acción que más te conviene','Si solo haces una cosa de toda la lectura, que sea esta.'],
+'Situación':['cómo está el tema hoy','Es el punto de partida, sin adornos.'],
+'Lo que entra':['lo que llega o puede llegar a ti','Ábrete a recibirlo y ponle orden cuando llegue.'],
+'Lo que se fuga':['por dónde se te va el recurso o la energía','Tapar esta fuga vale más que buscar más ingreso.'],
+'Oportunidad':['la puerta que se puede abrir','No esperes a que sea perfecta: revisa si te conviene.'],
+'Tu fortaleza':['lo que ya tienes a tu favor','Apóyate en esto en vez de empezar de cero.'],
+'Obstáculo':['lo que frena el avance','Atenderlo de frente lo hace más chico.'],
+'Tu energía hoy':['cómo está tu cuerpo y tu ánimo en este momento','Escúchate sin juzgarte: es información, no falla.'],
+'Lo que pide cuidado':['la parte que necesita atención y descanso','Dale cuidado antes de que te lo pida más fuerte.'],
+'Lo que ayuda':['lo que te sostiene y te hace bien','Haz más de esto, aunque sea en pequeño.'],
+'Camino A':['la primera opción y su energía','Compárala con el otro camino sin idealizarla.'],
+'Camino B':['la segunda opción y su energía','Compárala con el otro camino sin idealizarla.'],
+'Lo que no estás viendo':['el punto ciego de la decisión','Aquí suele estar la clave que cambia la elección.'],
+'Lo que necesitas':['lo que de verdad te hace falta para decidir bien','Pídelo o créalo antes de comprometerte.'],
+'Lo que se revela':['lo que la luna llena deja ver con claridad','Míralo de frente, aunque incomode un poco.'],
+'Lo que soltar':['lo que ya cumplió su ciclo','Soltarlo libera espacio para lo nuevo.'],
+'Lo que agradecer':['lo que ya floreció en este ciclo','Reconocerlo también es parte del ritual.'],
+'Tu intención':['la semilla que plantas para el próximo ciclo','Escríbela y dale una acción concreta.'],
+'Desafío':['la prueba o fricción del momento','No la evites: ahí está el aprendizaje.'],
+'Camino':['la dirección que se abre si actúas con conciencia','Es el paso siguiente, no todo el viaje.']};
+const frasePregunta=q=>q?'tu pregunta «'+q+'»':'tu momento actual';
+const sinPunto=t=>String(t).replace(/\.\s*$/,'');
+const minuscula=t=>{t=String(t);return t.charAt(0).toLowerCase()+t.slice(1)};
+function explicarPosicion(pos,nombre,significado,pregunta,extra){
+const info=POS_INFO[pos]||['esta parte de tu consulta','Léela como una pieza del conjunto, no aislada.'];
+return 'Significado: '+significado+'\nCómo leerla aquí: la posición «'+pos+'» habla '+(info[0].startsWith('el ')?'del '+info[0].slice(3):'de '+info[0])+'. Por eso, aplicado a '+frasePregunta(pregunta)+', '+nombre+' señala esto en concreto: '+minuscula(sinPunto(significado))+'. '+info[1]+(extra?'\n'+extra:'')}
+function notaEnergia(puntaje){
+return puntaje>0?'Energía a favor: esta parte fluye; aprovéchala sin darla por sentada.':
+puntaje<0?'Qué cuidar aquí: hay fricción o bloqueo en esta parte; no la fuerces, atiende primero lo que señala.':
+'Energía neutra: ni empuja ni frena; observa antes de decidir.'}
+const significadoCarta=c=>c.invertida?c.invertido:c.derecho;
+const puntajeCarta=c=>c.invertida?-c.si:c.si;
+function interpretacionTarot(posiciones,cartas,pregunta){
+const primera=cartas[0],ultima=cartas[cartas.length-1];
+if(lec.tirada==='sino'){const p=puntajeCarta(primera);
+return 'Qué dice en conjunto: '+veredictoSiNo(p)+' La carta que respondió es '+primera.nombre+(primera.invertida?' invertida':' derecha')+': '+minuscula(sinPunto(significadoCarta(primera)))+'. Aplicado a '+frasePregunta(pregunta)+', la señal no es solo el sí o el no: es el cómo. '+(p>0?'El camino se abre si actúas en la línea de esta carta.':p<0?'Forzar ahora saldría caro; primero cambia la condición que la carta señala.':'Falta una pieza de información antes de decidir.')+
+'\n\nConsejo: '+(p>0?'Avanza con un paso concreto y revisa el resultado antes de comprometerte del todo.':p<0?'Pausa, ordena lo que la carta muestra y vuelve a preguntar cuando algo haya cambiado.':'Espera, pregunta lo que falta y no decidas con prisa.')+
+'\n\nQué cuidar: '+notaEnergia(p)+' No tomes el veredicto como sentencia: es una orientación para decidir mejor.'}
+const inv=cartas.filter(c=>c.invertida),may=cartas.filter(c=>c.mayor).length;
 const palos={};cartas.forEach(c=>{if(c.palo)palos[c.palo]=(palos[c.palo]||0)+1});
 const paloTop=Object.entries(palos).sort((a,b)=>b[1]-a[1])[0];
-combinada=(cartas.length===1?'Tu mensaje de hoy viene con '+cartas[0].nombre+'. ':'En conjunto: '+cartas[0].nombre+' abre la lectura y '+cartas[cartas.length-1].nombre+' marca hacia dónde va. ')+
-(may>=Math.ceil(cartas.length/2)?'Hay muchos arcanos mayores: es un tema importante de fondo, no un detalle. ':'')+
-(paloTop&&paloTop[1]>=2?'Predomina '+paloTop[0]+': el peso está en '+PALOS.find(p=>p[0]===paloTop[0])[1]+'. ':'')+
-(inv===0?'Todas derechas: la energía fluye a favor.':inv>=Math.ceil(cartas.length/2)?'Varias invertidas: hay bloqueos o energía hacia adentro; atiende eso primero.':'Alguna invertida señala dónde poner atención.')+
-(lec.tirada==='salud'?' Esto es orientación espiritual, no sustituye atención médica.':'')}
-lec.resultado={titulo:'Tarot · '+titulo,pregunta:lec.pregunta.trim(),lineas,combinada,guardada:false,fecha:today()};render()}
+const iConsejo=posiciones.indexOf('Consejo');
+const iClave=iConsejo>=0?iConsejo:cartas.length-1,clave=cartas[iClave];
+const iFreno=posiciones.findIndex(p=>['Obstáculo','Lo que pesa','Lo que la cruza','Lo que pide cuidado','Lo que se fuga','Lo que soltar'].includes(p));
+const freno=iFreno>=0?cartas[iFreno]:inv[0];
+let conjunto='Qué dice en conjunto: para '+frasePregunta(pregunta)+', la lectura abre con '+primera.nombre+' en «'+posiciones[0]+'» ('+minuscula(sinPunto(significadoCarta(primera)))+')';
+conjunto+=cartas.length>1?' y cierra con '+ultima.nombre+' en «'+posiciones[posiciones.length-1]+'» ('+minuscula(sinPunto(significadoCarta(ultima)))+'). La historia que cuentan es de movimiento: de lo primero a lo último hay un camino, y las cartas de en medio explican qué lo facilita y qué lo frena.':'. Es un mensaje directo y breve: quédate con esa idea como brújula.';
+if(may>=Math.ceil(cartas.length/2)&&cartas.length>1)conjunto+=' Hay muchos arcanos mayores ('+may+' de '+cartas.length+'): es un tema importante de fondo, de esos que marcan etapa, no un detalle pasajero.';
+if(paloTop&&paloTop[1]>=2)conjunto+=' Predomina el palo de '+paloTop[0]+': el peso de la respuesta está en '+PALOS.find(p=>p[0]===paloTop[0])[1]+'.';
+conjunto+=inv.length===0?' Todas salieron derechas: la energía fluye a favor y se puede avanzar.':inv.length>=Math.ceil(cartas.length/2)?' Varias salieron invertidas: hay bloqueos o energía hacia adentro que atender antes de empujar.':' Alguna invertida señala justo dónde poner atención.';
+const consejo='\n\nConsejo: '+(iConsejo>=0?'tu carta de Consejo es '+clave.nombre+': '+minuscula(sinPunto(significadoCarta(clave)))+'. Hazlo concreto esta semana con una acción pequeña y medible, no solo con intención.':'quédate con el mensaje de '+clave.nombre+' en «'+posiciones[iClave]+'»: '+minuscula(sinPunto(significadoCarta(clave)))+'. Dale una acción concreta esta semana, aunque sea pequeña.');
+const cuidar='\n\nQué cuidar: '+(freno?'atiende '+freno.nombre+(iFreno>=0?' en «'+posiciones[iFreno]+'»':' invertida')+': '+minuscula(sinPunto(significadoCarta(freno)))+'. Ahí está el punto que puede torcer el resultado si lo ignoras.':'aunque la energía fluye, no des el resultado por hecho; revisa los hechos y cuida tus límites.')+
+(lec.tirada==='salud'?' Esto es orientación espiritual y de energía, no sustituye atención médica: si algo duele o preocupa, consulta a un profesional.':'');
+return conjunto+consejo+cuidar}
+function tirarTarot(){
+const [titulo,posiciones]=TIRADAS[lec.tirada],pregunta=lec.pregunta.trim();
+const cartas=barajar(MAZO).slice(0,posiciones.length).map(c=>({...c,invertida:Math.random()<.3}));
+const lineas=cartas.map((c,i)=>({pos:posiciones[i],titulo:c.nombre+(c.invertida?' (invertida)':' (derecha)'),
+detalle:explicarPosicion(posiciones[i],c.nombre,significadoCarta(c),pregunta,notaEnergia(puntajeCarta(c)))}));
+lec.resultado={titulo:'Tarot · '+titulo,pregunta,lineas,combinada:interpretacionTarot(posiciones,cartas,pregunta),guardada:false,fecha:today()};render()}
+const significadoRuna=x=>x.inv?x.r[3]:x.r[2];
+const puntajeRuna=x=>x.inv?-x.r[4]:x.r[4];
 function tirarRunas(tipo){
-if(tipo==='sino'){const r=barajar(RUNAS)[0],inv=!!r[3]&&Math.random()<.3;
-lec.resultado={titulo:'Runas · Sí o no',pregunta:lec.pregunta.trim(),lineas:[{pos:'Respuesta',titulo:r[0]+' '+r[1]+(inv?' (invertida)':''),detalle:inv?r[3]:r[2]}],
-combinada:veredictoSiNo(inv?-r[4]:r[4]),guardada:false,fecha:today()};render();return}
+const pregunta=lec.pregunta.trim();
+if(tipo==='sino'){const r=barajar(RUNAS)[0],x={r,inv:!!r[3]&&Math.random()<.3},p=puntajeRuna(x);
+lec.resultado={titulo:'Runas · Sí o no',pregunta,
+lineas:[{pos:'Respuesta',titulo:r[0]+' '+r[1]+(x.inv?' (invertida)':''),
+detalle:explicarPosicion('Respuesta',r[1],significadoRuna(x),pregunta,notaEnergia(p))}],
+combinada:'Qué dice en conjunto: '+veredictoSiNo(p)+' Respondió '+r[1]+(x.inv?' invertida':'')+': '+minuscula(sinPunto(significadoRuna(x)))+'. Aplicado a '+frasePregunta(pregunta)+', el sí o el no viene con esa condición: '+(p>0?'avanza en la línea que la runa marca.':p<0?'primero atiende lo que la runa frena.':'todavía falta claridad para decidir.')+
+'\n\nConsejo: '+(p>0?'da el paso y observa la respuesta del entorno antes de ir más lejos.':p<0?'pausa, corrige lo señalado y vuelve a tirar cuando algo cambie.':'reúne información y no decidas hoy por impulso.')+
+'\n\nQué cuidar: '+notaEnergia(p)+' La runa orienta, no decide por ti.',
+guardada:false,fecha:today()};render();return}
 const pos=['Situación','Desafío','Camino'],rs=barajar(RUNAS).slice(0,3).map(r=>({r,inv:!!r[3]&&Math.random()<.3}));
-lec.resultado={titulo:'Runas · Tirada de 3',pregunta:lec.pregunta.trim(),
-lineas:rs.map((x,i)=>({pos:pos[i],titulo:x.r[0]+' '+x.r[1]+(x.inv?' (invertida)':''),detalle:x.inv?x.r[3]:x.r[2]})),
-combinada:'En conjunto: '+rs[0].r[1]+' muestra dónde estás, '+rs[1].r[1]+' lo que pide atención y '+rs[2].r[1]+' el camino que se abre si actúas con conciencia.',
+lec.resultado={titulo:'Runas · Tirada de 3',pregunta,
+lineas:rs.map((x,i)=>({pos:pos[i],titulo:x.r[0]+' '+x.r[1]+(x.inv?' (invertida)':''),
+detalle:explicarPosicion(pos[i],x.r[1],significadoRuna(x),pregunta,notaEnergia(puntajeRuna(x)))})),
+combinada:'Qué dice en conjunto: para '+frasePregunta(pregunta)+', '+rs[0].r[1]+' muestra dónde estás ('+minuscula(sinPunto(significadoRuna(rs[0])))+'), '+rs[1].r[1]+' marca el desafío ('+minuscula(sinPunto(significadoRuna(rs[1])))+') y '+rs[2].r[1]+' abre el camino ('+minuscula(sinPunto(significadoRuna(rs[2])))+'). La lectura se lee como una historia: el desafío no cancela el camino, te dice qué ajustar para recorrerlo.'+
+'\n\nConsejo: sigue la dirección de '+rs[2].r[1]+' en «Camino»: '+minuscula(sinPunto(significadoRuna(rs[2])))+'. Conviértelo en un paso concreto esta semana.'+
+'\n\nQué cuidar: no ignores '+rs[1].r[1]+' en «Desafío»: '+minuscula(sinPunto(significadoRuna(rs[1])))+'. '+notaEnergia(puntajeRuna(rs[1])),
 guardada:false,fecha:today()};render()}
+const nombreHex=n=>HEXAGRAMAS[n-1].split(':')[0];
+const textoHex=n=>HEXAGRAMAS[n-1].split(':').slice(1).join(':').trim();
+const LINEA_INFO=['la raíz y el inicio','tu mundo interior y tus recursos','el paso de lo interno a lo externo','lo que se ve desde fuera y tu entorno','el centro y la decisión principal','el cierre y lo que culmina'];
 function tirarIChing(){
+const pregunta=lec.pregunta.trim();
 const sumas=Array.from({length:6},()=>[0,0,0].reduce(a=>a+(Math.random()<.5?2:3),0));
 const lineas=sumas.map(s=>s%2?1:0),cambiantes=sumas.map((s,i)=>s===6||s===9?i:-1).filter(i=>i>=0);
 const n=numeroHex(lineas),dibujo=lineas.slice().reverse().map((l,i)=>{const idx=5-i;return (l?'━━━':'━ ━')+(cambiantes.includes(idx)?' ●':'')}).join('\n');
-const out=[{pos:'Hexagrama '+n,titulo:dibujo,detalle:HEXAGRAMAS[n-1]+'.'}];
-let combinada='Monedas por línea (de abajo hacia arriba): '+sumas.join(', ')+'. ';
+const out=[{pos:'Hexagrama '+n+' · tu situación',titulo:nombreHex(n)+'\n'+dibujo,
+detalle:'Significado: '+nombreHex(n)+' habla de '+minuscula(sinPunto(textoHex(n)))+'.\nCómo leerlo aquí: este hexagrama describe cómo está la situación hoy, antes de cualquier cambio. Aplicado a '+frasePregunta(pregunta)+', el mensaje central es: '+minuscula(sinPunto(textoHex(n)))+'. Las líneas se leen de abajo hacia arriba, como una planta que crece: de la raíz al cierre.'}];
+let combinada,consejo,cuidar;
 if(cambiantes.length){const nuevas=lineas.map((l,i)=>cambiantes.includes(i)?1-l:l),n2=numeroHex(nuevas);
-out.push({pos:'Se transforma en el hexagrama '+n2,titulo:nuevas.slice().reverse().map(l=>l?'━━━':'━ ━').join('\n'),detalle:HEXAGRAMAS[n2-1]+'.'});
-combinada+='Las líneas marcadas con ● están cambiando: la situación se mueve del hexagrama '+n+' al '+n2+'.'}
-else combinada+='Sin líneas cambiantes: la situación se mantiene como está por ahora.';
-lec.resultado={titulo:'I Ching · Hexagrama '+n,pregunta:lec.pregunta.trim(),lineas:out,combinada,guardada:false,fecha:today()};render()}
+const detalleCambios='Significado: una línea que cambia marca la parte de la situación que ya se está moviendo hacia otra cosa.\n'+cambiantes.map(i=>'Línea '+(i+1)+' ('+LINEA_INFO[i]+'): está cambiando. Aplicado a '+frasePregunta(pregunta)+', esa parte no hay que aferrarla a como está hoy: obsérvala, porque ahí empieza el giro.').join('\n');
+out.push({pos:'Líneas que cambian ●',titulo:cambiantes.map(i=>'Línea '+(i+1)).join(', '),detalle:detalleCambios});
+out.push({pos:'Se transforma en el hexagrama '+n2,titulo:nombreHex(n2)+'\n'+nuevas.slice().reverse().map(l=>l?'━━━':'━ ━').join('\n'),
+detalle:'Significado: '+nombreHex(n2)+' habla de '+minuscula(sinPunto(textoHex(n2)))+'.\nCómo leerlo aquí: es hacia dónde se mueve la situación si dejas que el cambio avance. Aplicado a '+frasePregunta(pregunta)+', el desenlace que se prepara es: '+minuscula(sinPunto(textoHex(n2)))+'.'});
+combinada='Qué dice en conjunto: para '+frasePregunta(pregunta)+', hoy estás en '+nombreHex(n)+' ('+minuscula(sinPunto(textoHex(n)))+') y la situación se está moviendo hacia '+nombreHex(n2)+' ('+minuscula(sinPunto(textoHex(n2)))+'). No es un salto de golpe: cambia por las líneas marcadas con ●, empezando por '+LINEA_INFO[cambiantes[0]]+'.';
+consejo='\n\nConsejo: acompaña el movimiento hacia '+nombreHex(n2)+': '+minuscula(sinPunto(textoHex(n2)))+'. Da pasos en esa dirección y deja de sostener lo que ya está cambiando.';
+cuidar='\n\nQué cuidar: la parte que cambia ('+cambiantes.map(i=>'línea '+(i+1)).join(', ')+') es inestable por naturaleza; no tomes decisiones definitivas justo ahí y revisa los hechos antes de comprometerte.'}
+else{combinada='Qué dice en conjunto: para '+frasePregunta(pregunta)+', el hexagrama es '+nombreHex(n)+' ('+minuscula(sinPunto(textoHex(n)))+') y no salieron líneas cambiantes: la situación se mantiene como está por ahora, sin giro cercano. La respuesta está en cómo habitas este momento, no en esperar que cambie solo.';
+consejo='\n\nConsejo: actúa en la línea de '+nombreHex(n)+': '+minuscula(sinPunto(textoHex(n)))+'. Constancia en eso vale más que buscar otro camino hoy.';
+cuidar='\n\nQué cuidar: no fuerces un cambio que todavía no madura; si en unos días la situación se mueve, vuelve a lanzar las monedas.'}
+combinada+='\n\nMonedas por línea, de abajo hacia arriba: '+sumas.join(', ')+' (6 y 9 son líneas que cambian).';
+lec.resultado={titulo:'I Ching · Hexagrama '+n+' '+nombreHex(n),pregunta,lineas:out,combinada:combinada+consejo+cuidar,guardada:false,fecha:today()};render()}
 function guardarLectura(){
 const r=lec.resultado;if(!r||r.guardada)return;
 db.diario.push({id:'lectura-'+Date.now().toString(36),desc:'Lectura: '+r.titulo,tipo:'Lectura',fecha:r.fecha,
-notas:(r.pregunta?'Pregunta: '+r.pregunta+'\n':'')+r.lineas.map(l=>l.pos+': '+l.titulo+' — '+l.detalle).join('\n')+'\n'+r.combinada});
+notas:(r.pregunta?'Pregunta: '+r.pregunta+'\n\n':'')+r.lineas.map(l=>l.pos+': '+l.titulo+'\n'+l.detalle).join('\n\n')+'\n\nInterpretación completa:\n'+r.combinada});
 r.guardada=true;save();render()}
 function runaDelDia(){
 const semilla=[...today().replace(/-/g,'')].reduce((a,c)=>a*31+ +c,11);
 const r=RUNAS[semilla%24],inv=!!r[3]&&semilla%3===0;
 return {r,inv}}
+let guiaBusca='',guiaFiltro='Todas';
+const normTxt=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function guiaTarotCard(){
+const lista=el('div'),cuenta=el('p');
+const pintar=()=>{
+const q=normTxt(guiaBusca.trim());
+const res=MAZO.filter(c=>(guiaFiltro==='Todas'||(guiaFiltro==='Arcanos mayores'?c.mayor:c.palo===guiaFiltro))&&
+(!q||normTxt(c.nombre+' '+(c.palo||'arcano mayor')+' '+c.derecho+' '+c.invertido).includes(q)));
+cuenta.textContent='Mostrando '+res.length+' de 78 cartas.';
+lista.replaceChildren(...(res.length?res.map(c=>card(el('b',{textContent:c.nombre}),
+'\n'+(c.mayor?'Arcano mayor':'Palo de '+c.palo)+
+'\nAl derecho: '+c.derecho+
+'\nInvertida: '+c.invertido)):
+[card('Ninguna carta coincide con esa búsqueda. Prueba con el nombre de la carta o un palo: Bastos, Copas, Espadas u Oros.')]))};
+const buscar=el('input',{type:'search',placeholder:'Buscar carta o palo… ej. Luna, Copas, Reina',value:guiaBusca,oninput:()=>{guiaBusca=buscar.value;pintar()}});
+const filtros=el('div',{className:'acts'});
+['Todas','Arcanos mayores','Bastos','Copas','Espadas','Oros'].forEach(f=>{
+const b=btn(f,()=>{guiaFiltro=f;[...filtros.children].forEach(x=>x.className=x.textContent===f?'pri':'');pintar()},f===guiaFiltro?'pri':'');
+filtros.append(b)});
+pintar();
+return card(h3('📚 Aprende a leer tu tarot'),
+'Mini lección para leer con tus propias cartas o con las de esta app. Textos propios y breves: la práctica hace a la lectora.\n\n'+
+'1. Prepara tu pregunta. Una buena pregunta es clara y abierta: mejor «¿qué necesito ver sobre mi trabajo?» que «¿me va a ir bien?». Evita preguntar lo mismo muchas veces seguidas; deja que la respuesta respire.\n\n'+
+'2. Baraja y corta. Respira, piensa tu pregunta y baraja hasta que sientas que es suficiente. Corta el mazo en tres montones y vuelve a juntarlo como quieras. Si una carta salta sola, muchas lectoras la miran como mensaje extra.\n\n'+
+'3. Elige la tirada y respeta las posiciones. Una carta para el mensaje del día, tres para pasado-presente-futuro, y tiradas temáticas para amor, dinero o trabajo. Cada posición tiene un papel: la misma carta no dice lo mismo en «Pasado» que en «Consejo».\n\n'+
+'4. Lee carta por carta. Primero di su significado en voz alta, luego aplícalo a la posición y a tu pregunta: «en el Presente, esta carta me dice que…». Mira también la imagen: colores, miradas y hacia dónde apunta cada figura.\n\n'+
+'5. Las invertidas no son «lo contrario» sin más. Suelen hablar de energía bloqueada, hacia adentro, retrasada o en exceso. Si te confunden al principio, puedes leer solo derechas y sumar invertidas cuando tengas práctica.\n\n'+
+'6. Combina la historia. Busca el hilo: qué carta abre, cuál cierra, si predominan arcanos mayores (tema de fondo) o un palo —Bastos: acción y deseo; Copas: emociones; Espadas: mente y palabras; Oros: cuerpo y dinero—. Termina con un consejo concreto y algo a cuidar.\n\n'+
+'7. Cierra y anota. Agradece, guarda tu mazo en su lugar y anota la lectura con fecha y pregunta. Al releerla semanas después se aprende muchísimo: ahí ves qué acertó y cómo hablas tú con las cartas.\n\n'+
+'Las 78 cartas, al derecho e invertida:',
+el('label',{},'Buscar en la guía',buscar),filtros,cuenta,lista)}
 function lecturasView(){
-const modos=[['tarot','🃏 Tarot'],['runas','ᚱ Runas'],['iching','🪙 I Ching']];
+const modos=[['tarot','🃏 Tarot'],['runas','ᚱ Runas'],['iching','🪙 I Ching'],['guia','📚 Aprende']];
 const pregunta=el('input',{value:lec.pregunta,placeholder:'Tu pregunta (opcional)',oninput:()=>lec.pregunta=pregunta.value});
 const out=[card(h3('🧿 Lecturas'),
 el('div',{className:'acts'},...modos.map(([k,t])=>btn(t,()=>{lec.modo=k;lec.resultado=null;render()},lec.modo===k?'pri':''))),
@@ -753,20 +874,23 @@ el('div',{className:'acts'},btn('Barajar y tirar',tirarTarot,'pri')),
 'Mazo completo de 78 cartas, derechas e invertidas, sin repetir en la tirada.'))}
 if(lec.modo==='runas'){
 const {r,inv}=runaDelDia(),ya=db.diario.some(x=>x.id==='lectura-runa-'+today());
-out.push(card(el('b',{textContent:'Runa del día: '+r[0]+' '+r[1]+(inv?' (invertida)':'')}),'\n'+(inv?r[3]:r[2]),
+const xDia={r,inv},explicaDia='Significado: '+significadoRuna(xDia)+'\nAplicado a tu día: '+r[1]+' es la energía que te acompaña hoy; '+minuscula(sinPunto(significadoRuna(xDia)))+'. '+notaEnergia(puntajeRuna(xDia))+'\nConsejo: lleva esta runa presente en tus decisiones de hoy y anota en la noche dónde apareció.';
+out.push(card(el('b',{textContent:'Runa del día: '+r[0]+' '+r[1]+(inv?' (invertida)':'')}),'\n'+explicaDia,
 el('div',{className:'acts'},ya?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar runa del día',()=>{
-db.diario.push({id:'lectura-runa-'+today(),desc:'Lectura: Runa del día '+r[1],tipo:'Lectura',fecha:today(),notas:r[0]+' '+r[1]+(inv?' (invertida)':'')+' — '+(inv?r[3]:r[2])});save();render()}))),
+db.diario.push({id:'lectura-runa-'+today(),desc:'Lectura: Runa del día '+r[1],tipo:'Lectura',fecha:today(),notas:r[0]+' '+r[1]+(inv?' (invertida)':'')+'\n'+explicaDia});save();render()}))),
 card(el('b',{textContent:'Tirada de runas'}),
 el('div',{className:'acts'},btn('Tirada de 3 runas',()=>tirarRunas('tres'),'pri'),btn('Sí o no',()=>tirarRunas('sino'))),
 '24 runas del Futhark antiguo, sin repetir en la tirada.'))}
+if(lec.modo==='guia')out.push(guiaTarotCard());
 if(lec.modo==='iching'){
 out.push(card(el('b',{textContent:'I Ching con monedas'}),
 '\nTres monedas por línea, seis líneas de abajo hacia arriba. Las líneas que cambian muestran hacia dónde se mueve la situación.',
 el('div',{className:'acts'},btn('Lanzar las monedas',tirarIChing,'pri'))))}
 const r=lec.resultado;
 if(r)out.push(card(h3(r.titulo),r.pregunta?'Pregunta: '+r.pregunta+'\n':'',
+el('b',{textContent:'Lectura explicada, paso a paso'}),'\n',
 ...r.lineas.flatMap(l=>[el('b',{textContent:l.pos+': '+l.titulo}),'\n'+l.detalle+'\n']),
-el('b',{textContent:'Lectura combinada'}),'\n'+r.combinada,
+el('b',{textContent:'Interpretación completa'}),'\n'+r.combinada,
 el('div',{className:'acts'},r.guardada?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar en mi diario',guardarLectura,'pri'))));
 const hist=db.diario.filter(x=>String(x.id||'').startsWith('lectura-')).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,10);
 out.push(card(el('b',{textContent:'Historial de lecturas'}),
