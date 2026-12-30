@@ -205,9 +205,10 @@ dialog::backdrop{background:#07030cd9;backdrop-filter:blur(3px)}
 .ico svg .s,.ico svg .a,.ico svg .b,.ico svg .m{stroke-width:2}
 .traeCard{border:1px solid var(--linea);border-radius:20px;background:linear-gradient(168deg,color-mix(in srgb,var(--card) 94%,#fff2),var(--superficie));box-shadow:0 12px 30px #0006}
 footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
-/* Selector de temas global */
+/* Selector de temas: solo en el encabezado de la página inicial */
 #salirBtn{display:none!important}
-#coloresBtn{display:flex!important;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:60;width:44px;height:44px;border-radius:50%;padding:0;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(6px)}
+#coloresBtn{display:flex!important;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:60;width:44px;height:44px;border-radius:50%;padding:0;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(6px)}
+#coloresBtn[hidden]{display:none!important}
 #coloresBtn .ico{margin:0}#coloresBtn .ico svg{width:24px;height:24px}
 .temaOpcion{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:18px;padding:14px 16px}
 .temaMuestras{display:flex;flex:none}.temaMuestras .sw{width:20px;height:20px;margin-right:-7px;border:1.5px solid #0008;box-shadow:0 2px 6px #0007}
@@ -261,7 +262,7 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .cieloFila b{color:var(--oro)}
 .cieloReflexion{font-family:Georgia,serif;font-style:italic;font-size:17.5px;line-height:1.6;color:var(--ink);margin:16px auto 6px;max-width:440px}
 @media (prefers-reduced-motion:reduce){.bolaWrap{animation:none}.modBola,.portal.abierto .menuCircular{animation:none}}
-</style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn">Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
+</style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -2638,6 +2639,9 @@ return out}
 function render(){window.__temaSesion=temaValido(window.__temaSesion||(typeof db!=='undefined'&&db&&db.tema));document.documentElement.dataset.t=window.__temaSesion;
 const cab=[el('img',{className:'logoCab',src:'logo-mi-grimorio-transparente.png',alt:'Mi Grimorio'}),el('span',{className:'saludoCab',textContent:'Tu magia de hoy comienza aquí'})];
 if(sessionUser&&activada){const pf=btn('',()=>settings(),'perfilCab');pf.setAttribute('aria-label','Mi espacio y configuración');pf.append(ico('engranaje'));cab.push(pf)}
+const coloresBtn=$('#coloresBtn'),mostrarTema=view==='inicio'&&!!sessionUser&&!!activada&&!accesoVencido();
+coloresBtn.hidden=!mostrarTema;
+if(mostrarTema)cab.push(coloresBtn);else $('#coloresBar').append(coloresBtn);
 $('#h').replaceChildren(...cab);
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Cargando…')));return}
