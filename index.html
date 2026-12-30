@@ -530,7 +530,7 @@ const UNIVERSOS=[
 ['Universo III','El oráculo','Lecturas y consultas que responden','catOraculo',['lecturas','consultas','suenos']],
 ['Universo IV','La práctica','Tu altar, tus trabajos, tu botica y tus velas','catPractica',['altar','trabajos','pocimas','alquimia']],
 ['Universo V','Ciclos y comunidad','El calendario lunar y tu aquelarre','catCiclos',['calendario','aquelarre']]];
-const DESC_MODULO={inicio:'La portada de tu grimorio',ajustes:'Perfil, tema y respaldo',deidad:'Tu deidad y su sigilo',grimorio:'Tus rituales guardados',saberes:'Biblioteca y notas',diario:'Tu día a día y tus cartas',lecturas:'Tarot, runas e I Ching',consultas:'Tu agenda de consultas',suenos:'Biblioteca onírica documentada',altar:'Tu altar vivo',trabajos:'Tus trabajos y refuerzos',pocimas:'Botica ancestral e inventario',calendario:'Lunas y sabbats',aquelarre:'Tu círculo de brujas',natal:'Tu cielo al nacer',alquimia:'El arte de las velas'};
+const DESC_MODULO={inicio:'La portada de tu grimorio',ajustes:'Perfil, tema y respaldo',deidad:'Tu deidad y su sigilo',grimorio:'Tus rituales guardados',saberes:'Biblioteca y notas',diario:'Tu día a día y tus cartas',lecturas:'Tarot, runas e I Ching',consultas:'Tu agenda de consultas',suenos:'Biblioteca onírica',altar:'Tu altar vivo',trabajos:'Tus trabajos y refuerzos',pocimas:'Botica ancestral e inventario',calendario:'Lunas y sabbats',aquelarre:'Tu círculo de brujas',natal:'Tu cielo al nacer',alquimia:'El arte de las velas'};
 let libroSeq=0;
 function libroPortada(){
 const u=++libroSeq;
@@ -4894,15 +4894,15 @@ const capas=[
 ['5 · Espiritual y esotérica',principales.length?principales.map(x=>x.e[1]+': '+x.e[6]+'.').join(' '):'Las tradiciones esotéricas leen el sueño como lenguaje del alma y del ciclo que vives. Se explora como creencia y como espejo simbólico, nunca como predicción comprobada.'+' Ninguna lectura aquí anuncia futuro, muerte ni infidelidad: eso sería superstición, no conocimiento.'],
 ['6 · Histórica y cultural',fichas.length?fichas.map(x=>x.f[1]+' — '+x.f[4]+', '+x.f[6]+' ('+x.f[7]+'): '+x.f[8]+' '+x.f[12]).join('\n')+'\nLas tradiciones antiguas leían en clave de presagio para el soñante de su época; Artemidoro ya exigía conocer al soñante antes de interpretar. Esa exigencia sigue vigente: sin tu contexto, ningún símbolo significa lo mismo para todas.':'Las culturas antiguas —Egipto, Mesopotamia, Grecia— interpretaban sueños como presagios y mensajes, y Artemidoro insistía en conocer oficio, edad y circunstancias del soñante. La psicología moderna, en cambio, no predice: elabora. Tu sueño se puede mirar desde ambas orillas sin confundirlas: lo histórico ilumina el símbolo; lo psicológico ilumina tu momento.'],
 ['7 · Contextual y personal',(repetido==='Sí'?'Es un sueño repetido, y eso importa: la recurrencia suele señalar un tema que tu vida despierta aún no resuelve. Registra fechas y qué cambiaba en ti en cada ocasión; el cambio entre versiones es el mensaje. ':'')+(contexto?'Con tu contexto —'+contexto+'— la lectura se vuelve tuya: '+(nombres.length?'pregunta qué de '+nombres[0]+' se parece a esa situación y qué emoción comparten.':'pregunta qué escena de tu vida se parece a esta y qué emoción comparten.'):'Aunque no agregaste contexto, la capa personal se trabaja así: ¿qué elemento del sueño se parece a algo de tu semana? ¿Qué emoción del sueño ya sentiste despierta? Tu asociación vale más que cualquier diccionario, y es el método que Freud y Jung, cada uno a su manera, defendieron.')]];
-const coincidencias='Coincidencias: tradiciones antiguas, psicología y lectura simbólica coinciden en tomar el sueño en serio y en que la emoción y el contexto del soñante mandan. Diferencias: Egipto y Mesopotamia leían presagios; Freud, deseos y restos diurnos; Jung, compensación y arquetipos; la neurociencia describe mecanismos del REM sin decodificar símbolos. '+(fichas.length?'En tus símbolos con ficha documentada, esa diferencia se ve en concreto en la capa histórica.':'');
+const coincidencias='Coincidencias: tradiciones antiguas, psicología y lectura simbólica coinciden en tomar el sueño en serio y en que la emoción y el contexto del soñante mandan. Diferencias: Egipto y Mesopotamia leían presagios; Freud, deseos y restos diurnos; Jung, compensación y arquetipos; la neurociencia describe mecanismos del REM sin decodificar símbolos. '+(fichas.length?'En tus símbolos, esa diferencia se ve en concreto en la capa histórica.':'');
 const preguntas=(principales.length?principales.slice(0,3).map(x=>x.e[8]).join(' '):'¿Qué imagen del sueño no se te va de la cabeza? ')+' ¿Qué emoción quedó al despertar? ¿Qué harías distinto si volvieras a entrar al sueño?';
 const conclusion='La lectura de conjunto: '+(nombres.length?'tu sueño cruza '+nombres.join(' con ')+' y '+(emociones.length?'lo tiñe de '+emociones.join(' y '):'te deja una escena para mirar de frente')+'. ':'tu sueño te deja una escena para mirar de frente. ')+'Quédate con la emoción y con tu asociación personal; usa los símbolos como espejo, no como sentencia. Si el sueño se repite con angustia o afecta tu descanso, registrarlo y hablarlo con un profesional es más útil que buscar un presagio.';
 return{titulo,sintesis,principales:fichas.map(x=>x.f),secundarias:[],lex:principales.map(x=>x.e),lexSec:secundarias.map(x=>x.e),personas,lugares,acciones:acciones.map(a=>a[1]),emociones,contraste:accionTxt,capas,coincidencias,
 alternativas:'Lectura alternativa: también puede ser resto diurno sin mensaje, reprocesamiento emocional del REM o una imagen personal sin correspondencia tradicional. Lo que no puede determinarse: futuro, muerte, infidelidad ni mensajes de otra persona.',
 preguntas,conclusion}}
 function fichaSuenoCard(f){
-return card(h3(f[0]+' · '+f[1]),el('p',{textContent:'Categoría: '+f[2]}),
-el('p',{textContent:'Interpretación documentada: '+f[8]}),
+return card(h3(f[1]),el('p',{textContent:'Categoría: '+f[2]}),
+el('p',{textContent:'Interpretación tradicional: '+f[8]}),
 el('p',{textContent:'Fuente: '+f[4]+' — '+f[5]+' · '+f[6]+' · '+f[7]}),
 el('p',{textContent:'Contexto original: '+f[9]}),
 el('p',{textContent:'Evidencia: '+f[10]}),
@@ -4916,7 +4916,7 @@ const emocion=el('input',{value:suenoEstado.emocion,placeholder:'¿Qué sentiste
 const repetido=el('select',{onchange:()=>suenoEstado.repetido=repetido.value},...['No','Sí','No lo sé'].map(x=>new Option('¿Se ha repetido? '+x,x)));repetido.value=suenoEstado.repetido;
 const contexto=el('textarea',{value:suenoEstado.contexto,placeholder:'Contexto personal (opcional): qué vivías, qué te recordó…',rows:3,oninput:()=>suenoEstado.contexto=contexto.value});
 const out=[card(h3('El Oráculo de los Sueños'),
-el('p',{textContent:'Cuéntame tu sueño y lo interpretamos completo: símbolos, acciones, emociones y relaciones, en siete capas. Las fichas documentadas conservan su procedencia; el resto se lee como hipótesis simbólica y psicológica, nunca como predicción.'}),
+el('p',{textContent:'Cuéntame tu sueño y lo interpretamos completo: símbolos, acciones, emociones y relaciones, en siete capas. Se lee como hipótesis simbólica y psicológica, nunca como predicción.'}),
 el('label',{},'Interpretar un sueño',texto),
 el('label',{},'Emoción',emocion),repetido,
 el('label',{},'Contexto',contexto),
@@ -4927,7 +4927,7 @@ el('p',{textContent:'Personajes: '+(r.personas.join(', ')||'no identificados')+'
 el('p',{textContent:r.contraste}),
 el('b',{textContent:'Símbolos identificados (toca para ver su ficha)'}),
 el('p',{textContent:'Elementos del relato: '+((r.lex||[]).map(e=>e[1]).join(', ')||'escena personal')+((r.lexSec||[]).length?' · también: '+r.lexSec.map(e=>e[1]).join(', '):'')}),
-el('div',{className:'acts'},...[...r.principales,...r.secundarias].map(f=>btn(f[0]+' '+f[1],()=>{suenoEstado.ficha=f;render()}))),
+el('div',{className:'acts'},...[...r.principales,...r.secundarias].map(f=>btn(f[1],()=>{suenoEstado.ficha=f;render()}))),
 ...r.capas.flatMap(([t,c])=>[el('b',{textContent:t}),el('p',{textContent:c})]),
 el('b',{textContent:'Coincidencias y diferencias'}),el('p',{textContent:r.coincidencias}),
 el('b',{textContent:'Interpretaciones alternativas'}),el('p',{textContent:r.alternativas}),
@@ -4950,8 +4950,6 @@ buscaG,
 el('div',{className:'acts'},...catsG.map(c=>btn(c,()=>{grimorioEstado.cat=c;render()},grimorioEstado.cat===c?'pri':''))),
 el('div',{className:'acts'},...listaG.slice(0,80).map(g=>btn(g[1],()=>{grimorioEstado.ficha=g;render()}))),
 listaG.length>80?el('p',{textContent:'Y '+(listaG.length-80)+' más: busca o elige categoría.'}):el('p',{textContent:listaG.length?listaG.length+' símbolos en esta vista.':'Sin resultados: prueba otra palabra.'})));
-out.push(card(h3('Fichas documentadas (20)'),
-el('div',{className:'acts'},...FICHAS_SUENOS.map(f=>btn(f[0]+' '+f[1],()=>{suenoEstado.ficha=f;render()})))));
 out.push(card(h3('Experiencias oníricas'),
 el('p',{textContent:'Recurrentes, pesadillas, lúcidos, falsos despertares, parálisis, sueños con personas fallecidas, persecución, caída, vuelo y transformación se interpretan en el relato completo. Soñar con una persona fallecida no demuestra que envíe mensajes; habla de tu duelo y de tu vínculo.'})));
 return out}
