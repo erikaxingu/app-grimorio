@@ -3668,112 +3668,441 @@ const CIUDADES_NATAL=[['Mérida, México',20.97,-89.62,'America/Merida'],['Ciuda
 function offsetTz(tz,utcMs){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(utcMs));const v={};p.forEach(x=>v[x.type]=+x.value);return Date.UTC(v.year,v.month-1,v.day,v.hour,v.minute,v.second)-utcMs}catch{return 0}}
 function localAUtc(fecha,hora,tz){const[a,m,d]=fecha.split('-').map(Number),[hh,mm]=hora.split(':').map(Number);let utc=Date.UTC(a,m-1,d,hh,mm);for(let i=0;i<3;i++)utc=Date.UTC(a,m-1,d,hh,mm)-offsetTz(tz,utc);return utc}
 function kepler(M,e){M=rad(norm360(M));let E=e<0.8?M:Math.PI;for(let i=0;i<12;i++)E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
-function posicionOrbital(el,d){const[N,i,w,a,e,M]=el.map((v,j)=>v[0]+v[1]*d);const E=kepler(M,e);const xv=a*(Math.cos(E)-e),yv=a*Math.sqrt(1-e*e)*Math.sin(E);const v=deg(Math.atan2(yv,xv)),r=Math.hypot(xv,yv);const u=rad(v+w),Nr=rad(N),ir=rad(i);return{x:r*(Math.cos(Nr)*Math.cos(u)-Math.sin(Nr)*Math.sin(u)*Math.cos(ir)),y:r*(Math.sin(Nr)*Math.cos(u)+Math.cos(Nr)*Math.sin(u)*Math.cos(ir)),z:r*Math.sin(u)*Math.sin(ir),r,v,w}}
+function posicionOrbital(el,d){const[N,i,w,a,e,M]=el.map(v=>v[0]+v[1]*d);const E=kepler(M,e);const xv=a*(Math.cos(E)-e),yv=a*Math.sqrt(1-e*e)*Math.sin(E);const v=deg(Math.atan2(yv,xv)),r=Math.hypot(xv,yv);const u=rad(v+w),Nr=rad(N),ir=rad(i);return{x:r*(Math.cos(Nr)*Math.cos(u)-Math.sin(Nr)*Math.sin(u)*Math.cos(ir)),y:r*(Math.sin(Nr)*Math.cos(u)+Math.cos(Nr)*Math.sin(u)*Math.cos(ir)),z:r*Math.sin(u)*Math.sin(ir),r,v,w}}
 const ELEMENTOS_ORBITALES={Mercurio:[[48.3313,3.24587e-5],[7.0047,5e-8],[29.1241,1.01444e-5],[0.387098,0],[0.205635,5.59e-10],[168.6562,4.0923344368]],Venus:[[76.6799,2.4659e-5],[3.3946,2.75e-8],[54.891,1.38374e-5],[0.72333,0],[0.006773,-1.302e-9],[48.0052,1.6021302244]],Marte:[[49.5574,2.11081e-5],[1.8497,-1.78e-8],[286.5016,2.92961e-5],[1.523688,0],[0.093405,2.516e-9],[18.6021,0.5240207766]],Júpiter:[[100.4542,2.76854e-5],[1.303,-1.557e-7],[273.8777,1.64505e-5],[5.20256,0],[0.048498,4.469e-9],[19.895,0.0830853001]],Saturno:[[113.6634,2.3898e-5],[2.4886,-1.081e-7],[339.3939,2.97661e-5],[9.55475,0],[0.055546,-9.499e-9],[316.967,0.0334442282]],Urano:[[74.0005,1.3978e-5],[0.7733,1.9e-8],[96.6612,3.0565e-5],[19.18171,-1.55e-8],[0.047318,7.45e-9],[142.5905,0.011725806]],Neptuno:[[131.7806,3.0173e-5],[1.77,-2.55e-7],[272.8461,-6.027e-6],[30.05826,3.313e-8],[0.008606,2.15e-9],[256.228,0.005995147]]};
+// Motor natal v2: algoritmos propios tipo Schlyter (elementos orbitales públicos, sin Swiss Ephemeris por licencia AGPL comercial sin resolver). Precisión honesta: Sol ~1', planetas interiores pocos minutos, exteriores ~5-15', Luna ~5-10', Plutón/Quirón ~0.3-0.5°. Equinoccio medio de la fecha, sin nutación ni ΔT.
+const difAng=(a,b)=>{let x=(a-b)%360;if(x>180)x-=360;if(x<-180)x+=360;return x};
+function posicionesBase(d){
+ const Ms=356.047+0.9856002585*d,ws=282.9404+4.70935e-5*d,es=0.016709-1.151e-9*d;
+ const Es=kepler(Ms,es),xvs=Math.cos(Es)-es,yvs=Math.sqrt(1-es*es)*Math.sin(Es);
+ const vs=deg(Math.atan2(yvs,xvs)),rs=Math.hypot(xvs,yvs),lonSol=norm360(vs+ws);
+ const xs=rs*Math.cos(rad(lonSol)),ys=rs*Math.sin(rad(lonSol));
+ const out={Sol:{lon:lonSol,lat:0,dist:rs}};
+ const luna=posicionOrbital([[125.1228,-0.0529538083],[5.1454,0],[318.0634,0.1643573223],[60.2666,0],[0.0549,0],[115.3654,13.0649929509]],d);
+ let lonLuna=norm360(deg(Math.atan2(luna.y,luna.x)));
+ const Mm=115.3654+13.0649929509*d,D=297.8502+12.1907491233*d,F=93.272+13.2293502401*d;
+ lonLuna=norm360(lonLuna-1.274*Math.sin(rad(Mm-2*D))+0.658*Math.sin(rad(2*D))-0.186*Math.sin(rad(Ms))-0.059*Math.sin(rad(2*Mm-2*D))-0.057*Math.sin(rad(Mm-2*D+Ms))+0.053*Math.sin(rad(Mm+2*D))+0.046*Math.sin(rad(2*D-Ms))+0.041*Math.sin(rad(Mm-Ms))-0.035*Math.sin(rad(D))-0.031*Math.sin(rad(Mm+Ms))-0.015*Math.sin(rad(2*F-2*D))+0.011*Math.sin(rad(Mm-4*D)));
+ let latLuna=deg(Math.atan2(luna.z,Math.hypot(luna.x,luna.y)));
+ latLuna+=-0.173*Math.sin(rad(F-2*D))-0.055*Math.sin(rad(Mm-F-2*D))-0.046*Math.sin(rad(Mm+F-2*D))+0.033*Math.sin(rad(F+2*D))+0.017*Math.sin(rad(2*Mm+F));
+ out.Luna={lon:lonLuna,lat:latLuna,dist:(luna.r-0.58*Math.cos(rad(Mm-2*D))-0.46*Math.cos(rad(2*D)))/23455};
+ for(const nombre of Object.keys(ELEMENTOS_ORBITALES)){
+  const p=posicionOrbital(ELEMENTOS_ORBITALES[nombre],d);let x=p.x+xs,y=p.y+ys,z=p.z;
+  let lon=norm360(deg(Math.atan2(y,x)));
+  if(nombre==='Júpiter'||nombre==='Saturno'||nombre==='Urano'){
+   const Mj=19.895+0.0830853001*d,Msat=316.967+0.0334442282*d,Mu=142.5905+0.011725806*d;let corr=0;
+   if(nombre==='Júpiter')corr=-0.332*Math.sin(rad(2*Mj-5*Msat-67.6))-0.056*Math.sin(rad(2*Mj-2*Msat+21))+0.042*Math.sin(rad(3*Mj-5*Msat+21))-0.036*Math.sin(rad(Mj-2*Msat))+0.022*Math.cos(rad(Mj-Msat))+0.023*Math.sin(rad(2*Mj-3*Msat+52))-0.016*Math.sin(rad(Mj-5*Msat-69));
+   if(nombre==='Saturno')corr=0.812*Math.sin(rad(2*Mj-5*Msat-67.6))-0.229*Math.cos(rad(2*Mj-4*Msat-2))+0.119*Math.sin(rad(Mj-2*Msat-3))+0.046*Math.sin(rad(2*Mj-6*Msat-69))+0.014*Math.sin(rad(Mj-3*Msat+32));
+   if(nombre==='Urano')corr=-0.04*Math.sin(rad(Msat-2*Mu+6))+0.035*Math.sin(rad(Msat-3*Mu+33))-0.015*Math.sin(rad(Mj-Mu+20));
+   lon=norm360(lon+corr);
+  }
+  out[nombre]={lon,lat:deg(Math.atan2(z,Math.hypot(x,y))),dist:Math.hypot(x,y,z)};
+ }
+ const P=238.95+0.003968789*d,sn=(a,x)=>a*Math.sin(rad(x)),cs=(a,x)=>a*Math.cos(rad(x));
+ const lonPl=norm360(238.9508+0.00400703*d-19.799*sn(1,P)+19.848*cs(1,P)+0.897*sn(1,2*P)-4.956*cs(1,2*P)+0.61*sn(1,3*P)+1.211*cs(1,3*P)-0.341*sn(1,4*P)-0.19*cs(1,4*P)+0.128*sn(1,5*P)-0.034*cs(1,5*P)+0.038*sn(1,6*P)+0.031*cs(1,6*P));
+ const pl=posicionOrbital([[110.30347,0],[17.14001,0],[113.76329,0],[39.48168677,0],[0.24880766,0],[14.53,0.003964]],d);
+ out['Plutón']={lon:lonPl,lat:deg(Math.atan2(pl.z,Math.hypot(pl.x+xs,pl.y+ys))),dist:Math.hypot(pl.x+xs,pl.y+ys,pl.z)};
+ out._sol={Ms,ws,lonSol,rs,xs,ys};return out;
+}
+function conVelocidades(d){const h=0.5,a=posicionesBase(d-h),b=posicionesBase(d),c=posicionesBase(d+h),out={};
+ for(const k of Object.keys(b)){if(k==='_sol')continue;out[k]={...b[k],vel:difAng(c[k].lon,a[k].lon)/(2*h),velLat:(c[k].lat-a[k].lat)/(2*h)}}
+ out._sol=b._sol;return out}
+const _siglosJ2000=d=>(d-1.5)/36525;
+function _argsLunares(d){const T=_siglosJ2000(d),T2=T*T,T3=T2*T;return{D:297.8501921+445267.1114034*T-0.0018819*T2+T3/545868,M:357.5291092+35999.0502909*T-0.0001536*T2,Mp:134.9633964+477198.8675055*T+0.0087414*T2+T3/69699,F:93.272095+483202.0175233*T-0.0036539*T2-T3/3526000}}
+function nodoMedio(d){const T=_siglosJ2000(d),T2=T*T;return norm360(125.0445479-1934.1362891*T+0.0020754*T2+T2*T/467441-T2*T2/60616000)}
+function nodoVerdadero(d){const{D,M,Mp,F}=_argsLunares(d),s=x=>Math.sin(rad(x));return norm360(nodoMedio(d)-1.4979*s(2*(D-F))-0.15*s(M)-0.1226*s(2*D)+0.1176*s(2*F)-0.0801*s(2*(Mp-F)))}
+function lilithMedia(d){const T=_siglosJ2000(d),T2=T*T;const perigeo=83.3532465+4069.0137287*T-0.01032*T2-T2*T/80053+T2*T2/18999000;const omega=nodoMedio(d);const u=rad(perigeo+180-omega);return norm360(omega+deg(Math.atan2(Math.sin(u)*Math.cos(rad(5.1454)),Math.cos(u))))}
+function _precesionDesdeJ2000(d){const T=_siglosJ2000(d);return(5028.796195*T+1.1054348*T*T+0.00007964*T*T*T)/3600}
+function ayanamshaNatal(nombre,d){return nombre==='lahiri'?23.8570916+_precesionDesdeJ2000(d):nombre==='fagan'?24.739305+_precesionDesdeJ2000(d):0}
+function quironNatal(d,xs,ys){const el={N:209.385,i:6.939,w:339.407,a:13.633,e:0.38006,M:27.808};
+ const p=posicionOrbital([[el.N,0],[el.i,0],[el.w,0],[el.a,0],[el.e,0],[el.M,0.01958]],d-1.5);
+ const pr=rad(_precesionDesdeJ2000(d)),X=p.x*Math.cos(pr)-p.y*Math.sin(pr),Y=p.x*Math.sin(pr)+p.y*Math.cos(pr);
+ const gx=X+xs,gy=Y+ys;return{lon:norm360(deg(Math.atan2(gy,gx))),lat:deg(Math.atan2(p.z,Math.hypot(gx,gy))),dist:Math.hypot(gx,gy,p.z)}}
+function vertexNatal(ramc,lat,eps){const A=rad(ramc+180),c=rad(90-lat);return norm360(deg(Math.atan2(Math.cos(A),-(Math.sin(A)*Math.cos(rad(eps))+Math.tan(c)*Math.sin(rad(eps))))))}
+function casasNatal(sistema,ramcDeg,lat,eps,asc,mc){
+ const ramc=norm360(ramcDeg),ASC=norm360(asc),MC=norm360(mc);
+ const desde=b=>Array.from({length:12},(_,i)=>norm360(b+30*i));
+ if(sistema==='wholesign')return desde(Math.floor(ASC/30)*30);
+ if(sistema==='iguales')return desde(ASC);
+ if(sistema==='equalmc')return Array.from({length:12},(_,i)=>norm360(MC+(i-9)*30));
+ const limite=90-Math.abs(eps);
+ if((sistema==='placidus'||sistema==='koch')&&Math.abs(lat)>=limite)return{error:(sistema==='placidus'?'Placidus':'Koch')+' no está definido en latitudes polares (|lat| ≥ '+limite.toFixed(2)+'°): algunos grados nunca salen ni se ponen. Elige Whole Sign, Iguales, Regiomontanus o Campanus.'};
+ const cusps=new Array(12);cusps[0]=ASC;cusps[9]=MC;cusps[6]=norm360(ASC+180);cusps[3]=norm360(MC+180);
+ const completar=()=>{cusps[4]=norm360(cusps[10]+180);cusps[5]=norm360(cusps[11]+180);cusps[7]=norm360(cusps[1]+180);cusps[8]=norm360(cusps[2]+180);return cusps};
+ const ascEn=theta=>norm360(deg(Math.atan2(Math.cos(rad(theta)),-(Math.sin(rad(theta))*Math.cos(rad(eps))+Math.tan(rad(lat))*Math.sin(rad(eps))))));
+ if(sistema==='placidus'){
+  const tanLatEps=Math.tan(rad(lat))*Math.tan(rad(eps));
+  for(const[idx,frac,diurno]of[[10,1/3,true],[11,2/3,true],[1,2/3,false],[2,1/3,false]]){
+   let H=diurno?90*frac:180-90*frac,ok=false;
+   for(let it=0;it<100;it++){const sinAD=tanLatEps*Math.sin(rad(ramc+H));if(Math.abs(sinAD)>1)return{error:'Placidus no está definido para esta latitud/hora. Elige otro sistema.'};
+    const AD=deg(Math.asin(sinAD)),semi=diurno?90+AD:90-AD,Hn=diurno?frac*semi:180-frac*semi;
+    if(Math.abs(Hn-H)<1e-10){H=Hn;ok=true;break}H=Hn}
+   if(!ok)return{error:'Placidus no convergió (latitud alta). Elige Whole Sign u otro sistema.'};
+   const RA=rad(ramc+H);cusps[idx]=norm360(deg(Math.atan2(Math.sin(RA),Math.cos(RA)*Math.cos(rad(eps)))));
+  }return completar();
+ }
+ if(sistema==='koch'){
+  const sinADmc=Math.tan(rad(lat))*Math.tan(rad(eps))*Math.sin(rad(ramc));
+  if(Math.abs(sinADmc)>1)return{error:'Koch no está definido para esta latitud/hora. Elige otro sistema.'};
+  const DSA=90+deg(Math.asin(sinADmc));
+  cusps[10]=ascEn(ramc-2*DSA/3);cusps[11]=ascEn(ramc-DSA/3);cusps[1]=ascEn(ramc+DSA/3);cusps[2]=ascEn(ramc+2*DSA/3);
+  return completar();
+ }
+ const Hs=sistema==='regiomontanus'?[30,60,120,150]:[60,30,-30,-60].map(a=>deg(Math.atan2(Math.cos(rad(lat))*Math.cos(rad(a)),Math.sin(rad(a)))));
+ [10,11,1,2].forEach((idx,k)=>{const H=Hs[k],R=rad(ramc+H-90),tanP=Math.tan(rad(lat))*Math.sin(rad(H));
+  cusps[idx]=norm360(deg(Math.atan2(Math.cos(R),-(Math.sin(R)*Math.cos(rad(eps))+tanP*Math.sin(rad(eps))))))});
+ return completar();
+}
+const TABLA_ASPECTOS=[[0,'Conjunción','☌',8,'fusiona ambas energías: se potencian y cuesta verlas por separado'],[30,'Semisextil','⚺',2,'ajuste sutil entre áreas vecinas'],[45,'Semicuadratura','∠',2,'fricción menor que pide ajuste'],[60,'Sextil','⚹',4,'abre una oportunidad que requiere un paso consciente'],[72,'Quintil','Q',2,'talento creativo y original'],[90,'Cuadratura','□',6,'crea tensión productiva: obliga a ajustar y madurar'],[120,'Trígono','△',6,'fluye con facilidad natural; conviene no darlo por sentado'],[135,'Sesquicuadratura','⚼',2,'irritación y reajuste'],[150,'Quincuncio','⚻',3,'incomodidad que pide reajuste constante'],[180,'Oposición','☍',8,'pide equilibrio entre dos polos que se miran de frente']];
+function aspectosNatal(cuerpos,orbes){
+ const out=[];
+ for(let i=0;i<cuerpos.length;i++)for(let j=i+1;j<cuerpos.length;j++){
+  const A=cuerpos[i],B=cuerpos[j];let s=((norm360(B.lon-A.lon)+180)%360)-180;const sep=Math.abs(s);let mejor=null;
+  for(const[angulo,nombre,simbolo,defecto,desc]of TABLA_ASPECTOS){
+   const max=orbes&&isFinite(orbes[angulo])?orbes[angulo]:defecto,orbe=Math.abs(sep-angulo);
+   if(orbe<=max+1e-9&&(!mejor||orbe<mejor.orbe))mejor={angulo,tipo:nombre,simbolo,desc,orbe,orbeMaximo:max};
+  }
+  if(!mejor)continue;
+  let estado='desconocido';
+  if(mejor.orbe<1e-9)estado='exacto';
+  else if(isFinite(A.vel)&&isFinite(B.vel)){const dOrbe=Math.sign(sep-mejor.angulo)*Math.sign(s)*(B.vel-A.vel);estado=Math.abs(dOrbe)<1e-12?'estacionario':dOrbe<0?'aplicativo':'separativo'}
+  out.push({a:A.nombre,b:B.nombre,...mejor,separacion:sep,partil:mejor.orbe<1,estado});
+ }
+ return out.sort((x,y)=>x.orbe-y.orbe);
+}
+function configuracionesNatal(planetas,aspectos){
+ const nombres=planetas.map(p=>p.nombre),lonDe={};planetas.forEach(p=>lonDe[p.nombre]=norm360(p.lon));
+ const mapa=new Map(),clave=(x,y)=>[x,y].sort().join('|');
+ for(const a of aspectos){const k=clave(a.a,a.b);if(!mapa.has(k))mapa.set(k,new Map());mapa.get(k).set(a.angulo,a)}
+ const asp=(x,y,ang)=>{const m=mapa.get(clave(x,y));return m?m.get(ang)||null:null};
+ const combos=(arr,k)=>{const r=[],rec=(ini,acc)=>{if(acc.length===k){r.push([...acc]);return}for(let i=ini;i<=arr.length-(k-acc.length);i++){acc.push(arr[i]);rec(i+1,acc);acc.pop()}};rec(0,[]);return r};
+ const out=[],agregar=(tipo,cuerpos,pares,extra)=>{const orbes=pares.map(([x,y,ang])=>({par:[x,y],angulo:ang,orbe:asp(x,y,ang)?asp(x,y,ang).orbe:null}));
+  out.push({tipo,cuerpos,orbes,orbeMaximo:Math.max(...orbes.map(o=>o.orbe||0)),desc:tipo[0].toUpperCase()+tipo.slice(1)+': '+cuerpos.join(', ')+'.',...(extra||{})})};
+ const porSigno={};planetas.forEach(p=>{const i=Math.floor(norm360(p.lon)/30);(porSigno[i]=porSigno[i]||[]).push(p.nombre)});
+ for(const i of Object.keys(porSigno))if(porSigno[i].length>=3)agregar('stellium',porSigno[i],combos(porSigno[i],2).filter(([x,y])=>asp(x,y,0)).map(([x,y])=>[x,y,0]),{signo:SIGNOS_NATAL[i][0],desc:'Stellium en '+SIGNOS_NATAL[i][0]+': '+porSigno[i].join(', ')+'.'});
+ const vecinos={};nombres.forEach(n=>vecinos[n]=[]);
+ combos(nombres,2).forEach(([x,y])=>{if(asp(x,y,0)){vecinos[x].push(y);vecinos[y].push(x)}});
+ const vistos=new Set();
+ for(const n of nombres){if(vistos.has(n))continue;const comp=[],pila=[n];
+  while(pila.length){const m=pila.pop();if(vistos.has(m))continue;vistos.add(m);comp.push(m);pila.push(...vecinos[m])}
+  if(comp.length>=3&&!out.some(o=>o.tipo==='stellium'&&comp.every(x=>o.cuerpos.includes(x))))
+   agregar('stellium',comp,combos(comp,2).filter(([x,y])=>asp(x,y,0)).map(([x,y])=>[x,y,0]),{desc:'Stellium por conjunciones encadenadas: '+comp.join(', ')+'.'});}
+ const trigonos=[],cruces=[],cometas=[];
+ for(const[a,b,c]of combos(nombres,3)){const pares=[[a,b,120],[a,c,120],[b,c,120]];if(pares.every(([x,y,ang])=>asp(x,y,ang)))trigonos.push({cuerpos:[a,b,c],pares})}
+ for(const quad of combos(nombres,4)){
+  const pares=combos(quad,2).map(([x,y])=>[x,y,asp(x,y,180)?180:asp(x,y,90)?90:null]);
+  if(pares.filter(p=>p[2]===180).length===2&&pares.filter(p=>p[2]===90).length===4){cruces.push({cuerpos:quad});agregar('gran cruz',quad,pares)}
+  const paresRM=combos(quad,2).map(([x,y])=>[x,y,[180,120,60].find(ang=>asp(x,y,ang))||null]);
+  const cuenta=ang=>paresRM.filter(p=>p[2]===ang).length;
+  if(cuenta(180)===2&&cuenta(120)===2&&cuenta(60)===2&&quad.every(n=>[180,120,60].every(ang=>paresRM.some(([x,y,a2])=>a2===ang&&(x===n||y===n)))))
+   agregar('rectángulo místico',quad,paresRM);
+ }
+ for(const gt of trigonos)for(const d of nombres.filter(n=>!gt.cuerpos.includes(n)))for(const a of gt.cuerpos){
+  const[b,c]=gt.cuerpos.filter(n=>n!==a);
+  if(asp(d,a,180)&&asp(d,b,60)&&asp(d,c,60)){cometas.push({cuerpos:[...gt.cuerpos,d]});agregar('cometa',[...gt.cuerpos,d],[...gt.pares,[d,a,180],[d,b,60],[d,c,60]],{apice:d})}
+ }
+ const contenido=(cuerpos,figs)=>figs.some(f=>cuerpos.every(n=>f.cuerpos.includes(n)));
+ for(const gt of trigonos)agregar('gran trígono',gt.cuerpos,gt.pares,contenido(gt.cuerpos,cometas)?{contenidaEn:'cometa'}:{});
+ for(const trio of combos(nombres,3))for(const apice of trio){
+  const[a,c]=trio.filter(n=>n!==apice);
+  if(asp(a,c,180)&&asp(apice,a,90)&&asp(apice,c,90))agregar('T cuadrada',trio,[[a,c,180],[apice,a,90],[apice,c,90]],{apice,...(contenido(trio,cruces)?{contenidaEn:'gran cruz'}:{})});
+  if(asp(apice,a,150)&&asp(apice,c,150)&&asp(a,c,60))agregar('yod',trio,[[apice,a,150],[apice,c,150],[a,c,60]],{apice});
+ }
+ for(const[ang,tipo]of[[180,'oposiciones múltiples'],[90,'cuadraturas múltiples']]){
+  const pares=combos(nombres,2).filter(([x,y])=>asp(x,y,ang)).map(([x,y])=>[x,y,ang]);
+  if(pares.length>=2)agregar(tipo,[...new Set(pares.flatMap(([x,y])=>[x,y]))],pares);
+ }
+ return out;
+}
+const DOMICILIO_MODERNO=['Marte','Venus','Mercurio','Luna','Sol','Mercurio','Venus','Plutón','Júpiter','Saturno','Urano','Neptuno'];
+const DOMICILIO_TRADICIONAL=['Marte','Venus','Mercurio','Luna','Sol','Mercurio','Venus','Marte','Júpiter','Saturno','Saturno','Júpiter'];
+const EXALTACION_NATAL={Sol:[0,19],Luna:[1,3],Mercurio:[5,15],Venus:[11,27],Marte:[9,28],Júpiter:[3,15],Saturno:[6,21],Urano:[7,null],Neptuno:[3,null],Plutón:[4,null]};
+const TRIPLICIDAD_NATAL={Fuego:['Sol','Júpiter','Saturno'],Tierra:['Venus','Luna','Marte'],Aire:['Saturno','Mercurio','Júpiter'],Agua:['Venus','Marte','Luna']};
+const TERMINOS_EGIPCIOS=[[["Júpiter",6],["Venus",12],["Mercurio",20],["Marte",25],["Saturno",30]],[["Venus",8],["Mercurio",14],["Júpiter",22],["Saturno",27],["Marte",30]],[["Mercurio",6],["Júpiter",12],["Venus",17],["Marte",24],["Saturno",30]],[["Marte",7],["Venus",13],["Mercurio",19],["Júpiter",26],["Saturno",30]],[["Júpiter",6],["Venus",11],["Saturno",18],["Mercurio",24],["Marte",30]],[["Mercurio",7],["Venus",17],["Júpiter",21],["Marte",28],["Saturno",30]],[["Saturno",6],["Mercurio",14],["Júpiter",21],["Venus",28],["Marte",30]],[["Marte",7],["Venus",11],["Mercurio",19],["Júpiter",24],["Saturno",30]],[["Júpiter",12],["Venus",17],["Mercurio",21],["Saturno",26],["Marte",30]],[["Mercurio",7],["Júpiter",14],["Venus",22],["Saturno",26],["Marte",30]],[["Mercurio",7],["Venus",13],["Júpiter",20],["Marte",25],["Saturno",30]],[["Venus",12],["Júpiter",16],["Mercurio",19],["Marte",28],["Saturno",30]]];
+const ORDEN_CALDEO=['Saturno','Júpiter','Marte','Sol','Venus','Mercurio','Luna'];
+function dignidadesNatal(nombre,lon,esDiurna){
+ const s=Math.floor(norm360(lon)/30),grado=norm360(lon)%30,ex=EXALTACION_NATAL[nombre]||null;
+ const elemento=SIGNOS_NATAL[s][2],trip=TRIPLICIDAD_NATAL[elemento],regTrip=esDiurna?trip[0]:trip[1];
+ let termino=null,desde=0;
+ for(const[reg,hasta]of TERMINOS_EGIPCIOS[s]){if(grado<hasta){termino={regente:reg,desde,hasta,esPropio:reg===nombre};break}desde=hasta}
+ const num=Math.floor(grado/10),regDec=ORDEN_CALDEO[(2+s*3+num)%7];
+ const d={domicilioModerno:DOMICILIO_MODERNO[s]===nombre,domicilioTradicional:DOMICILIO_TRADICIONAL[s]===nombre,
+  exaltacion:!!ex&&ex[0]===s,exilioModerno:DOMICILIO_MODERNO[(s+6)%12]===nombre,exilioTradicional:DOMICILIO_TRADICIONAL[(s+6)%12]===nombre,
+  caida:!!ex&&(ex[0]+6)%12===s,triplicidad:{elemento,dia:trip[0],noche:trip[1],participante:trip[2],regenteSegunSecta:regTrip,esRegente:regTrip===nombre},
+  termino,decanato:{numero:num+1,regenteTradicional:regDec,regenteModerno:DOMICILIO_MODERNO[(s+4*num)%12],esPropioTradicional:regDec===nombre}};
+ const siete=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno'];
+ d.puntajeEsencial=!siete.includes(nombre)?null:(d.domicilioTradicional?5:0)+(d.exaltacion?4:0)+(d.triplicidad.esRegente?3:0)+(termino&&termino.esPropio?2:0)+(d.decanato.esPropioTradicional?1:0)-(d.exilioTradicional?5:0)-(d.caida?4:0);
+ d.etiquetas=[];if(d.domicilioModerno)d.etiquetas.push('domicilio');if(d.exaltacion)d.etiquetas.push('exaltación');
+ if(d.exilioModerno)d.etiquetas.push('exilio');if(d.caida)d.etiquetas.push('caída');
+ if(d.triplicidad.esRegente)d.etiquetas.push('triplicidad');if(termino&&termino.esPropio)d.etiquetas.push('término propio');
+ if(d.decanato.esPropioTradicional)d.etiquetas.push('decanato propio');
+ return d;
+}
+function recepcionesYDispositores(planetas){
+ const porNombre={};planetas.forEach(p=>porNombre[p.nombre]=Math.floor(norm360(p.lon)/30));
+ const recepciones=[];
+ for(let i=0;i<planetas.length;i++)for(let j=i+1;j<planetas.length;j++){
+  const a=planetas[i],b=planetas[j];
+  if(DOMICILIO_MODERNO[porNombre[a.nombre]]===b.nombre&&DOMICILIO_MODERNO[porNombre[b.nombre]]===a.nombre)
+   recepciones.push({a:a.nombre,b:b.nombre,tipo:'domicilio (moderno)'});
+ }
+ const cadenas={},finales=[];
+ for(const nombre of Object.keys(porNombre)){
+  const cadena=[nombre];let actual=nombre,resultado=null;
+  while(!resultado){const reg=DOMICILIO_MODERNO[porNombre[actual]];
+   if(reg===actual)resultado={dispositorFinal:actual,tipo:'domicilio propio'};
+   else if(!(reg in porNombre)){cadena.push(reg);resultado={dispositorFinal:null,tipo:'regente ausente'}}
+   else if(cadena.includes(reg)){const ciclo=cadena.slice(cadena.indexOf(reg));resultado={dispositorFinal:null,ciclo,tipo:ciclo.length===2?'recepción mutua':'ciclo'}}
+   else{cadena.push(reg);actual=reg}}
+  cadenas[nombre]={cadena,...resultado};
+  if(resultado.dispositorFinal&&!finales.includes(resultado.dispositorFinal))finales.push(resultado.dispositorFinal);
+ }
+ return{recepciones,cadenas,dispositoresFinales:finales};
+}
+const fmtLon=lon=>{const s=SIGNOS_NATAL[Math.floor(norm360(lon)/30)],g=norm360(lon)%30,gr=Math.floor(g),mn=Math.floor((g-gr)*60),sg=Math.floor(((g-gr)*60-mn)*60);
+ return gr+'°'+String(mn).padStart(2,'0')+'′'+String(sg).padStart(2,'0')+'″ de '+s[0]+' '+s[1]};
+const fmtLonCorto=lon=>{const s=SIGNOS_NATAL[Math.floor(norm360(lon)/30)],g=norm360(lon)%30;return s[1]+' '+s[0]+' '+Math.floor(g)+'°'+String(Math.floor((g%1)*60)).padStart(2,'0')+'′'};
+function casaDeLon(lon,cusps){if(!cusps)return null;for(let i=0;i<12;i++){const ini=cusps[i],fin=cusps[(i+1)%12];
+ if(norm360(lon-ini)<norm360(fin-ini))return i+1}return null}
 function calcularNatal(datos){
-const horaUsada=datos.sinHora?'12:00':datos.hora;
-const utcMs=localAUtc(datos.fecha,horaUsada,datos.tz);
-const d=utcMs/864e5-10956; // días desde 2000 Ene 0.0 (JD 2451543.5)
-const Ms=356.047+0.9856002585*d,ws=282.9404+4.70935e-5*d,es=0.016709-1.151e-9*d;
-const Es=kepler(Ms,es),xvs=Math.cos(Es)-es,yvs=Math.sqrt(1-es*es)*Math.sin(Es);
-const vs=deg(Math.atan2(yvs,xvs)),rs=Math.hypot(xvs,yvs),lonSol=norm360(vs+ws);
-const xs=rs*Math.cos(rad(lonSol)),ys=rs*Math.sin(rad(lonSol));
-const pos={Sol:lonSol};
-// Luna con perturbaciones mayores (Schlyter)
-const luna=posicionOrbital([[125.1228,-0.0529538083],[5.1454,0],[318.0634,0.1643573223],[60.2666,0],[0.0549,0],[115.3654,13.0649929509]],d);
-let lonLuna=norm360(deg(Math.atan2(luna.y,luna.x)));
-const Mm=115.3654+13.0649929509*d,D=297.8502+12.1907491233*d,F=93.272+13.2293502401*d;
-lonLuna=norm360(lonLuna-1.274*Math.sin(rad(Mm-2*D))+0.658*Math.sin(rad(2*D))-0.186*Math.sin(rad(Ms))-0.059*Math.sin(rad(2*Mm-2*D))-0.057*Math.sin(rad(Mm-2*D+Ms))+0.053*Math.sin(rad(Mm+2*D))+0.046*Math.sin(rad(2*D-Ms))+0.041*Math.sin(rad(Mm-Ms))-0.035*Math.sin(rad(D))-0.031*Math.sin(rad(Mm+Ms))-0.015*Math.sin(rad(2*F-2*D))+0.011*Math.sin(rad(Mm-4*D)));
-pos.Luna=lonLuna;
-for(const nombre of Object.keys(ELEMENTOS_ORBITALES)){const p=posicionOrbital(ELEMENTOS_ORBITALES[nombre],d);pos[nombre]=norm360(deg(Math.atan2(p.y+ys,p.x+xs)))}
-const S=50.03+0.033459652*d,P=238.95+0.003968789*d,sn=(a,x)=>a*Math.sin(rad(x)),cs=(a,x)=>a*Math.cos(rad(x));
-pos['Plutón']=norm360(238.9508+0.00400703*d-19.799*sn(1,P)+19.848*cs(1,P)+0.897*sn(1,2*P)-4.956*cs(1,2*P)+0.61*sn(1,3*P)+1.211*cs(1,3*P)-0.341*sn(1,4*P)-0.19*cs(1,4*P)+0.128*sn(1,5*P)-0.034*cs(1,5*P)+0.038*sn(1,6*P)+0.031*cs(1,6*P));
-let asc=null,mc=null;
-if(!datos.sinHora){const eps=23.4393-3.563e-7*d;const ut=(utcMs%864e5)/36e5;const gmst0=(Ms+ws+180)/15;const lst=((gmst0+ut+datos.lon/15)%24+24)%24;const ramc=rad(lst*15);
-mc=norm360(deg(Math.atan2(Math.tan(ramc),Math.cos(rad(eps)))));if(Math.cos(ramc)<0)mc=norm360(mc+180);
-asc=norm360(deg(Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(rad(eps))+Math.tan(rad(datos.lat))*Math.sin(rad(eps))))));}
-const planetas=PLANETAS_NATAL.map(([nombre,simbolo])=>{const lon=pos[nombre],si=Math.floor(lon/30);return{nombre,simbolo,lon,signo:SIGNOS_NATAL[si][0],grado:lon%30,casa:asc==null?null:((si-Math.floor(asc/30)+12)%12)+1}});
-const aspectos=[];const TIPOS_ASP=[[0,'Conjunción','☌',8,'fusiona ambas energías: se potencian y cuesta verlas por separado'],[60,'Sextil','⚹',4,'abre una oportunidad que requiere un paso consciente para aprovecharse'],[90,'Cuadratura','□',6,'crea tensión productiva: obliga a ajustar y madurar'],[120,'Trígono','△',6,'fluye con facilidad natural; conviene no darlo por sentado'],[180,'Oposición','☍',8,'pide equilibrio entre dos polos que se miran de frente']];
-for(let i=0;i<planetas.length;i++)for(let j=i+1;j<planetas.length;j++){let dif=Math.abs(planetas[i].lon-planetas[j].lon);dif=Math.min(dif,360-dif);for(const[ang,nom,sim,orbe,desc]of TIPOS_ASP)if(Math.abs(dif-ang)<=orbe)aspectos.push({a:planetas[i].nombre,b:planetas[j].nombre,tipo:nom,simbolo:sim,orbe:Math.abs(dif-ang),desc});}
-aspectos.sort((x,y)=>x.orbe-y.orbe);
-const conteo=(fn)=>{const o={};planetas.forEach(p=>{const k=fn(p);o[k]=(o[k]||0)+1});return o};
-const elementos=conteo(p=>SIGNOS_NATAL[Math.floor(p.lon/30)][2]),modalidades=conteo(p=>SIGNOS_NATAL[Math.floor(p.lon/30)][3]);
-const pesos={Sol:3,Luna:3,Mercurio:2,Venus:2,Marte:2,Júpiter:1.5,Saturno:1.5,Urano:1,Neptuno:1,'Plutón':1};
-const dom={};planetas.forEach(p=>{dom[p.signo]=(dom[p.signo]||0)+pesos[p.nombre]});if(asc!=null)dom[SIGNOS_NATAL[Math.floor(asc/30)][0]]=(dom[SIGNOS_NATAL[Math.floor(asc/30)][0]]||0)+3;
-const dominantes=Object.entries(dom).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
-return{utc:new Date(utcMs).toISOString(),planetas,asc,mc,aspectos,elementos,modalidades,dominantes}}
-const fmtLon=lon=>{const s=SIGNOS_NATAL[Math.floor(lon/30)],g=lon%30,gr=Math.floor(g),mn=Math.floor((g-gr)*60);return s[1]+' '+s[0]+' '+gr+'°'+String(mn).padStart(2,'0')+'′'};
-function textoPlaneta(p){const meta=PLANETAS_NATAL.find(x=>x[0]===p.nombre),sg=SIGNOS_NATAL[Math.floor(p.lon/30)];
-return{significado:p.nombre+' representa '+meta[2]+'. En '+p.signo+' esa energía se expresa con '+sg[4]+'.',
-constructiva:'Su expresión constructiva es '+meta[3]+', con el estilo '+sg[2].toLowerCase()+' de '+p.signo+': '+sg[4]+'.',
-desafiante:'Su sombra aparece como '+meta[4]+', teñida por '+sg[5]+'.',
-emocional:'En lo emocional, '+p.nombre+' en '+p.signo+' necesita sentir que puede vivir su '+meta[2].split(',')[0]+' sin pedir permiso; cuando se bloquea, surge '+sg[5]+'.',
-relaciones:'En relaciones aporta '+sg[4]+'; el aprendizaje vincular es no caer en '+meta[4]+'.',
-profesional:'En lo profesional se nota en '+(p.casa?'la casa '+p.casa+' ('+CASAS_NATAL[p.casa-1]+')':'su área de vida, que sin hora exacta no se ubica en casa')+': ahí rinde mejor cuando '+meta[3]+'.',
-aprendizaje:'Su aprendizaje personal es integrar '+meta[3]+' sin perder de vista '+sg[5]+'.',
-recomendacion:'Recomendación reflexiva: observa esta semana un momento concreto donde aparezca '+sg[4]+' y elige conscientemente la versión constructiva de '+p.nombre+'.'}}
+ const met=datos.metodologia||{};
+ const sistemaCasas=met.sistemaCasas||'placidus',zodiaco=met.zodiaco||'tropical';
+ const nodoTipo=met.nodo||'medio',lilithTipo=met.lilith||'media',fortunaFormula=met.fortuna||'secta';
+ const orbes=met.orbes||{0:8,180:8,120:6,90:6,60:4,150:3,30:2,45:2,72:2,135:2};
+ const horaUsada=datos.sinHora?'12:00':datos.hora;
+ const utcMs=localAUtc(datos.fecha,horaUsada,datos.tz);
+ const desfaseMin=offsetTz(datos.tz,utcMs)/60000;
+ const d=utcMs/864e5-10956;
+ const pos=conVelocidades(d);
+ const ayan=ayanamshaNatal(zodiaco==='sideral-lahiri'?'lahiri':zodiaco==='sideral-fagan'?'fagan':'',d);
+ const eps=23.4392911-0.0000003563*d;
+ let asc=null,mc=null,dsc=null,ic=null,ramc=null,lst=null,vertex=null,antiVertex=null,cusps=null,errorCasas=null;
+ if(!datos.sinHora){
+  const ut=((utcMs%864e5)+864e5)%864e5/36e5;
+  const gmst0=(pos._sol.Ms+pos._sol.ws+180)/15;
+  lst=((gmst0+ut+datos.lon/15)%24+24)%24;ramc=norm360(lst*15);
+  const ramcR=rad(ramc);
+  mc=norm360(deg(Math.atan2(Math.tan(ramcR),Math.cos(rad(eps)))));if(Math.cos(ramcR)<0)mc=norm360(mc+180);
+  asc=norm360(deg(Math.atan2(Math.cos(ramcR),-(Math.sin(ramcR)*Math.cos(rad(eps))+Math.tan(rad(datos.lat))*Math.sin(rad(eps))))));
+  dsc=norm360(asc+180);ic=norm360(mc+180);
+  vertex=vertexNatal(ramc,datos.lat,eps);antiVertex=norm360(vertex+180);
+  const res=casasNatal(sistemaCasas,ramc,datos.lat,eps,asc,mc);
+  if(res.error)errorCasas=res.error;else cusps=res;
+ }
+ const esDiurna=asc==null?null:norm360(asc-pos.Sol.lon)<180;
+ const ajusta=lon=>norm360(lon-ayan);
+ const planetas=PLANETAS_NATAL.map(([nombre,simbolo])=>{
+  const p=pos[nombre],lon=ajusta(p.lon),si=Math.floor(lon/30);
+  const vel=p.vel,estado=nombre==='Sol'||nombre==='Luna'?'directo':Math.abs(vel)<({Mercurio:0.05,Venus:0.03,Marte:0.02,Júpiter:0.01,Saturno:0.005,Urano:0.003,Neptuno:0.002,Plutón:0.002}[nombre]||0.01)?'estacionario':vel<0?'retrógrado':'directo';
+  return{nombre,simbolo,lon,lonTropical:p.lon,lat:p.lat,dist:p.dist,vel,velLat:p.velLat,estado,
+   signo:SIGNOS_NATAL[si][0],signoIdx:si,grado:lon%30,casa:cusps?casaDeLon(lon,cusps.map(ajusta)):null,
+   regente:DOMICILIO_MODERNO[si],regenteTradicional:DOMICILIO_TRADICIONAL[si],
+   dignidades:dignidadesNatal(nombre,lon,esDiurna!==false),
+   combustion:nombre!=='Sol'&&Math.abs(difAng(p.lon,pos.Sol.lon))<8.5};
+ });
+ const nodoLon=nodoTipo==='verdadero'?nodoVerdadero(d):nodoMedio(d);
+ const q=quironNatal(d,pos._sol.xs,pos._sol.ys);
+ const puntos=[
+  {nombre:'Nodo Norte ('+nodoTipo+')',simbolo:'☊',lon:ajusta(nodoLon),vel:-0.053},
+  {nombre:'Nodo Sur ('+nodoTipo+')',simbolo:'☋',lon:ajusta(nodoLon+180),vel:-0.053},
+  {nombre:'Quirón',simbolo:'⚷',lon:ajusta(q.lon),lat:q.lat,dist:q.dist,vel:null},
+  {nombre:'Lilith media',simbolo:'⚸',lon:ajusta(lilithMedia(d)),vel:0.111}
+ ];
+ if(asc!=null){
+  const fortuna=fortunaFormula==='diurna'||(fortunaFormula==='secta'&&esDiurna)?asc+pos.Luna.lon-pos.Sol.lon:asc+pos.Sol.lon-pos.Luna.lon;
+  puntos.push({nombre:'Parte de la Fortuna',simbolo:'⊗',lon:ajusta(fortuna),vel:null});
+  puntos.push({nombre:'Vértice',simbolo:'Vx',lon:ajusta(vertex),vel:null});
+  puntos.push({nombre:'Anti-Vértice',simbolo:'AVx',lon:ajusta(antiVertex),vel:null});
+ }
+ puntos.forEach(p=>{const si=Math.floor(p.lon/30);p.signo=SIGNOS_NATAL[si][0];p.signoIdx=si;p.grado=p.lon%30;
+  p.casa=cusps?casaDeLon(p.lon,cusps.map(ajusta)):null;p.regente=DOMICILIO_MODERNO[si]});
+ const aspectos=aspectosNatal(planetas,orbes);
+ const aspectosPuntos=aspectosNatal([...planetas,...puntos.filter(p=>isFinite(p.vel))],orbes).filter(a=>puntos.some(p=>p.nombre===a.a||p.nombre===a.b));
+ const configuraciones=configuracionesNatal(planetas,aspectos);
+ const pesos={Sol:3,Luna:3,Mercurio:2,Venus:2,Marte:2,Júpiter:1.5,Saturno:1.5,Urano:1,Neptuno:1,Plutón:1};
+ const conteoPonderado=fn=>{const o={};planetas.forEach(p=>{const k=fn(p);o[k]=(o[k]||0)+pesos[p.nombre]});return o};
+ const elementos=conteoPonderado(p=>SIGNOS_NATAL[p.signoIdx][2]);
+ const modalidades=conteoPonderado(p=>SIGNOS_NATAL[p.signoIdx][3]);
+ const polaridades=conteoPonderado(p=>p.signoIdx%2===0?'Activa (masculina)':'Receptiva (femenina)');
+ const dom={};planetas.forEach(p=>{dom[p.signo]=(dom[p.signo]||0)+pesos[p.nombre]});
+ if(asc!=null)dom[SIGNOS_NATAL[Math.floor(ajusta(asc)/30)][0]]=(dom[SIGNOS_NATAL[Math.floor(ajusta(asc)/30)][0]]||0)+3;
+ const dominantes=Object.entries(dom).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ const hemisferios=cusps?{este:planetas.filter(p=>p.casa&&p.casa>=10||p.casa<=3).length,oeste:planetas.filter(p=>p.casa>=4&&p.casa<=9).length,
+  norte:planetas.filter(p=>p.casa>=1&&p.casa<=6).length,sur:planetas.filter(p=>p.casa>=7&&p.casa<=12).length}:null;
+ const distribucionCasas=cusps?Array.from({length:12},(_,i)=>planetas.filter(p=>p.casa===i+1).map(p=>p.nombre)):null;
+ const casas=cusps?cusps.map((c,i)=>{const lonC=ajusta(c),si=Math.floor(lonC/30);
+  return{numero:i+1,cuspide:lonC,signo:SIGNOS_NATAL[si][0],regente:DOMICILIO_MODERNO[si],regenteTradicional:DOMICILIO_TRADICIONAL[si],
+   tema:CASAS_NATAL[i],planetas:planetas.filter(p=>p.casa===i+1).map(p=>p.nombre),
+   cercaCuspide:planetas.filter(p=>Math.abs(difAng(p.lon,lonC))<3).map(p=>p.nombre)}}):null;
+ const {recepciones,cadenas,dispositoresFinales}=recepcionesYDispositores(planetas);
+ const alertas=[];
+ if(datos.sinHora)alertas.push('Hora desconocida: Ascendente, casas, Medio Cielo, Vértice y Parte de la Fortuna indeterminados; Luna calculada al mediodía local como referencia, puede variar hasta ~6° en el día.');
+ if(errorCasas)alertas.push(errorCasas);
+ if(lilithTipo==='verdadera')alertas.push('Lilith verdadera no viable con la Luna de baja precisión (errores de grados): se muestra Lilith media, no un valor inventado.');
+ alertas.push('Precisión: Sol ~1′, planetas interiores pocos minutos de arco, exteriores ~5–15′, Luna ~5–10′, Plutón y Quirón ~0.3–0.5°. Sin nutación ni ΔT. No sustituye efeméride profesional (Swiss Ephemeris no integrado por licencia AGPL comercial sin resolver).');
+ return{versionMotor:'Mi Grimorio natal v2 (Schlyter/Meeus, sin IA)',
+  nacimiento:{nombre:datos.nombre||'',fechaLocal:datos.fecha,horaLocal:datos.sinHora?null:datos.hora,ciudad:datos.ciudad,
+   pais:datos.pais||'',estado:datos.estado||'',lat:datos.lat,lon:datos.lon,zonaIANA:datos.tz,desfaseUTCmin:desfaseMin,
+   utc:new Date(utcMs).toISOString(),calidadHora:datos.calidadHora||(datos.sinHora?'desconocida':'exacta')},
+  metodologia:{zodiaco,sistemaCasas,nodo:nodoTipo,lilith:lilithTipo,fortuna:fortunaFormula,orbes,ayanamsha:ayan,dignidades:'moderno + tradicional indicados, términos egipcios, decanatos caldeos, triplicidades doroteanas'},
+  utc:new Date(utcMs).toISOString(),d,oblicuidad:eps,tiempoSidereoLocalHoras:lst,ramc,esDiurna,
+  asc:asc==null?null:ajusta(asc),mc:mc==null?null:ajusta(mc),dsc:dsc==null?null:ajusta(dsc),ic:ic==null?null:ajusta(ic),
+  vertex:vertex==null?null:ajusta(vertex),antiVertex:antiVertex==null?null:ajusta(antiVertex),
+  planetas,puntos,casas,aspectos,aspectosPuntos,configuraciones,elementos,modalidades,polaridades,
+  dominantes,hemisferios,distribucionCasas,recepciones,cadenas,dispositoresFinales,alertas,errorCasas};
+}
+function textoPlaneta(p){const meta=PLANETAS_NATAL.find(x=>x[0]===p.nombre),sg=SIGNOS_NATAL[p.signoIdx];
+ return{significado:p.nombre+' representa '+meta[2]+'. En '+p.signo+' esa energía se expresa con '+sg[4]+'.',
+ constructiva:'Su expresión constructiva es '+meta[3]+', con el estilo '+sg[2].toLowerCase()+' de '+p.signo+': '+sg[4]+'.',
+ desafiante:'Su sombra aparece como '+meta[4]+', teñida por '+sg[5]+'.',
+ emocional:'En lo emocional, '+p.nombre+' en '+p.signo+' necesita sentir que puede vivir su '+meta[2].split(',')[0]+' sin pedir permiso; cuando se bloquea, surge '+sg[5]+'.',
+ relaciones:'En relaciones aporta '+sg[4]+'; el aprendizaje vincular es no caer en '+meta[4]+'.',
+ profesional:'En lo profesional se nota en '+(p.casa?'la casa '+p.casa+' ('+CASAS_NATAL[p.casa-1]+')':'su área de vida, que sin hora exacta no se ubica en casa')+': ahí rinde mejor cuando '+meta[3]+'.',
+ aprendizaje:'Su aprendizaje personal es integrar '+meta[3]+' sin perder de vista '+sg[5]+'.',
+ recomendacion:'Recomendación reflexiva: observa esta semana un momento concreto donde aparezca '+sg[4]+' y elige conscientemente la versión constructiva de '+p.nombre+'.'}}
 function seccionNatal(titulo,parrafos){const d=el('details',{className:'aprendeSec'});d.append(el('summary',{textContent:titulo}));parrafos.forEach(t=>d.append(el('p',{textContent:t})));return d}
+function tablaNatal(filas){const t=el('div',{});t.style.overflowX='auto';
+ const tb=el('table',{});tb.style.cssText='border-collapse:collapse;font-size:13px;min-width:520px;width:100%';
+ filas.forEach((f,i)=>{const tr=el('tr',{});f.forEach(c=>{const td=el(i===0?'th':'td',{textContent:String(c)});
+  td.style.cssText='border-bottom:1px solid color-mix(in srgb,var(--ac) 25%,transparent);padding:6px 8px;text-align:left;white-space:nowrap';tr.append(td)});tb.append(tr)});
+ t.append(tb);return t}
 function natalView(){
-const out=[card(h3('Mi Carta Natal'),'Tu mapa del cielo al nacer, calculado con algoritmos astronómicos de baja precisión (elementos orbitales tipo Schlyter): posiciones aproximadas, típicamente dentro de ~1° para planetas y algo más para la Luna. No sustituye una efeméride profesional ni es un hecho científico: es una herramienta simbólica de reflexión. Casas por signo entero (Whole Sign) desde el Ascendente.')];
-const guardado=db.cartaNatal||null;
-const fecha=el('input',{type:'date',value:(guardado&&guardado.fecha)||db.nacimiento||''});
-const hora=el('input',{type:'time',value:(guardado&&guardado.hora)||''});
-const sinHora=el('input',{type:'checkbox'});sinHora.checked=!!(guardado&&guardado.sinHora);sinHora.style.width='26px';
-const ciudad=el('select',{},new Option('Elige ciudad de nacimiento',''),...CIUDADES_NATAL.map((c,i)=>new Option(c[0],String(i))),new Option('Otra (coordenadas manuales)','manual'));
-if(guardado&&guardado.ciudadIdx!=null)ciudad.value=String(guardado.ciudadIdx);
-const lat=el('input',{type:'number',step:'0.01',placeholder:'Latitud, ej. 20.97',value:(guardado&&guardado.lat)!=null?guardado.lat:''});
-const lon=el('input',{type:'number',step:'0.01',placeholder:'Longitud, ej. -89.62',value:(guardado&&guardado.lon)!=null?guardado.lon:''});
-const tzManual=el('input',{type:'text',placeholder:'Zona horaria, ej. America/Merida',value:(guardado&&guardado.tzManual)||''});
-const consent=el('input',{type:'checkbox'});consent.checked=!!guardado;consent.style.width='26px';
-const manualBox=el('div',{});manualBox.style.display=ciudad.value==='manual'?'block':'none';
-ciudad.onchange=()=>{manualBox.style.display=ciudad.value==='manual'?'block':'none'};
-manualBox.append(el('label',{},'Latitud',lat),el('label',{},'Longitud (oeste negativa)',lon),el('label',{},'Zona horaria IANA',tzManual));
-const formCard=card(h3(guardado?'Tus datos de nacimiento':'Calcula tu carta'),
-el('label',{},'Fecha de nacimiento',fecha),
-el('label',{},'Hora exacta de nacimiento',hora),
-el('label',{className:'notifFila'},el('span',{textContent:'No conozco mi hora (sin Ascendente ni casas)'}),sinHora),
-el('label',{},'Ciudad y país de nacimiento',ciudad),manualBox,
-el('label',{className:'notifFila'},el('span',{textContent:'Acepto guardar estos datos en mi respaldo para consultar mi carta sin recapturarlos'}),consent),
-el('div',{className:'acts'},btn(guardado?'Recalcular y guardar':'Calcular mi carta',()=>{
-if(!fecha.value)return alert('Elige tu fecha de nacimiento.');
-if(!sinHora.checked&&!hora.value)return alert('Escribe tu hora exacta o marca que no la conoces.');
-let datos;
-if(ciudad.value==='manual'){const la=parseFloat(lat.value),lo=parseFloat(lon.value);if(!isFinite(la)||!isFinite(lo)||la<-90||la>90||lo<-180||lo>180)return alert('Revisa latitud y longitud.');
-datos={fecha:fecha.value,hora:hora.value,sinHora:sinHora.checked,ciudad:'Coordenadas manuales',ciudadIdx:'manual',lat:la,lon:lo,tz:tzManual.value.trim()||Intl.DateTimeFormat().resolvedOptions().timeZone,tzManual:tzManual.value.trim()}}
-else if(ciudad.value==='')return alert('Elige tu ciudad de nacimiento.');
-else{const c=CIUDADES_NATAL[+ciudad.value];datos={fecha:fecha.value,hora:hora.value,sinHora:sinHora.checked,ciudad:c[0],ciudadIdx:+ciudad.value,lat:c[1],lon:c[2],tz:c[3]}}
-try{new Intl.DateTimeFormat('es',{timeZone:datos.tz})}catch{return alert('Esa zona horaria no es válida. Ejemplo: America/Merida')}
-if(consent.checked){db.cartaNatal=datos;db.nacimiento=fecha.value;const sol=calcularNatal(datos).planetas[0];db.signo=sol.signo;save()}
-else{db.cartaNatal=null;save()}
-render()},'pri'),
-guardado?btn('Borrar mis datos natales',()=>{if(confirm('¿Borrar tus datos de nacimiento guardados?')){db.cartaNatal=null;save();render()}}):''),
-el('p',{className:'muted',textContent:'Privacidad: tus datos se guardan solo en tu cuenta y tu respaldo. La zona horaria histórica se resuelve con la base IANA de tu navegador (incluye horarios de verano registrados); en fechas o lugares con cambios no registrados puede haber diferencias.'}));
-out.push(formCard);
-if(!guardado){out.push(card('Completa tus datos y toca «Calcular mi carta». Si no conoces tu hora, marcamos la opción y no inventamos Ascendente ni casas: la Luna puede variar de signo ese día, así que se interpreta con cautela.'));return out}
-const c=calcularNatal(guardado);
-const porNombre=n=>c.planetas.find(p=>p.nombre===n);
-const rueda=el('div',{});rueda.innerHTML='<svg viewBox="0 0 320 320" style="width:100%;max-width:340px;display:block;margin:8px auto" role="img" aria-label="Rueda de tu carta natal">'
-+'<circle cx="160" cy="160" r="148" fill="none" stroke="var(--oro)" stroke-width="1.6"/><circle cx="160" cy="160" r="112" fill="none" stroke="var(--oro)" stroke-width=".8" opacity=".7"/>'
-+SIGNOS_NATAL.map((s,i)=>{const a=rad(180-(i*30+15));const x=160+130*Math.cos(a),y=160-130*Math.sin(a);const a2=rad(180-i*30);return '<line x1="'+(160+112*Math.cos(a2))+'" y1="'+(160-112*Math.sin(a2))+'" x2="'+(160+148*Math.cos(a2))+'" y2="'+(160-148*Math.sin(a2))+'" stroke="var(--oro)" stroke-width=".7" opacity=".6"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="17" fill="var(--oro)">'+s[1]+'</text>'}).join('')
-+c.planetas.map(p=>{const a=rad(180-p.lon);const x=160+92*Math.cos(a),y=160-92*Math.sin(a);return '<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" fill="var(--ink)">'+p.simbolo+'</text>'}).join('')
-+(c.asc!=null?(()=>{const a=rad(180-c.asc);return '<line x1="160" y1="160" x2="'+(160+148*Math.cos(a))+'" y2="'+(160-148*Math.sin(a))+'" stroke="var(--ac)" stroke-width="2"/><text x="'+(160+100*Math.cos(a))+'" y="'+(160-100*Math.sin(a))+'" font-size="12" fill="var(--ac)" font-weight="700">ASC</text>'})():'')
-+'</svg>';
-out.push(card(h3('Tu cielo al nacer'),guardado.fecha.split('-').reverse().join('/')+(guardado.sinHora?' · hora desconocida':' · '+guardado.hora)+' · '+guardado.ciudad+'\n'+(c.asc!=null?'Ascendente: '+fmtLon(c.asc)+' · Medio Cielo: '+fmtLon(c.mc)+'\n':'Sin Ascendente ni casas (hora desconocida).\n')+'Signos dominantes: '+c.dominantes.join(', ')+'\nElementos: '+Object.entries(c.elementos).map(([k,v])=>k+' '+v).join(' · ')+'\nModalidades: '+Object.entries(c.modalidades).map(([k,v])=>k+' '+v).join(' · '),rueda,
-...c.planetas.map(p=>el('p',{textContent:p.simbolo+' '+p.nombre+': '+fmtLon(p.lon)+(p.casa?' · Casa '+p.casa:'')}))));
-const sol=porNombre('Sol'),luna=porNombre('Luna'),venus=porNombre('Venus'),marte=porNombre('Marte'),jup=porNombre('Júpiter'),sat=porNombre('Saturno'),merc=porNombre('Mercurio');
-const aspTxt=c.aspectos.slice(0,6).map(a=>a.a+' '+a.simbolo+' '+a.b+' ('+a.tipo.toLowerCase()+')').join('; ')||'sin aspectos mayores dentro de orbe';
-out.push(card(h3('Interpretación integral'),
-'Tu carta combina un Sol en '+sol.signo+' ('+SIGNOS_NATAL[Math.floor(sol.lon/30)][4]+') con una Luna en '+luna.signo+' ('+SIGNOS_NATAL[Math.floor(luna.lon/30)][4]+'): tu identidad consciente y tu mundo emocional '+(Math.floor(sol.lon/30)===Math.floor(luna.lon/30)?'hablan el mismo idioma, lo que da coherencia interna':'piden lenguajes distintos, y gran parte de tu aprendizaje es traducir entre ambos')+'. '+(c.asc!=null?'Con Ascendente en '+SIGNOS_NATAL[Math.floor(c.asc/30)][0]+', la primera impresión que das es de '+SIGNOS_NATAL[Math.floor(c.asc/30)][4]+', aunque por dentro el Sol y la Luna cuentan otra historia. ':'Sin hora exacta no afirmamos Ascendente: tu presentación social queda abierta y nos apoyamos en Sol, Luna y planetas. ')+'Predomina el elemento '+Object.entries(c.elementos).sort((a,b)=>b[1]-a[1])[0][0]+' y la modalidad '+Object.entries(c.modalidades).sort((a,b)=>b[1]-a[1])[0][0]+', así que tu manera natural de moverte por la vida se tiñe de eso. Tus aspectos más exactos —'+aspTxt+'— muestran dónde tus energías cooperan o se tensionan. Nada de esto te determina: es un mapa de tendencias para reflexionar, no un destino cerrado.'));
-out.push(seccionNatal('Mi personalidad astrológica',[textoPlaneta(sol).significado,textoPlaneta(sol).constructiva,(c.asc!=null?'Tu Ascendente en '+SIGNOS_NATAL[Math.floor(c.asc/30)][0]+' tiñe tu presencia de '+SIGNOS_NATAL[Math.floor(c.asc/30)][4]+'; su sombra social es '+SIGNOS_NATAL[Math.floor(c.asc/30)][5]+'.':'Sin hora no describimos tu Ascendente.'),textoPlaneta(sol).recomendacion]));
-out.push(seccionNatal('Mi mundo emocional',[textoPlaneta(luna).significado,textoPlaneta(luna).emocional,textoPlaneta(luna).desafiante,textoPlaneta(luna).recomendacion]));
-out.push(seccionNatal('Amor y relaciones',[textoPlaneta(venus).significado,textoPlaneta(venus).relaciones,textoPlaneta(marte).relaciones,'Entre Venus en '+venus.signo+' y Marte en '+marte.signo+' se juega tu equilibrio entre recibir y desear: cuando ambos se escuchan, el vínculo tiene reciprocidad y chispa sin guerra.']));
-out.push(seccionNatal('Vocación y trabajo',[textoPlaneta(sol).profesional,textoPlaneta(merc).profesional,textoPlaneta(sat).profesional,(c.mc!=null?'Tu Medio Cielo en '+fmtLon(c.mc)+' sugiere una imagen pública ligada a '+SIGNOS_NATAL[Math.floor(c.mc/30)][4]+'.':'Sin hora no ubicamos tu Medio Cielo.')]));
-out.push(seccionNatal('Dinero y recursos',[textoPlaneta(venus).significado,'Venus rige también lo que valoras: en '+venus.signo+' tiendes a gastar y ahorrar según '+SIGNOS_NATAL[Math.floor(venus.lon/30)][4]+'.',textoPlaneta(jup).constructiva,'Saturno en '+sat.signo+' pide estructura: presupuesto, límites y paciencia convierten el impulso en patrimonio. Esto es reflexión simbólica, no asesoría financiera.']));
-out.push(seccionNatal('Fortalezas y desafíos',['Fortalezas: '+c.dominantes.join(', ')+' dominan tu carta; tus trígonos y sextiles ('+c.aspectos.filter(a=>['Trígono','Sextil'].includes(a.tipo)).map(a=>a.a+'–'+a.b).join(', ')+') son talentos que fluyen.','Desafíos: tus cuadraturas y oposiciones ('+c.aspectos.filter(a=>['Cuadratura','Oposición'].includes(a.tipo)).map(a=>a.a+'–'+a.b).join(', ')+') marcan fricciones que, trabajadas, se vuelven maestría. Saturno en '+sat.signo+' señala tu gran escuela: '+textoPlaneta(sat).aprendizaje]));
-c.planetas.forEach(p=>{const t=textoPlaneta(p);out.push(seccionNatal(p.simbolo+' '+p.nombre+' en '+p.signo+(p.casa?' · Casa '+p.casa:''),[t.significado,t.constructiva,t.desafiante,t.emocional,t.relaciones,t.profesional,t.aprendizaje,t.recomendacion]))});
-if(c.asc!=null)out.push(seccionNatal('Mis casas astrológicas (signo entero)',CASAS_NATAL.map((tema,i)=>{const signo=SIGNOS_NATAL[(Math.floor(c.asc/30)+i)%12];const dentro=c.planetas.filter(p=>p.casa===i+1).map(p=>p.nombre).join(', ');return 'Casa '+(i+1)+' en '+signo[0]+': '+tema+'. Se vive con '+signo[4]+'.'+(dentro?' Planetas aquí: '+dentro+'.':' Sin planetas: se activa por su regente y por tránsito, en lenguaje simbólico.')})));
-out.push(seccionNatal('Mis aspectos planetarios',c.aspectos.length?c.aspectos.map(a=>a.a+' '+a.simbolo+' '+a.b+' — '+a.tipo+' (orbe '+a.orbe.toFixed(1)+'°): '+a.desc+'.'):['Sin aspectos mayores dentro de los orbes usados (conjunción/oposición 8°, cuadratura/trígono 6°, sextil 4°).']));
-return out}
+ const guardado=db.cartaNatal||null,met=(guardado&&guardado.metodologia)||{};
+ const out=[card(h3('Mi Carta Natal'),'Motor de cálculo propio, sin inteligencia artificial: algoritmos astronómicos tipo Schlyter/Meeus (elementos orbitales públicos). No se usa Swiss Ephemeris por su licencia AGPL comercial sin resolver. Precisión honesta: Sol ~1′, planetas interiores pocos minutos, exteriores ~5–15′, Luna ~5–10′, Plutón/Quirón ~0.3–0.5°. Es una herramienta simbólica de reflexión, no un hecho científico ni sustituye una efeméride profesional.')];
+ const nombre=el('input',{type:'text',placeholder:'Nombre (opcional)',value:(guardado&&guardado.nombre)||''});
+ const fecha=el('input',{type:'date',value:(guardado&&guardado.fecha)||db.nacimiento||''});
+ const hora=el('input',{type:'time',value:(guardado&&guardado.hora)||''});
+ const calidad=el('select',{},new Option('Hora exacta (acta)','exacta'),new Option('Hora aproximada','aproximada'),new Option('Hora redondeada / de memoria','redondeada'));
+ calidad.value=(guardado&&guardado.calidadHora&&guardado.calidadHora!=='desconocida')?guardado.calidadHora:'exacta';
+ const sinHora=el('input',{type:'checkbox'});sinHora.checked=!!(guardado&&guardado.sinHora);sinHora.style.width='26px';
+ const ciudad=el('select',{},new Option('Elige ciudad de nacimiento',''),...CIUDADES_NATAL.map((c,i)=>new Option(c[0],String(i))),new Option('Otra (coordenadas manuales)','manual'));
+ if(guardado&&guardado.ciudadIdx!=null)ciudad.value=String(guardado.ciudadIdx);
+ const pais=el('input',{type:'text',placeholder:'País',value:(guardado&&guardado.pais)||''});
+ const estado=el('input',{type:'text',placeholder:'Estado o provincia',value:(guardado&&guardado.estado)||''});
+ const ciudadManual=el('input',{type:'text',placeholder:'Ciudad o localidad',value:(guardado&&guardado.ciudadManual)||''});
+ const lat=el('input',{type:'number',step:'0.0001',placeholder:'Latitud, ej. 20.97',value:(guardado&&guardado.lat)!=null?guardado.lat:''});
+ const lon=el('input',{type:'number',step:'0.0001',placeholder:'Longitud, ej. -89.62',value:(guardado&&guardado.lon)!=null?guardado.lon:''});
+ const tzManual=el('input',{type:'text',placeholder:'Zona horaria IANA, ej. America/Merida',value:(guardado&&guardado.tzManual)||''});
+ const sel=(opciones,valor)=>{const s=el('select',{},...opciones.map(([v,t])=>new Option(t,v)));s.value=valor;return s};
+ const sistemaCasas=sel([['placidus','Placidus'],['wholesign','Whole Sign (signo entero)'],['iguales','Casas iguales (desde ASC)'],['koch','Koch'],['regiomontanus','Regiomontanus'],['campanus','Campanus'],['equalmc','Equal MC']],met.sistemaCasas||'placidus');
+ const zodiaco=sel([['tropical','Tropical'],['sideral-lahiri','Sideral · Lahiri'],['sideral-fagan','Sideral · Fagan-Bradley']],met.zodiaco||'tropical');
+ const nodo=sel([['medio','Nodo medio'],['verdadero','Nodo verdadero']],met.nodo||'medio');
+ const lilith=sel([['media','Lilith media'],['verdadera','Lilith verdadera (no viable, avisa)']],met.lilith||'media');
+ const fortuna=sel([['secta','Fortuna según secta (día/noche)'],['diurna','Fortuna fórmula diurna ASC+Luna−Sol'],['nocturna','Fortuna fórmula nocturna ASC+Sol−Luna']],met.fortuna||'secta');
+ const orbeMayor=el('input',{type:'number',step:'0.5',min:'0',max:'15',value:(met.orbes&&met.orbes[0])||8});
+ const orbeMenor=el('input',{type:'number',step:'0.5',min:'0',max:'10',value:(met.orbes&&met.orbes[30])||2});
+ const consent=el('input',{type:'checkbox'});consent.checked=!!guardado;consent.style.width='26px';
+ const manualBox=el('div',{});manualBox.style.display=ciudad.value==='manual'?'block':'none';
+ ciudad.onchange=()=>{manualBox.style.display=ciudad.value==='manual'?'block':'none'};
+ manualBox.append(el('label',{},'Ciudad o localidad',ciudadManual),el('label',{},'Estado o provincia',estado),el('label',{},'País',pais),
+  el('label',{},'Latitud',lat),el('label',{},'Longitud (oeste negativa)',lon),el('label',{},'Zona horaria IANA',tzManual));
+ const formCard=card(h3(guardado?'Tus datos de nacimiento':'Calcula tu carta'),
+  el('label',{},'Nombre (opcional)',nombre),
+  el('label',{},'Fecha de nacimiento',fecha),
+  el('label',{},'Hora de nacimiento',hora),
+  el('label',{},'Calidad de la hora',calidad),
+  el('label',{className:'notifFila'},el('span',{textContent:'No conozco mi hora (sin Ascendente, casas ni Medio Cielo)'}),sinHora),
+  el('label',{},'Ciudad y país de nacimiento',ciudad),manualBox,
+  el('details',{className:'aprendeSec'},el('summary',{textContent:'Metodología de cálculo'}),
+   el('label',{},'Sistema de casas',sistemaCasas),el('label',{},'Zodiaco',zodiaco),
+   el('label',{},'Nodos lunares',nodo),el('label',{},'Lilith',lilith),el('label',{},'Parte de la Fortuna',fortuna),
+   el('label',{},'Orbe conjunción/oposición (°)',orbeMayor),el('label',{},'Orbe aspectos menores (°)',orbeMenor),
+   el('p',{className:'muted',textContent:'Orbes por defecto: conjunción/oposición 8°, trígono/cuadratura 6°, sextil 4°, quincuncio 3°, menores 2°. Son convenciones astrológicas configurables, no constantes astronómicas; quedan guardados con tu carta.'})),
+  el('label',{className:'notifFila'},el('span',{textContent:'Acepto guardar estos datos y el resultado en mi respaldo'}),consent),
+  el('div',{className:'acts'},btn(guardado?'Recalcular y guardar':'Calcular mi carta',()=>{
+   if(!fecha.value)return alert('Elige tu fecha de nacimiento.');
+   if(!sinHora.checked&&!hora.value)return alert('Escribe tu hora o marca que no la conoces.');
+   let datos;const om=parseFloat(orbeMayor.value)||8,omen=parseFloat(orbeMenor.value)||2;
+   const metodologia={sistemaCasas:sistemaCasas.value,zodiaco:zodiaco.value,nodo:nodo.value,lilith:lilith.value,fortuna:fortuna.value,
+    orbes:{0:om,180:om,120:Math.max(0,om-2),90:Math.max(0,om-2),60:Math.max(0,om-4),150:3,30:omen,45:omen,72:omen,135:omen}};
+   if(ciudad.value==='manual'){const la=parseFloat(lat.value),lo=parseFloat(lon.value);
+    if(!isFinite(la)||!isFinite(lo)||la<-90||la>90||lo<-180||lo>180)return alert('Revisa latitud y longitud.');
+    datos={nombre:nombre.value.trim(),fecha:fecha.value,hora:hora.value,sinHora:sinHora.checked,calidadHora:sinHora.checked?'desconocida':calidad.value,
+     ciudad:(ciudadManual.value.trim()||'Coordenadas manuales')+(pais.value.trim()?', '+pais.value.trim():''),ciudadManual:ciudadManual.value.trim(),
+     estado:estado.value.trim(),pais:pais.value.trim(),ciudadIdx:'manual',lat:la,lon:lo,
+     tz:tzManual.value.trim()||Intl.DateTimeFormat().resolvedOptions().timeZone,tzManual:tzManual.value.trim(),metodologia}}
+   else if(ciudad.value==='')return alert('Elige tu ciudad de nacimiento.');
+   else{const c=CIUDADES_NATAL[+ciudad.value];const partes=c[0].split(', ');
+    datos={nombre:nombre.value.trim(),fecha:fecha.value,hora:hora.value,sinHora:sinHora.checked,calidadHora:sinHora.checked?'desconocida':calidad.value,
+     ciudad:c[0],ciudadManual:partes[0],pais:partes.slice(1).join(', '),estado:'',ciudadIdx:+ciudad.value,lat:c[1],lon:c[2],tz:c[3],metodologia}}
+   try{new Intl.DateTimeFormat('es',{timeZone:datos.tz})}catch{return alert('Esa zona horaria no es válida. Ejemplo: America/Merida')}
+   const resultado=calcularNatal(datos);
+   if(resultado.errorCasas)alert(resultado.errorCasas+' No se cambió el sistema en silencio: elige otro y recalcula.');
+   if(consent.checked){db.cartaNatal={...datos,resultado};db.nacimiento=fecha.value;db.signo=resultado.planetas[0].signo;save()}
+   else{db.cartaNatal=null;save()}
+   render()},'pri'),
+   guardado?btn('Borrar mis datos natales',()=>{if(confirm('¿Borrar tus datos de nacimiento guardados?')){db.cartaNatal=null;save();render()}}):''),
+  el('p',{className:'muted',textContent:'Privacidad: tus datos se guardan solo en tu cuenta y tu respaldo. La zona histórica se resuelve con la base IANA de tu navegador (horarios de verano registrados), nunca con el desfase actual.'}));
+ out.push(formCard);
+ if(!guardado){out.push(card('Completa tus datos y toca «Calcular mi carta». Si no conoces tu hora, no inventamos Ascendente ni casas: quedan indeterminados y se indica qué sí puede calcularse.'));return out}
+ const c=calcularNatal(guardado);
+ const porNombre=n=>c.planetas.find(p=>p.nombre===n);
+ const cx=170,cy=170,R=158;
+ const pt=(lon,r)=>{const a=rad(180-lon);return[cx+r*Math.cos(a),cy-r*Math.sin(a)]};
+ let svg='<svg viewBox="0 0 340 340" style="width:100%;max-width:360px;display:block;margin:8px auto" role="img" aria-label="Rueda de tu carta natal">';
+ svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="var(--oro)" stroke-width="1.6"/><circle cx="'+cx+'" cy="'+cy+'" r="122" fill="none" stroke="var(--oro)" stroke-width=".8" opacity=".7"/><circle cx="'+cx+'" cy="'+cy+'" r="82" fill="none" stroke="var(--oro)" stroke-width=".6" opacity=".5"/>';
+ SIGNOS_NATAL.forEach((s,i)=>{const[x,y]=pt(i*30+15,140),[x1,y1]=pt(i*30,122),[x2,y2]=pt(i*30,R);
+  svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--oro)" stroke-width=".7" opacity=".6"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="17" fill="var(--oro)">'+s[1]+'</text>'});
+ if(c.casas)c.casas.forEach(cs=>{const[x1,y1]=pt(cs.cuspide,82),[x2,y2]=pt(cs.cuspide,122),[xn,yn]=pt(cs.cuspide+4,104);
+  svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--ac)" stroke-width="'+(cs.numero%3===1?1.6:.7)+'" opacity=".75"/><text x="'+xn+'" y="'+(yn+4)+'" text-anchor="middle" font-size="10" fill="var(--ac)">'+cs.numero+'</text>'});
+ const colorAsp={0:'var(--oro)',60:'#7fb069',90:'#c75146',120:'#5b8e7d',180:'#c75146'};
+ c.aspectos.filter(a=>colorAsp[a.angulo]).forEach(a=>{const pa=porNombre(a.a),pb=porNombre(a.b);
+  const[x1,y1]=pt(pa.lon,80),[x2,y2]=pt(pb.lon,80);
+  svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+colorAsp[a.angulo]+'" stroke-width="1" opacity=".55"/>'});
+ c.planetas.forEach(p=>{const[x,y]=pt(p.lon,100);
+  svg+='<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" fill="var(--ink)">'+p.simbolo+(p.estado==='retrógrado'?'℞':'')+'</text>'});
+ c.puntos.slice(0,4).forEach(p=>{const[x,y]=pt(p.lon,100);
+  svg+='<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="13" fill="var(--ac)">'+p.simbolo+'</text>'});
+ [['ASC',c.asc],['MC',c.mc],['DSC',c.dsc],['IC',c.ic]].forEach(([t,lon])=>{if(lon==null)return;
+  const[x,y]=pt(lon,150);svg+='<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" fill="var(--ac)" font-weight="700">'+t+'</text>'});
+ svg+='</svg>';
+ const rueda=el('div',{});rueda.innerHTML=svg;
+ const filasPos=[['Cuerpo','Posición','Casa','Movimiento','Velocidad °/día','Lat. eclíptica','Distancia UA','Regente','Dignidades'],
+  ...c.planetas.map(p=>[p.simbolo+' '+p.nombre,fmtLon(p.lon),p.casa||'—',p.estado+(p.combustion?' · combusto':''),p.vel.toFixed(3),p.lat.toFixed(2)+'°',p.dist.toFixed(3),p.regente,p.dignidades.etiquetas.join(', ')||'—']),
+  ...c.puntos.map(p=>[p.simbolo+' '+p.nombre,fmtLon(p.lon),p.casa||'—','—',p.vel==null?'—':p.vel.toFixed(3),p.lat!=null?p.lat.toFixed(2)+'°':'—',p.dist!=null?p.dist.toFixed(3):'—',p.regente,'—'])];
+ const filasAsp=[['Aspecto','Tipo','Orbe exacto','Estado','Partil'],
+  ...c.aspectos.map(a=>[a.a+' '+a.simbolo+' '+a.b,a.tipo,a.orbe.toFixed(2)+'°',a.estado,a.partil?'sí':'no'])];
+ out.push(card(h3('Tu cielo al nacer'+(guardado.nombre?' · '+guardado.nombre:'')),
+  guardado.fecha.split('-').reverse().join('/')+(guardado.sinHora?' · hora desconocida':' · '+guardado.hora+' ('+(guardado.calidadHora||'exacta')+')')+' · '+guardado.ciudad+'\n'+
+  'UTC: '+c.utc.replace('T',' ').slice(0,16)+' · Zona '+guardado.tz+' (desfase histórico '+(c.nacimiento.desfaseUTCmin>=0?'+':'')+(c.nacimiento.desfaseUTCmin/60)+' h)\n'+
+  (c.asc!=null?'ASC '+fmtLon(c.asc)+' · MC '+fmtLon(c.mc)+'\nDSC '+fmtLon(c.dsc)+' · IC '+fmtLon(c.ic)+' · Vértice '+fmtLon(c.vertex)+'\n':'Ascendente, casas, MC, Vértice y Fortuna: indeterminados (hora desconocida).\n')+
+  'Carta '+(c.esDiurna==null?'—':c.esDiurna?'diurna':'nocturna')+' · Casas: '+c.metodologia.sistemaCasas+' · Zodiaco: '+c.metodologia.zodiaco+'\n'+
+  'Signos dominantes: '+c.dominantes.join(', ')+' · Dispositor final: '+(c.dispositoresFinales.join(', ')||'sin dispositor único (ciclo/recepción)')+'\n'+
+  'Elementos (ponderado): '+Object.entries(c.elementos).map(([k,v])=>k+' '+v).join(' · ')+'\n'+
+  'Modalidades: '+Object.entries(c.modalidades).map(([k,v])=>k+' '+v).join(' · ')+' · Polaridades: '+Object.entries(c.polaridades).map(([k,v])=>k+' '+v).join(' · ')+
+  (c.hemisferios?'\nHemisferios: este '+c.hemisferios.este+' · oeste '+c.hemisferios.oeste+' · norte (casas 1-6) '+c.hemisferios.norte+' · sur (7-12) '+c.hemisferios.sur:''),
+  rueda,
+  el('p',{className:'muted',textContent:'Leyenda: anillo exterior signos, líneas moradas cúspides de casas con su número, símbolos en su longitud exacta (℞ retrógrado), líneas internas aspectos mayores (verde armónicos, rojo tensión, dorado conjunción). Ponderación elementos/modalidades: luminarias 3, personales 2, Júpiter/Saturno 1.5, exteriores 1; es convención de lectura, no medición objetiva.'}),
+  tablaNatal(filasPos)));
+ out.push(seccionNatal('Tabla de aspectos',[]));
+ out[out.length-1].append(tablaNatal(filasAsp.length>1?filasAsp:[['Aspecto'],['Sin aspectos dentro de los orbes configurados.']]));
+ const sol=porNombre('Sol'),luna=porNombre('Luna'),venus=porNombre('Venus'),marte=porNombre('Marte'),jup=porNombre('Júpiter'),sat=porNombre('Saturno'),merc=porNombre('Mercurio');
+ const aspTxt=c.aspectos.slice(0,6).map(a=>a.a+' '+a.simbolo+' '+a.b+' ('+a.tipo.toLowerCase()+', orbe '+a.orbe.toFixed(1)+'°)').join('; ')||'sin aspectos dentro de orbe';
+ out.push(card(h3('Interpretación integral'),
+  'Tu carta combina un Sol en '+sol.signo+' ('+SIGNOS_NATAL[sol.signoIdx][4]+') con una Luna en '+luna.signo+' ('+SIGNOS_NATAL[luna.signoIdx][4]+'): tu identidad consciente y tu mundo emocional '+(sol.signoIdx===luna.signoIdx?'hablan el mismo idioma, lo que da coherencia interna':'piden lenguajes distintos, y gran parte de tu aprendizaje es traducir entre ambos')+'. '+(c.asc!=null?'Con Ascendente en '+SIGNOS_NATAL[Math.floor(c.asc/30)][0]+', la primera impresión que das es de '+SIGNOS_NATAL[Math.floor(c.asc/30)][4]+', aunque por dentro el Sol y la Luna cuentan otra historia. ':'Sin hora exacta no afirmamos Ascendente: tu presentación social queda abierta y nos apoyamos en Sol, Luna y planetas. ')+'Predomina el elemento '+Object.entries(c.elementos).sort((a,b)=>b[1]-a[1])[0][0]+' y la modalidad '+Object.entries(c.modalidades).sort((a,b)=>b[1]-a[1])[0][0]+'. Tus aspectos más exactos —'+aspTxt+'— muestran dónde tus energías cooperan o se tensionan.'+(c.configuraciones.length?' Configuraciones detectadas: '+c.configuraciones.map(x=>x.desc).join(' '):'')+' Nada de esto te determina: es un mapa de tendencias para reflexionar, no un destino cerrado.'));
+ out.push(seccionNatal('Mi personalidad astrológica',[textoPlaneta(sol).significado,textoPlaneta(sol).constructiva,(c.asc!=null?'Tu Ascendente en '+SIGNOS_NATAL[Math.floor(c.asc/30)][0]+' tiñe tu presencia de '+SIGNOS_NATAL[Math.floor(c.asc/30)][4]+'; su sombra social es '+SIGNOS_NATAL[Math.floor(c.asc/30)][5]+'.':'Sin hora no describimos tu Ascendente.'),textoPlaneta(sol).recomendacion]));
+ out.push(seccionNatal('Mi mundo emocional',[textoPlaneta(luna).significado,textoPlaneta(luna).emocional,textoPlaneta(luna).desafiante,textoPlaneta(luna).recomendacion]));
+ out.push(seccionNatal('Amor y relaciones',[textoPlaneta(venus).significado,textoPlaneta(venus).relaciones,textoPlaneta(marte).relaciones,'Entre Venus en '+venus.signo+' y Marte en '+marte.signo+' se juega tu equilibrio entre recibir y desear: cuando ambos se escuchan, el vínculo tiene reciprocidad y chispa sin guerra.']));
+ out.push(seccionNatal('Vocación y trabajo',[textoPlaneta(sol).profesional,textoPlaneta(merc).profesional,textoPlaneta(sat).profesional,(c.mc!=null?'Tu Medio Cielo en '+fmtLon(c.mc)+' sugiere una imagen pública ligada a '+SIGNOS_NATAL[Math.floor(c.mc/30)][4]+'.':'Sin hora no ubicamos tu Medio Cielo.')]));
+ out.push(seccionNatal('Dinero y recursos',[textoPlaneta(venus).significado,'Venus rige también lo que valoras: en '+venus.signo+' tiendes a gastar y ahorrar según '+SIGNOS_NATAL[venus.signoIdx][4]+'.',textoPlaneta(jup).constructiva,'Saturno en '+sat.signo+' pide estructura: presupuesto, límites y paciencia convierten el impulso en patrimonio. Esto es reflexión simbólica, no asesoría financiera.']));
+ out.push(seccionNatal('Fortalezas y desafíos',['Fortalezas: '+c.dominantes.join(', ')+' dominan tu carta; tus trígonos y sextiles ('+c.aspectos.filter(a=>['Trígono','Sextil'].includes(a.tipo)).map(a=>a.a+'–'+a.b).join(', ')+') son talentos que fluyen.','Desafíos: tus cuadraturas y oposiciones ('+c.aspectos.filter(a=>['Cuadratura','Oposición'].includes(a.tipo)).map(a=>a.a+'–'+a.b).join(', ')+') marcan fricciones que, trabajadas, se vuelven maestría. Saturno en '+sat.signo+' señala tu gran escuela: '+textoPlaneta(sat).aprendizaje]));
+ c.planetas.forEach(p=>{const t=textoPlaneta(p);
+  out.push(seccionNatal(p.simbolo+' '+p.nombre+' en '+p.signo+(p.casa?' · Casa '+p.casa:'')+(p.estado==='retrógrado'?' ℞':''),
+   [fmtLon(p.lon)+' · '+p.estado+' · velocidad '+p.vel.toFixed(3)+'°/día · regente del signo: '+p.regente+' (tradicional: '+p.regenteTradicional+'). Dignidades: '+(p.dignidades.etiquetas.join(', ')||'sin dignidad esencial mayor')+(p.dignidades.puntajeEsencial!=null?' · puntaje esencial tipo Lilly '+p.dignidades.puntajeEsencial:'')+'. Término egipcio de '+p.dignidades.termino.regente+', decanato '+p.dignidades.decanato.numero+' (caldeo: '+p.dignidades.decanato.regenteTradicional+').',
+    t.significado,t.constructiva,t.desafiante,t.emocional,t.relaciones,t.profesional,t.aprendizaje,t.recomendacion]))});
+ out.push(seccionNatal('Puntos complementarios',c.puntos.map(p=>p.simbolo+' '+p.nombre+': '+fmtLon(p.lon)+(p.casa?' · Casa '+p.casa:'')+' · regente '+p.regente+'.')));
+ if(c.casas)out.push(seccionNatal('Mis casas astrológicas ('+c.metodologia.sistemaCasas+')',
+  c.casas.map(cs=>'Casa '+cs.numero+' · cúspide '+fmtLon(cs.cuspide)+' · regente '+cs.regente+' (tradicional '+cs.regenteTradicional+'): '+cs.tema+'.'+(cs.planetas.length?' Planetas aquí: '+cs.planetas.join(', ')+'.':' Sin planetas.')+(cs.cercaCuspide.length?' Cerca de la cúspide: '+cs.cercaCuspide.join(', ')+'.':''))));
+ out.push(seccionNatal('Configuraciones y dispositores',
+  [...(c.configuraciones.length?c.configuraciones.map(x=>x.desc+' Orbe máximo '+x.orbeMaximo.toFixed(2)+'°'+(x.contenidaEn?' (contenida en '+x.contenidaEn+')':'')+'.'):['Sin configuraciones completas dentro de los orbes configurados.']),
+   'Recepciones mutuas: '+(c.recepciones.length?c.recepciones.map(r=>r.a+'–'+r.b+' ('+r.tipo+')').join(', '):'ninguna por domicilio moderno')+'.',
+   'Dispositor final: '+(c.dispositoresFinales.join(', ')||'ninguno único; las cadenas cierran en ciclo o recepción mutua')+'.',
+   ...Object.entries(c.cadenas).map(([n,ch])=>n+': '+ch.cadena.join(' → ')+' ('+ch.tipo+').')]));
+ out.push(seccionNatal('Mis aspectos planetarios',c.aspectos.length?c.aspectos.map(a=>a.a+' '+a.simbolo+' '+a.b+' — '+a.tipo+' (orbe exacto '+a.orbe.toFixed(2)+'°, '+a.estado+(a.partil?', partil':'')+'): '+a.desc+'.'):['Sin aspectos dentro de los orbes configurados.']));
+ out.push(seccionNatal('Precisión, metodología y limitaciones',c.alertas.concat([
+  'Motor: '+c.versionMotor+'. Geocéntrico, equinoccio medio de la fecha, oblicuidad '+c.oblicuidad.toFixed(4)+'°, tiempo sidéreo local '+(c.tiempoSidereoLocalHoras==null?'indeterminado':c.tiempoSidereoLocalHoras.toFixed(3)+' h')+'.',
+  'Dignidades: '+c.metodologia.dignidades+'. Exaltaciones de Urano/Neptuno/Plutón son asignaciones modernas disputadas.',
+  'El resultado completo (posiciones con precisión decimal, casas, aspectos, configuraciones y metodología) se guarda en tu respaldo y se recalcula si cambias hora, lugar o sistema.'])));
+ return out}
 // ===== Mi Alquimia: taller de velas =====
 const INTENCIONES_VELA=[['Amor propio','volver a ti con ternura y respeto','Me elijo con amor y me trato como merezco.'],['Prosperidad','abrir caminos de ingreso y trabajo digno','Mi trabajo florece y recibo con gratitud.'],['Abundancia','reconocer y multiplicar lo que ya tienes','La abundancia me rodea y la comparto.'],['Protección simbólica','marcar un límite y sentirte resguardada','Estoy protegida por mis límites y mi claridad.'],['Claridad','ver la situación sin niebla','Veo con claridad y decido en calma.'],['Liberación','soltar lo que pesa y ya cumplió','Suelto lo que pesa y respiro libre.'],['Renovación','comenzar una etapa con energía nueva','Renazco a mi ritmo, con raíz y luz.'],['Paz','bajar el ruido interior','Mi calma es mi casa.'],['Gratitud','honrar lo recibido','Gracias por lo que fue, es y viene.']];
 const COLORES_VELA=[['Blanca','#F5EFE0','claridad, paz y comienzos; color comodín en tradiciones de velas','cualquier intención'],['Rosa','#E8A0B4','amor propio, ternura y reconciliación en la tradición moderna de correspondencias','amor propio y paz'],['Roja','#B03040','pasión, valor y energía vital en el simbolismo tradicional','valor y renovación'],['Verde','#4E7A4A','crecimiento, salud simbólica y prosperidad en correspondencias modernas','prosperidad y abundancia'],['Dorada','#D9A94A','abundancia, éxito y luz solar en el lenguaje simbólico','prosperidad y gratitud'],['Morada','#7A4FA3','intuición, espiritualidad y transmutación en lecturas modernas','claridad y liberación'],['Azul','#4A6FA5','calma, comunicación serena y descanso','paz y claridad'],['Negra','#2B2135','cierre, límite y protección simbólica; no es «mala», es de corte y resguardo','protección simbólica y liberación'],['Amarilla','#EBCB6B','alegría, estudio y claridad mental','claridad y gratitud'],['Naranja','#E08A4C','creatividad, ánimo y apertura social','renovación y prosperidad']];
