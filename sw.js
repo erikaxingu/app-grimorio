@@ -1,5 +1,5 @@
 // Mi Grimorio — service worker prudente: HTML siempre desde la red para no servir versiones viejas.
-const CACHE = 'mi-grimorio-v1';
+const CACHE = 'mi-grimorio-v2';
 const ESTATICOS = ['icono-192.png', 'icono-app.png', 'apple-touch-icon.png', 'favicon.png', 'og-mi-grimorio.jpg', 'logo-mi-grimorio-transparente.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ESTATICOS)).catch(() => {}));
@@ -46,4 +46,59 @@ self.addEventListener('fetch', (e) => {
       return enCache || red;
     })
   );
+});
+
+// ===== Notificaciones push diarias =====
+const TEXTOS_PUSH = {
+  horoscopo: {
+    titulo: 'Tu cielo tiene un mensaje para ti',
+    cuerpo: 'Tu horóscopo de hoy está listo. Descubre qué energías acompañan tu signo',
+    url: '/?seccion=horoscopo'
+  },
+  carta: {
+    titulo: 'Tu carta del día te espera',
+    cuerpo: 'El tarot tiene un mensaje para ti. Descubre qué carta acompaña tu jornada',
+    url: '/?seccion=carta'
+  }
+};
+self.addEventListener('push', (e) => {
+  let datos = {};
+  try { datos = e.data ? e.data.json() : {}; } catch { datos = {}; }
+  const tipo = datos.tipo === 'horoscopo' ? 'horoscopo' : 'carta';
+  const base = TEXTOS_PUSH[tipo];
+  const titulo = datos.titulo || base.titulo;
+  const cuerpo = datos.cuerpo || base.cuerpo;
+  const url = datos.url || base.url;
+  e.waitUntil(self.registration.showNotification(titulo, {
+    body: cuerpo,
+    icon: 'icono-192.png',
+    badge: 'favicon.png',
+    tag: 'mi-grimorio-' + tipo,
+    renotify: false,
+    data: { tipo, url }
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const datos = e.notification.data || {};
+  const tipo = datos.tipo === 'horoscopo' ? 'horoscopo' : 'carta';
+  const url = datos.url || TEXTOS_PUSH[tipo].url;
+  e.waitUntil((async () => {
+    const clientes = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of clientes) {
+      if (new URL(c.url).origin === self.location.origin) {
+        // La carta la asigna el sistema existente al abrir: nunca se genera otra aquí.
+        c.postMessage({ tipo: 'abrir-seccion', seccion: tipo });
+        return c.focus();
+      }
+    }
+    return self.clients.openWindow(url);
+  })());
+});
+self.addEventListener('pushsubscriptionchange', (e) => {
+  // Si el navegador renueva la suscripción, se re-suscribe con la misma clave;
+  // la app vuelve a guardarla asociada a la usuaria al abrirse.
+  const opciones = e.oldSubscription && e.oldSubscription.options;
+  if (!opciones) return;
+  e.waitUntil(self.registration.pushManager.subscribe(opciones).catch(() => {}));
 });

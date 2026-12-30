@@ -304,6 +304,7 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .pasoInstalar svg{width:30px;height:30px;flex:0 0 30px}
 @media(max-width:420px){.invitInstalar{align-items:flex-start}.invitInstalar .libroMini{width:50px;flex-basis:50px}}
 @media(prefers-reduced-motion:reduce){.invitInstalar{animation:none}}
+.notifFila{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}.notifFila input[type=checkbox]{width:26px;height:26px;flex:0 0 auto;accent-color:var(--ac)}.notifFila input[type=time]{width:140px;flex:0 0 auto}.destacadaPush{outline:2px solid var(--ac);outline-offset:3px;transition:outline-color .6s}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -572,7 +573,7 @@ function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),si
 const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
 const diasVenc=diasParaVencer();
 const bloqueAcceso=(activada&&diasVenc!==null&&diasVenc>365)?[el('p',{textContent:'👑 Tu acceso está activo'})]:(activada&&diasVenc!==null)?[el('p',{textContent:(diasVenc<0?'Tu acceso venció el ':'Tu acceso vence el ')+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad())]:[el('p',{textContent:'Activación de Mi Grimorio: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad())];
-$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Historial de cartas del día',()=>abrirHistorialCartas()),btn('Agregar a pantalla de inicio',()=>{try{$('#d').close()}catch{};window.__invitarInstalar&&window.__invitarInstalar(true)}),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
+$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Historial de cartas del día',()=>abrirHistorialCartas()),btn('Agregar a pantalla de inicio',()=>{try{$('#d').close()}catch{};window.__invitarInstalar&&window.__invitarInstalar(true)}),btn('Mis notificaciones',()=>{window.__abrirNotificaciones&&window.__abrirNotificaciones()}),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
 btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'mi-grimorio-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
 el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;window.__temaSesion=theme.value;try{localStorage.setItem('grimorio_colores_appia',theme.value)}catch{}db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
 
@@ -697,7 +698,7 @@ function cartaDiaCard(){
  const fig=cartaVisual({...c,invertida:r.invertida},'',true);
  if(c.mayor){fig.classList.add('tocable');fig.title='Ver ficha completa';fig.onclick=()=>abrirFichaArcano(c)}
  const sec=(t,txt,cls='')=>el('div',{className:'cartaDiaSeccion '+cls},el('b',{textContent:t}),el('p',{textContent:txt}));
- return el('div',{className:'card cartaDia'},
+ return el('div',{className:'card cartaDia',id:'seccionCartaDia'},
   el('p',{className:'cartaDiaKicker',textContent:'☾ Carta del día'}),
   el('div',{className:'cartaDiaVisual'},fig),
   el('p',{className:'cartaDiaNombre',textContent:r.nombre}),
@@ -855,7 +856,7 @@ if(!db.signo||!db.nacimiento){
 const signoSel=el('select',{},new Option('Elige tu signo',''),...SIGNOS.map(x=>new Option(x[0]+' · '+x[1],x[0])));
 signoSel.value=db.signo||'';
 const nac=el('input',{type:'date',value:db.nacimiento||''});
-return card(el('b',{textContent:'Tu día sincronizado'}),
+const _dc=card(el('b',{textContent:'Tu día sincronizado'}),
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
 '\nNúmero del día: '+d.personal+' — '+NUMERO[d.personal]+
 '\nGuarda tu signo y nacimiento para ver tu horóscopo y tu camino de vida.',
@@ -863,13 +864,13 @@ el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),
 el('div',{className:'acts'},btn('Guardar y ver mi día',()=>{
 db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);
 if(!db.signo||!db.nacimiento)return alert('Elige tu signo y tu fecha de nacimiento.');
-save();ensureDia();render()},'pri')))}
-return card(el('b',{textContent:'Tu día sincronizado'}),
+save();ensureDia();render()},'pri')));_dc.id='seccionHoroscopo';return _dc}
+const _dc=card(el('b',{textContent:'Tu día sincronizado'}),
 '\nHoróscopo de '+db.signo+': '+d.horo+
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
 '\nNúmero personal del día: '+d.personal+' — '+NUMERO[d.personal]+
 '\nCamino de vida: '+d.camino+' — '+NUMERO[d.camino]+
-'\n✓ Guardado en tu diario')}
+'\n✓ Guardado en tu diario');_dc.id='seccionHoroscopo';return _dc}
 const INTENCIONES=['Protección','Limpieza','Amor propio','Abundancia','Luna llena','Luna nueva','Destierro / soltar','Armonía del hogar','Sueños','Gratitud'];
 const RITUALES_CLASICOS=[
 {id:'umbral',nombre:'Umbral protegido',intencion:'Protección',origen:'Tradición popular europea del hogar',cuando:'Sábado o luna menguante, al atardecer',luna:'Menguante',ig:'Protección',materiales:'Sal de grano, una ramita de romero y un vaso de agua',pasos:['Barre la entrada de adentro hacia afuera, imaginando que sale lo pesado.','Pon una línea fina de sal bajo el tapete o junto a la puerta.','Coloca el romero cerca de la entrada y di en voz alta qué energía sí es bienvenida en tu casa.'],cierre:'Agradece a tu hogar, tira el agua en la tierra o el drenaje y sacude las manos.',seguridad:'No dejes sal donde la alcancen mascotas o niños; retírala a los pocos días.'},
@@ -3040,4 +3041,165 @@ if(btn){btn.hidden=true;btn.onclick=()=>invitar(true)}
 const arrancar=()=>{if(instalada())return;setTimeout(()=>invitar(false),1400)};
 if(document.readyState==='complete')arrancar();else window.addEventListener('load',arrancar);
 })();
-</script></body></html>
+</script><script>
+// ===== Notificaciones push diarias (Web Push real; el envío lo hace el Worker) =====
+(()=>{
+// CLAVE PÚBLICA VAPID: pegar aquí la clave pública generada (ver worker-push/README.md).
+// La clave privada NUNCA va en el frontend: vive solo como secret del Worker.
+const VAPID_PUBLICA='BPXcViW3zkoXDWnGRPtBtyGe42OsuAOPUKvcNSWIjyb9Job7F1pvyyXF2NCVjHPFdBt43fC1VzYrEOur6OdaU8c';
+const K='grimorio_notif_dispositivo';
+const instalada=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const soportado=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch{return null}};
+const guardar=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch{}};
+const prefs=()=>{const d=(typeof db!=='undefined'&&db.notificaciones)||{};
+ return {horoscopo:d.horoscopo!==false,carta:d.carta!==false,
+ horaHoroscopo:/^\d{2}:\d{2}$/.test(d.horaHoroscopo||'')?d.horaHoroscopo:'08:00',
+ horaCarta:/^\d{2}:\d{2}$/.test(d.horaCarta||'')?d.horaCarta:'08:05',
+ tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Mexico_City'}};
+const guardarPrefs=p=>{if(typeof db!=='undefined'){db.notificaciones=p;try{save()}catch{}}};
+const b64aBytes=b64=>{const pad='='.repeat((4-b64.length%4)%4);
+ const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0))};
+const bytesAB64=buf=>{const b=new Uint8Array(buf);let s='';
+ b.forEach(c=>s+=String.fromCharCode(c));
+ return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function registroSW(){if(!('serviceWorker' in navigator))return null;
+ try{return await navigator.serviceWorker.ready}catch{return null}}
+async function suscripcionActual(){const r=await registroSW();
+ if(!r||!r.pushManager)return null;
+ try{return await r.pushManager.getSubscription()}catch{return null}}
+async function guardarSuscripcion(sub){if(!sub||typeof sb==='undefined'||!sb||typeof sessionUser==='undefined'||!sessionUser)return {error:'sin sesión'};
+ const j=sub.toJSON(),p=prefs();
+ const fila={user_id:sessionUser.id,endpoint:sub.endpoint,
+  p256dh:(j.keys&&j.keys.p256dh)||'',auth:(j.keys&&j.keys.auth)||'',
+  horoscopo:p.horoscopo,carta:p.carta,hora_horoscopo:p.horaHoroscopo,
+  hora_carta:p.horaCarta,tz:p.tz,signo:(typeof db!=='undefined'&&db.signo)||null,
+  updated_at:new Date().toISOString()};
+ const {error}=await sb.from('grimorio_push_subs').upsert(fila,{onConflict:'endpoint'});
+ return {error:error?error.message:null}}
+async function activar(){
+ if(esIOS()&&!instalada()){window.__invitarInstalar&&window.__invitarInstalar(true);return 'ios-sin-instalar'}
+ if(!soportado())return 'no-soportado';
+ if(VAPID_PUBLICA.startsWith('PEGAR_'))return 'sin-vapid';
+ const permiso=await Notification.requestPermission(); // solo tras acción expresa
+ if(permiso!=='granted')return 'denegado';
+ const r=await registroSW();if(!r)return 'sin-sw';
+ let sub=await r.pushManager.getSubscription();
+ if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,
+  applicationServerKey:b64aBytes(VAPID_PUBLICA)});
+ const {error}=await guardarSuscripcion(sub);
+ guardar({activadas:true,fecha:Date.now()});
+ return error?'error-guardar':'ok'}
+async function desactivar(){const sub=await suscripcionActual();
+ if(sub){if(typeof sb!=='undefined'&&sb){try{await sb.from('grimorio_push_subs').delete().eq('endpoint',sub.endpoint)}catch{}}
+  try{await sub.unsubscribe()}catch{}}
+ guardar({activadas:false,fecha:Date.now()})}
+function quitar(){const x=document.querySelector('.invitNotif');if(x)x.remove()}
+function invitar(){if(document.querySelector('.invitNotif'))return;
+ if(typeof sessionUser==='undefined'||!sessionUser)return;
+ if(soportado()&&Notification.permission==='granted')return;
+ const est=leer();if(est&&est.pospuesto&&Date.now()-est.pospuesto<14*24*60*60*1000)return;
+ if(est&&est.activadas)return;
+ const caja=document.createElement('div');caja.className='invitInstalar invitNotif';
+ caja.setAttribute('role','dialog');caja.setAttribute('aria-label','Activar notificaciones de Mi Grimorio');
+ caja.style.bottom='calc(104px + env(safe-area-inset-bottom,0px))';
+ const mini=document.createElement('div');mini.className='libroMini';
+ try{mini.append(libroPortada())}catch{const im=document.createElement('img');im.src='icono-app.png';im.alt='Mi Grimorio';im.style.width='100%';mini.append(im)}
+ const cuerpo=document.createElement('div');
+ const h=document.createElement('h3');h.textContent='Tu Grimorio tiene algo que revelarte cada día';
+ const p=document.createElement('p');
+ p.textContent=(esIOS()&&!instalada())
+  ?'En iPhone primero agrega Mi Grimorio a tu pantalla de inicio (iOS 16.4 o posterior); después podrás activar tus notificaciones diarias.'
+  :'Activa tus notificaciones y recibe tu horóscopo y carta diaria directamente en tu teléfono';
+ const acts=document.createElement('div');acts.className='acts';
+ const si=document.createElement('button');si.type='button';si.className='pri';
+ si.textContent='Activar notificaciones';
+ si.onclick=async()=>{quitar();const r=await activar();
+  if(r==='ok')alert('Notificaciones activadas. Tu horóscopo y tu carta llegarán cada día.');
+  else if(r==='sin-vapid')alert('El envío de notificaciones aún se está configurando en el servidor. Tu preferencia quedó lista para cuando se active.');
+  else if(r==='denegado')alert('Permiso no concedido. Puedes activarlo después en Mis notificaciones, dentro de Mi espacio.');
+  else if(r==='no-soportado')alert('Este navegador no admite notificaciones push. Prueba desde la app agregada a tu pantalla de inicio.');
+  else if(r==='error-guardar')alert('Se concedió el permiso, pero no se pudo guardar la suscripción. Inténtalo de nuevo en Mis notificaciones.')};
+ const no=document.createElement('button');no.type='button';no.textContent='Ahora no';
+ no.onclick=()=>{guardar({pospuesto:Date.now()});quitar()};
+ acts.append(si,no);cuerpo.append(h,p,acts);caja.append(mini,cuerpo);
+ document.body.append(caja)}
+async function abrirPreferencias(){const d=document.querySelector('#d');if(!d)return;
+ const p=prefs();
+ const h=document.createElement('h3');h.textContent='Mis notificaciones';
+ const intro=document.createElement('p');
+ intro.textContent=(esIOS()&&!instalada())
+  ?'En iPhone las notificaciones funcionan con Mi Grimorio agregada a tu pantalla de inicio (iOS 16.4 o posterior). Agrégala primero y vuelve aquí para activarlas.'
+  :'Recibe cada día tu horóscopo y tu carta del día, aunque la app esté cerrada. Cada dispositivo gestiona su propia suscripción.';
+ const mkFila=(etiqueta,control)=>{const f=document.createElement('div');f.className='notifFila';
+  const t=document.createElement('span');t.textContent=etiqueta;f.append(t,control);return f};
+ const chkH=document.createElement('input');chkH.type='checkbox';chkH.checked=p.horoscopo;
+ const chkC=document.createElement('input');chkC.type='checkbox';chkC.checked=p.carta;
+ const horaH=document.createElement('input');horaH.type='time';horaH.value=p.horaHoroscopo;
+ const horaC=document.createElement('input');horaC.type='time';horaC.value=p.horaCarta;
+ const estado=document.createElement('p');
+ const sub=await suscripcionActual();
+ estado.textContent=!soportado()?'Este navegador no admite notificaciones push.'
+  :sub?'Notificaciones activas en este dispositivo.'
+  :(soportado()&&Notification.permission==='denied')
+   ?'El permiso está bloqueado en este dispositivo; actívalo en los ajustes del navegador o del teléfono.'
+   :'Notificaciones aún no activas en este dispositivo.';
+ const msg=document.createElement('p');
+ const acts=document.createElement('div');acts.className='acts';
+ const btnActivar=document.createElement('button');btnActivar.type='button';btnActivar.className='pri';
+ btnActivar.textContent=sub?'Actualizar este dispositivo':'Activar notificaciones';
+ btnActivar.onclick=async()=>{guardarPrefs({horoscopo:chkH.checked,carta:chkC.checked,
+   horaHoroscopo:horaH.value||'08:00',horaCarta:horaC.value||'08:05',tz:p.tz});
+  const r=await activar();
+  msg.textContent=r==='ok'?'Listo: este dispositivo recibirá tus notificaciones según tus preferencias.'
+   :r==='ios-sin-instalar'?'Primero agrega Mi Grimorio a tu pantalla de inicio.'
+   :r==='sin-vapid'?'El servidor de envío aún se está configurando; tus preferencias quedaron guardadas.'
+   :r==='denegado'?'Permiso no concedido.'
+   :r==='no-soportado'?'Este navegador no admite notificaciones push.'
+   :'No se pudo completar la activación. Inténtalo de nuevo.'};
+ const btnGuardar=document.createElement('button');btnGuardar.type='button';
+ btnGuardar.textContent='Guardar preferencias';
+ btnGuardar.onclick=async()=>{const np={horoscopo:chkH.checked,carta:chkC.checked,
+   horaHoroscopo:horaH.value||'08:00',horaCarta:horaC.value||'08:05',tz:p.tz};
+  guardarPrefs(np);const s2=await suscripcionActual();
+  if(s2){const {error}=await guardarSuscripcion(s2);
+   msg.textContent=error?'Preferencias guardadas en tu cuenta; no se pudo actualizar el dispositivo.':'Preferencias guardadas.'}
+  else msg.textContent='Preferencias guardadas. Activa las notificaciones en este dispositivo para recibirlas.'};
+ const btnDesactivar=document.createElement('button');btnDesactivar.type='button';
+ btnDesactivar.textContent='Desactivar en este dispositivo';
+ btnDesactivar.onclick=async()=>{await desactivar();
+  msg.textContent='Notificaciones desactivadas en este dispositivo. Tus preferencias e historial se conservan.'};
+ const cerrar=document.createElement('button');cerrar.type='button';cerrar.textContent='Cerrar';
+ cerrar.onclick=()=>d.close();
+ acts.append(btnActivar,btnGuardar,btnDesactivar,cerrar);
+ d.replaceChildren(h,intro,
+  mkFila('Horóscopo diario',chkH),mkFila('Hora del horóscopo',horaH),
+  mkFila('Carta del día',chkC),mkFila('Hora de la carta',horaC),
+  estado,msg,acts);
+ d.showModal()}
+window.__abrirNotificaciones=abrirPreferencias;
+// Enlace profundo desde la notificación: abre la sección exacta sin generar otra carta.
+function irASeccion(sec){const id=sec==='carta'?'seccionCartaDia':sec==='horoscopo'?'seccionHoroscopo':null;
+ if(!id)return;let intentos=0;
+ const buscar=()=>{const el=document.getElementById(id);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'start'});
+   el.classList.add('destacadaPush');
+   setTimeout(()=>el.classList.remove('destacadaPush'),2600);return}
+  if(++intentos<20)setTimeout(buscar,400)};
+ buscar()}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data&&e.data.tipo==='abrir-seccion')irASeccion(e.data.seccion)});
+try{const sec=new URLSearchParams(location.search).get('seccion');
+ if(sec)setTimeout(()=>irASeccion(sec),600)}catch{}
+// Invitación tras cargar, solo con sesión (la suscripción se asocia a la usuaria).
+let intentosInvit=0;
+const intentarInvitar=()=>{if(typeof sessionUser!=='undefined'&&sessionUser&&typeof activada!=='undefined'&&activada){
+   setTimeout(invitar,2600);return}
+  if(++intentosInvit<30)setTimeout(intentarInvitar,1000)};
+if(document.readyState==='complete')intentarInvitar();
+else window.addEventListener('load',intentarInvitar);
+})();
+</script>
+</body></html>
