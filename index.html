@@ -26,6 +26,20 @@ const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null;
 let activada=null,activacionPara=null,activacionError='';
+function sbError(err){
+const m=String(err?.message||err||'').toLowerCase();
+if(m.includes('email rate limit')||m.includes('rate limit')||m.includes('too many requests')||m.includes('over_email_send_rate_limit'))return 'Se alcanzó el límite de correos por ahora. Espera unos minutos o entra con tu cuenta si ya la creaste.';
+if(m.includes('invalid login credentials'))return 'Correo o contraseña incorrectos. Revísalos e inténtalo de nuevo.';
+if(m.includes('email not confirmed'))return 'Tu cuenta aún no está confirmada. Revisa tu correo y toca el enlace de confirmación, luego entra.';
+if(m.includes('user already registered')||m.includes('already been registered')||m.includes('already exists'))return 'Ese correo ya tiene cuenta. Entra con tu contraseña en “Ya tengo cuenta”.';
+if(m.includes('password should be at least')||m.includes('password is too short')||m.includes('weak password'))return 'La contraseña es muy corta. Usa al menos 6 caracteres.';
+if(m.includes('invalid email')||m.includes('unable to validate email')||m.includes('email address')&&m.includes('invalid'))return 'Ese correo no se ve válido. Revísalo e inténtalo de nuevo.';
+if(m.includes('signup')&&m.includes('disabled')||m.includes('signups not allowed'))return 'El registro está cerrado por ahora. Escríbele a quien te vendió la app.';
+if(m.includes('failed to fetch')||m.includes('network')||m.includes('fetch'))return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+if(m.includes('jwt')||m.includes('session')&&m.includes('expired')||m.includes('not authenticated'))return 'Tu sesión se venció. Cierra sesión y vuelve a entrar.';
+if(m.includes('invalido')||m.includes('inválido')||m.includes('no existe')||m.includes('codigo_invalido'))return 'Ese código no es válido. Revísalo letra por letra e inténtalo de nuevo.';
+if(m.includes('usado')||m.includes('canjeado')||m.includes('utilizado'))return 'Ese código ya fue usado. Cada código activa una sola cuenta; pide uno nuevo a quien te vendió la app.';
+return 'Algo salió mal. Inténtalo de nuevo en unos minutos; si sigue fallando, escríbele a quien te vendió la app.'}
 const T=['desc','Título'],N=['notas','Notas','area'],F=['fecha','Fecha','date'];
 const S={grimorio:['Grimorio','📖',[T,['intencion','Intención',['Protección','Amor propio','Abundancia','Limpieza','Sanación emocional','Otra']],['luna','Fase lunar',['Cualquiera','Luna nueva','Creciente','Luna llena','Menguante']],['materiales','Materiales','area'],['notas','Pasos y resultado','area']]],
 altar:['Altar','🕯️',[['desc','Artículo'],['tipo','Tipo',['Vela','Hierba','Cristal','Incienso','Herramienta','Otro']],['hay','¿Cuánto hay?',['Suficiente','Queda poco','Se acabó']],N]],
@@ -535,7 +549,7 @@ const {data,error}=await sb.auth.signUp({email:email.value.trim(),password:pass.
 if(error)throw error;
 if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.';
 }
-}catch(err){msg.textContent=err.message||'No se pudo completar.'}
+}catch(err){console.warn('Acceso:',err?.message||err);msg.textContent=sbError(err)}
 submit.disabled=false;
 }},h3(authMode==='login'?'🔐 Iniciar sesión':'🔐 Crear cuenta nueva'),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
@@ -554,7 +568,7 @@ try{
 const {data,error}=await sb.rpc('mi_activacion_grimorio');
 if(error)throw error;
 activada=esActivada(data);activacionError='';
-}catch(err){console.warn('Activación:',err?.message||err);activada=false;activacionError='No se pudo verificar tu activación. Revisa tu conexión e inténtalo de nuevo.'}
+}catch(err){console.warn('Activación:',err?.message||err);activada=false;activacionError=/rate limit/i.test(String(err?.message||err))?sbError(err):'No se pudo verificar tu activación. Revisa tu conexión e inténtalo de nuevo.'}
 return activada;
 }
 function activacionView(){
@@ -578,16 +592,7 @@ if(pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}
 render();return;
 }
 msg.textContent=activacionError||'El código se canjeó, pero tu activación aún no aparece. Espera unos segundos y toca “Ya activé, verificar”.';
-}catch(err){
-const m=String(err?.message||err).toLowerCase();
-msg.textContent=m.includes('invalido')||m.includes('inválido')||m.includes('no existe')||m.includes('codigo_invalido')
-?'Ese código no es válido. Revísalo letra por letra e inténtalo de nuevo.'
-:m.includes('usado')||m.includes('canjeado')||m.includes('utilizado')
-?'Ese código ya fue usado. Cada código activa una sola cuenta; pide uno nuevo a quien te vendió la app.'
-:m.includes('fetch')||m.includes('network')||m.includes('conex')
-?'Sin conexión. Revisa tu internet e inténtalo de nuevo.'
-:'No se pudo activar con ese código. Revísalo e inténtalo de nuevo; si sigue fallando, escríbele a quien te vendió la app.';
-}
+}catch(err){console.warn('Activación:',err?.message||err);msg.textContent=sbError(err)}
 submit.disabled=false;
 }},h3('🌙 Activa tu Grimorio'),
 el('p',{textContent:'Mi Grimorio cuesta $299 pago único, sin mensualidades. Incluye tu grimorio, rituales, diario, trabajos y tu aquelarre.'}),
