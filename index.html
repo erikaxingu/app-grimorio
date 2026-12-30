@@ -254,6 +254,45 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .modFilaDesc{display:block;font-size:13.5px;line-height:1.4;color:var(--mut)}
 .modFilaIr{flex:none;color:var(--oro);font-size:18px}
 @media (prefers-reduced-motion:reduce){.libroWrap,.universoFlecha{transition:none}.universo.abierto .universoMods{animation:none}}
+
+/* === Landing comercial pública === */
+.landing{max-width:640px;margin:auto}
+.landHero{text-align:center;padding:10px 4px 8px}
+.landKicker{font-family:var(--hfont);font-size:12.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--oro);margin:6px 0}
+.landTitulo{font-family:var(--hfont);font-size:clamp(30px,8.4vw,44px);line-height:1.22;letter-spacing:.02em;margin:8px 0;color:var(--ink)}
+.landSub{font-family:Georgia,serif;font-style:italic;font-size:18.5px;line-height:1.55;color:var(--mut);max-width:480px;margin:0 auto 6px}
+.landLibro{width:min(290px,74vw);margin:10px auto 4px}
+.landLibro svg{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 34px #000a)}
+.landCta{display:inline-block;font-size:18px;padding:14px 30px;margin:14px 0 4px;text-decoration:none}
+.landNota{color:var(--mut);font-size:14.5px;margin:6px 0 0}
+.landSec{margin:34px 0 0}
+.landSecTit{font-family:var(--hfont);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--oro);text-align:center;margin:0 0 8px;display:flex;align-items:center;gap:14px}
+.landSecTit::before,.landSecTit::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--linea),transparent)}
+.landSecSub{text-align:center;color:var(--mut);max-width:480px;margin:0 auto 16px;line-height:1.6}
+.landUniverso{display:flex;gap:15px;align-items:center;border:1px solid var(--linea);border-radius:22px;padding:16px 18px;margin:0 0 12px;box-shadow:0 14px 34px #0006,inset 0 1px 0 #ffffff12;background:linear-gradient(165deg,color-mix(in srgb,var(--card) 94%,#fff2),var(--superficie))}
+.landUniverso .universoEmblema{width:58px;height:58px}
+.landGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.landCard{border:1px solid var(--linea);border-radius:20px;padding:16px 13px;text-align:center;background:linear-gradient(168deg,color-mix(in srgb,var(--card) 94%,#fff2),var(--superficie));box-shadow:0 12px 30px #0006}
+.landCard .ico{display:flex;justify-content:center;margin:0 0 7px;color:var(--oro)}
+.landCard .ico svg{width:38px;height:38px}
+.landCard b{display:block;line-height:1.35}
+.landCard span{display:block;color:var(--mut);font-size:14px;line-height:1.5;margin-top:3px}
+.landTema{display:flex;align-items:center;gap:14px;border:1px solid var(--linea);border-radius:18px;padding:13px 16px;margin:0 0 10px;background:color-mix(in srgb,var(--card) 88%,transparent)}
+.landTema .temaMuestras .sw{width:22px;height:22px}
+.landPaso{display:flex;gap:15px;align-items:flex-start;margin:0 0 16px}
+.landPasoNum{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--linea);color:var(--oro);font-family:var(--hfont);display:flex;align-items:center;justify-content:center;font-size:18px;background:radial-gradient(circle at 36% 28%,color-mix(in srgb,var(--oro) 22%,transparent),transparent)}
+.landPaso b{display:block}
+.landPaso p{margin:2px 0 0;color:var(--mut);line-height:1.6}
+.landPrecio{text-align:center}
+.landPrecio .acts{flex-direction:column;align-items:stretch}
+.landPrecio .acts .btn{text-align:center}
+.landFaq details{border:1px solid var(--linea);border-radius:18px;padding:14px 17px;margin:0 0 10px;background:color-mix(in srgb,var(--card) 88%,transparent)}
+.landFaq summary{cursor:pointer;font-weight:700;line-height:1.45}
+.landFaq p{color:var(--mut);line-height:1.65;margin:9px 0 2px}
+.landCierre{text-align:center;margin:40px 0 6px}
+.landCierre .landLibro{width:min(220px,60vw)}
+.landCierreTit{font-family:var(--hfont);font-size:clamp(26px,7vw,36px);margin:10px 0 2px}
+@media(max-width:380px){.landGrid{gap:8px}.landCard{padding:14px 9px}}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -274,7 +313,9 @@ const UNIVERSOS=[
 ['Universo IV','La práctica','Tu altar, tus trabajos y tu botica','catPractica',['altar','trabajos','pocimas']],
 ['Universo V','Ciclos y comunidad','El calendario lunar y tu aquelarre','catCiclos',['calendario','aquelarre']]];
 const DESC_MODULO={inicio:'La portada de tu grimorio',ajustes:'Perfil, tema y respaldo',deidad:'Tu deidad y su sigilo',grimorio:'Tus rituales guardados',saberes:'Biblioteca y notas',diario:'Tu día a día y tus cartas',lecturas:'Tarot, runas e I Ching',consultas:'Tu agenda de consultas',altar:'Tu altar vivo',trabajos:'Tus trabajos y refuerzos',pocimas:'Botica ancestral e inventario',calendario:'Lunas y sabbats',aquelarre:'Tu círculo de brujas'};
+let libroSeq=0;
 function libroPortada(){
+const u=++libroSeq;
 const d=el('div',{'aria-hidden':'true'});
 d.innerHTML='<svg viewBox="0 0 320 400" aria-hidden="true"><defs>'
 +'<linearGradient id="cubierta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ac2)"/><stop offset=".45" style="stop-color:var(--card)"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient>'
@@ -282,24 +323,24 @@ d.innerHTML='<svg viewBox="0 0 320 400" aria-hidden="true"><defs>'
 +'<ellipse cx="164" cy="382" rx="118" ry="13" fill="#000" opacity=".45"/>'
 +'<path d="M66 34h212q14 0 14 14v318q0 14-14 14H66Z" fill="#E9DCC0"/>'
 +'<path d="M66 46h214M66 62h214M66 352h214M66 366h214" stroke="#C9B48C" stroke-width="2"/>'
-+'<path d="M52 22h218q16 0 16 16v326q0 16-16 16H52q-14 0-14-14V36q0-14 14-14Z" fill="url(#cubierta)" stroke="url(#metalLibro)" stroke-width="2"/>'
++'<path d="M52 22h218q16 0 16 16v326q0 16-16 16H52q-14 0-14-14V36q0-14 14-14Z" fill="url(#cubierta"+u+")" stroke="url(#metalLibro"+u+")" stroke-width="2"/>'
 +'<path d="M52 22h34v358H52q-14 0-14-14V36q0-14 14-14Z" fill="#000" opacity=".28"/>'
-+'<path d="M86 22v358" stroke="url(#metalLibro)" stroke-width="2"/>'
-+'<path d="M38 74h48M38 128h48M38 274h48M38 328h48" stroke="url(#metalLibro)" stroke-width="5" stroke-linecap="round"/>'
-+'<rect x="104" y="44" width="162" height="314" fill="none" stroke="url(#metalLibro)" stroke-width="1.6"/>'
-+'<rect x="112" y="52" width="146" height="298" fill="none" stroke="url(#metalLibro)" stroke-width=".8" opacity=".75"/>'
-+'<g fill="none" stroke="url(#metalLibro)" stroke-width="1.4"><path d="M104 66q10-12 22-12M266 66q-10-12-22-12M104 336q10 12 22 12M266 336q-10 12-22 12"/></g>'
++'<path d="M86 22v358" stroke="url(#metalLibro"+u+")" stroke-width="2"/>'
++'<path d="M38 74h48M38 128h48M38 274h48M38 328h48" stroke="url(#metalLibro"+u+")" stroke-width="5" stroke-linecap="round"/>'
++'<rect x="104" y="44" width="162" height="314" fill="none" stroke="url(#metalLibro"+u+")" stroke-width="1.6"/>'
++'<rect x="112" y="52" width="146" height="298" fill="none" stroke="url(#metalLibro"+u+")" stroke-width=".8" opacity=".75"/>'
++'<g fill="none" stroke="url(#metalLibro"+u+")" stroke-width="1.4"><path d="M104 66q10-12 22-12M266 66q-10-12-22-12M104 336q10 12 22 12M266 336q-10 12-22 12"/></g>'
 +'<g style="fill:var(--oro)"><circle cx="104" cy="44" r="3"/><circle cx="266" cy="44" r="3"/><circle cx="104" cy="358" r="3"/><circle cx="266" cy="358" r="3"/></g>'
 +'<g text-anchor="middle" style="fill:var(--oro)"><text x="185" y="96" font-family="Cinzel Decorative,Georgia,serif" font-size="15" letter-spacing="6">MI</text>'
 +'<text x="185" y="128" font-family="Cinzel Decorative,Georgia,serif" font-size="27" letter-spacing="3">GRIMORIO</text></g>'
-+'<path d="M128 146h42M200 146h42" stroke="url(#metalLibro)" stroke-width="1.2"/><path d="M185 138l3 8-3 8-3-8Z" style="fill:var(--oro)"/>'
-+'<g fill="none" stroke="url(#metalLibro)" stroke-width="1.6"><circle cx="185" cy="208" r="44"/><circle cx="185" cy="208" r="37" stroke-dasharray="2 6"/></g>'
++'<path d="M128 146h42M200 146h42" stroke="url(#metalLibro"+u+")" stroke-width="1.2"/><path d="M185 138l3 8-3 8-3-8Z" style="fill:var(--oro)"/>'
++'<g fill="none" stroke="url(#metalLibro"+u+")" stroke-width="1.6"><circle cx="185" cy="208" r="44"/><circle cx="185" cy="208" r="37" stroke-dasharray="2 6"/></g>'
 +'<path d="M198 178a34 34 0 1 0 0 60 27 27 0 1 1 0-60Z" style="fill:var(--oro)"/>'
 +'<path d="M214 188l2.4 6.6 6.6 2.4-6.6 2.4L214 206l-2.4-6.6-6.6-2.4 6.6-2.4Z" fill="#FFF3D6"/>'
 +'<g style="fill:var(--oro)"><circle cx="128" cy="286" r="7" opacity=".35"/><path d="M146 279a7 7 0 0 1 0 14 5.5 7 0 0 0 0-14Z"/><circle cx="185" cy="286" r="7.5"/><path d="M224 279a7 7 0 0 0 0 14 5.5 7 0 0 1 0-14Z"/><circle cx="242" cy="286" r="7" opacity=".35"/></g>'
 +'<g text-anchor="middle" style="fill:var(--mut)"><text x="185" y="322" font-family="Georgia,serif" font-style="italic" font-size="14">grabados · lunas · rituales</text></g>'
-+'<path d="M238 22v74l-9-10-9 10V22Z" style="fill:var(--ac2)" stroke="url(#metalLibro)" stroke-width="1"/>'
-+'<g><rect x="272" y="188" width="26" height="26" rx="5" fill="url(#metalLibro)"/><circle cx="285" cy="201" r="5" style="fill:var(--bg)"/></g>'
++'<path d="M238 22v74l-9-10-9 10V22Z" style="fill:var(--ac2)" stroke="url(#metalLibro"+u+")" stroke-width="1"/>'
++'<g><rect x="272" y="188" width="26" height="26" rx="5" fill="url(#metalLibro"+u+")"/><circle cx="285" cy="201" r="5" style="fill:var(--bg)"/></g>'
 +'</svg>';
 return d}
 function ultimaActividad(){
@@ -1154,26 +1195,70 @@ el('div',{className:'acts'},
 ...(r.estado!=='Cerrado'?[btn('✅ Marcar terminado',()=>{if(confirm('¿Marcar este trabajo como terminado/cerrado hoy?')){r.estado='Cerrado';r.fechaCierre=today();save();render()}}),btn('🔁 Ya lo reforcé',()=>{r.estado='Reforzado';save();render()})]:[btn('↩️ Reabrir',()=>{r.estado='Activo';r.fechaCierre='';save();render()})]),
 btn('Editar',()=>trabajoForm(r)),btn('Borrar',()=>{if(confirm('¿Borrar este trabajo?')){db.trabajos=trabajos().filter(x=>x.id!==r.id);save();render()}}))))}
 return out}
-function traeGrimorio(){
-const items=[
-['brujita','Inicio brujita','Tu día, carta y suerte'],
-['calendario','Calendario lunar','Fases y sabbats'],
-['ojo','Lecturas','Tarot, runas e I Ching'],
-['frasco','Pócimas','Inventario y biblioteca'],
-['vela','Rituales','Clásicos, paso a paso'],
-['diario','Diario','Sueños, señales y lecturas'],
-['varita','Trabajos','Registro, cobros y refuerzos'],
-['deidad','Mi deidad','Guía, símbolos y ofrendas'],
-['aquelarre','Aquelarre','Comparte y ritual juntas'],
-['nube','Respaldo en la nube','Todo en tu cuenta']];
-return el('section',{className:'trae'},h3('Esto trae Mi Grimorio'),
-el('div',{className:'traeGrid'},...items.map(([ic,titulo,desc])=>el('div',{className:'traeCard'},ico(ic),el('b',{textContent:titulo}),el('span',{textContent:desc})))))}
+function irAcceso(modo){authMode=modo;render();setTimeout(()=>{const a=document.getElementById('acceso');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function landingView(){
+const sec=(tit,sub,...hijos)=>el('section',{className:'landSec'},el('h2',{className:'landSecTit',textContent:tit}),sub?el('p',{className:'landSecSub',textContent:sub}):'',...hijos);
+const hero=el('section',{className:'landHero'},
+el('p',{className:'landKicker',textContent:'Mi Grimorio'}),
+el('h1',{className:'landTitulo',textContent:'Un universo mágico que te pertenece'}),
+el('p',{className:'landSub',textContent:'Lecturas, rituales, pócimas y un espacio para descubrir tu propio universo'}),
+el('div',{className:'landLibro'},libroPortada()),
+btn('Descubrir Mi Grimorio',()=>irAcceso('signup'),'pri landCta'),
+el('p',{className:'landNota',textContent:'¿Ya tienes cuenta? '},btn('Entrar',()=>irAcceso('login'))));
+const universos=sec('Los cinco universos','Tu grimorio se organiza en cinco universos. Cada uno guarda una parte de tu práctica.',
+...UNIVERSOS.map(([num,nom,desc,emblema],i)=>el('div',{className:'landUniverso u'+(i+1)},
+el('span',{className:'universoEmblema'},ico(emblema)),
+el('span',{className:'universoTextos'},el('span',{className:'universoNum',textContent:num}),
+el('span',{className:'universoNom',textContent:nom}),
+el('span',{className:'universoDesc',textContent:desc})))));
+const funciones=[['modLecturas','Lecturas profundas','Tarot que responde a tu pregunta concreta: conexiones, tensiones, escenarios y veredicto. También runas e I Ching.'],
+['cartas','Carta del día automática','Una carta para ti cada día, de las 78, sin repetirse hasta completar el ciclo. Con su historial.'],
+['modCalendario','Calendario lunar','Fases, sabbats y tu cielo de hoy: el dato real y su lectura simbólica.'],
+['modGrimorio','Grimorio digital','Tus rituales y saberes guardados, con la biblioteca de los 22 arcanos mayores.'],
+['modDiario','Diario personal','Tu día a día, tus cartas y tus lecturas, siempre contigo.'],
+['modDeidad','Mi deidad','Tu deidad, su sigilo y tus ofrendas. Lilith te recibe primero.'],
+['modAltar','Altar','Tu altar vivo, con foto y presencia en tu práctica.'],
+['modTrabajos','Rituales y trabajos','Registra tus trabajos, cobros y refuerzos con recordatorios.'],
+['modPocimas','Pócimas','Tu botica ancestral: inventario y biblioteca de la cocina de pócimas.'],
+['modAquelarre','Mi aquelarre','Tu círculo de brujas: muro, invitaciones y ritual juntas.'],
+['paleta','Temas personalizables','Cinco temas para que tu grimorio se vea como tú.']];
+const todo=sec('Todo lo que encontrarás','No es una colección de herramientas: es tu práctica completa en un solo libro.',
+el('div',{className:'landGrid'},...funciones.map(([ic,t,d])=>el('div',{className:'landCard'},ico(ic),el('b',{textContent:t}),el('span',{textContent:d})))));
+const temas=[['Místico Imperial','Ciruela, morado profundo y dorado champagne',['#1D0F2B','#4A2560','#7A3E6D','#9A4B91','#D8B98A']],
+['Bruja Nocturna','Vino, negro y oro envejecido',['#12060B','#2A0A12','#6E1423','#8E2A3C','#B9975B']],
+['Rosa Alquimia','Malva, rosa empolvado y champagne',['#26121F','#5C244D','#A04478','#C77DAD','#E3B7A0']],
+['Bosque Sagrado','Verde profundo y oro antiguo',['#0C1A14','#14301F','#2F5D3A','#4E7A4A','#C6A15B']],
+['Lunar','Azul medianoche, plata y lavanda',['#0D1428','#263B69','#5269A0','#8B93C9','#C9CEDD']]];
+const experiencia=sec('Experiencia personalizada','Cada usuaria viste su grimorio a su manera. Elige tu tema y toda la aplicación cambia contigo; tu preferencia queda guardada.',
+...temas.map(([t,d,colores])=>{const m=el('span',{className:'temaMuestras'});colores.forEach(c=>{const sw=el('span',{className:'sw'});sw.style.background=c;m.append(sw)});
+return el('div',{className:'landTema'},m,el('span',{className:'temaTextos'},el('b',{textContent:t}),el('span',{textContent:d})))}));
+const pasos=[['I','Crea tu cuenta','Regístrate con tu correo y entra a tu grimorio desde tu teléfono.'],
+['II','Activa tu acceso','Paga tu activación y pide tu código por WhatsApp. Las Brujas Erika o Melissa te confirman tu acceso.'],
+['III','Explora tus universos','Tu carta del día te espera cada mañana. Lee, registra, ritualiza y vuelve cuando quieras: todo queda guardado en tu cuenta.']];
+const como=sec('Cómo funciona','',...pasos.map(([n,t,d])=>el('div',{className:'landPaso'},el('span',{className:'landPasoNum',textContent:n}),el('div',{},el('b',{textContent:t}),el('p',{textContent:d})))));
+const precio=sec('Precio y acceso','',
+el('div',{className:'card landPrecio'},
+el('p',{textContent:'Activación de Mi Grimorio: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis.'}),
+el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad(),pedirCodigoWhatsApp()),
+el('p',{className:'landNota',textContent:'Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso y te dan tu código de activación.'})));
+const faqs=[['¿Funciona en mi teléfono?','Sí. Mi Grimorio está pensado para el teléfono: entra desde tu navegador y puedes ponerlo en tu pantalla de inicio para abrirlo como una aplicación.'],
+['¿Cómo accedo y me registro?','Crea tu cuenta con tu correo y una contraseña. Al entrar, la aplicación te pedirá tu código de activación, que recibes tras pagar.'],
+['¿Mi información es privada?','Tu grimorio es tuyo: tus registros viven en tu cuenta y solo tú entras con tu correo y contraseña.'],
+['¿Se respalda lo que guardo?','Sí. Tu información se respalda automáticamente en la nube en tu cuenta, para que no pierdas tu práctica si cambias de teléfono.'],
+['¿Cómo funcionan las lecturas?','Escribes tu pregunta concreta y las cartas responden a ella: cada carta en su posición y orientación, el hilo que las une, tensiones, escenarios, señales, consejo práctico y un veredicto directo.'],
+['¿Las interpretaciones predicen el futuro?','No. Son herramientas simbólicas de reflexión, no predicciones infalibles ni sustitutos de decisiones médicas, legales o financieras.']];
+const faq=sec('Preguntas frecuentes','',el('div',{className:'landFaq'},...faqs.map(([q,a])=>el('details',{},el('summary',{textContent:q}),el('p',{textContent:a})))));
+const cierre=el('section',{className:'landCierre'},
+el('div',{className:'landLibro'},libroPortada()),
+el('p',{className:'landCierreTit',textContent:'Tu universo te espera'}),
+btn('Entrar a Mi Grimorio',()=>irAcceso('login'),'pri landCta'));
+return el('div',{className:'landing'},hero,universos,todo,experiencia,como,precio,faq,cierre)}
 function authView(){
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
 const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
 const msg=el('p',{className:'msg',role:'status'});
 const submit=el('button',{className:'pri',type:'submit',textContent:authMode==='login'?'Entrar':'Crear cuenta'});
-const toggle=btn(authMode==='login'?'¿No tienes cuenta? Regístrate':'Ya tengo cuenta',()=>{authMode=authMode==='login'?'signup':'login';render()});
+const toggle=btn(authMode==='login'?'¿No tienes cuenta? Regístrate':'Ya tengo cuenta',()=>{authMode=authMode==='login'?'signup':'login';render();setTimeout(()=>{const a=document.getElementById('acceso');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},60)});
 const fm=el('form',{onsubmit:async e=>{
 e.preventDefault();msg.textContent='';
 if(!sb){msg.textContent='No se pudo cargar el inicio de sesión. Revisa tu conexión y recarga la página.';return}
@@ -1189,10 +1274,11 @@ if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmar
 }
 }catch(err){console.warn('Acceso:',err?.message||err);msg.textContent=sbError(err)}
 submit.disabled=false;
-}},h3(authMode==='login'?'🔐 Iniciar sesión':'🔐 Crear cuenta nueva'),
+}},h3(authMode==='login'?'Iniciar sesión':'Crear cuenta nueva'),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
-el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Mi Grimorio cuesta $299 de activación e incluye tu primer mes gratis; a partir del mes 2 pagas $49 mensuales. O elige la anualidad de $499 con inscripción gratis. Al entrar te pedirá tu código de activación.'}),msg);
-return [el('div',{className:'card auth'},fm),traeGrimorio()];
+el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Al entrar te pedirá tu código de activación.'}),msg);
+const acceso=el('div',{className:'card auth'},fm);acceso.id='acceso';
+return [landingView(),acceso];
 }
 function esActivada(data){
 if(data===true)return true;
