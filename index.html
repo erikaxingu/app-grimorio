@@ -1657,7 +1657,7 @@ if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmar
 submit.disabled=false;
 }},h3(authMode==='login'?'Iniciar sesión':'Crear cuenta nueva'),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
-el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Al entrar te pedirá tu código de activación.'}),msg);
+el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Paga con el mismo correo y tu acceso se activa solo.'}),msg);
 if(!sb)msg.textContent='⚠️ Sin conexión: no se pudo cargar el inicio de sesión. Revisa tu internet y recarga; tus datos guardados en este dispositivo no se pierden.';
 const acceso=el('div',{className:'card auth'},fm);acceso.id='acceso';
 return [landingView(),acceso];
