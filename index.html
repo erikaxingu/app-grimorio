@@ -305,6 +305,14 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 @media(max-width:420px){.invitInstalar{align-items:flex-start}.invitInstalar .libroMini{width:50px;flex-basis:50px}}
 @media(prefers-reduced-motion:reduce){.invitInstalar{animation:none}}
 .notifFila{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}.notifFila input[type=checkbox]{width:26px;height:26px;flex:0 0 auto;accent-color:var(--ac)}.notifFila input[type=time]{width:140px;flex:0 0 auto}.destacadaPush{outline:2px solid var(--ac);outline-offset:3px;transition:outline-color .6s}
+.aprendeSec{border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:16px;padding:13px 15px;margin:0 0 10px;background:color-mix(in srgb,var(--card) 88%,transparent);white-space:normal}
+.aprendeSec summary{cursor:pointer;font-weight:700;color:var(--ac);line-height:1.45}
+.aprendeSec p{margin:10px 0 2px;line-height:1.62}
+.biblioGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:12px 0 4px;white-space:normal}
+.biblioBtn{font-size:14px;line-height:1.3;padding:10px 8px;text-align:center;border-radius:14px}
+.fichaHexMini{display:flex;flex-direction:column;gap:6px;align-items:center;margin:8px auto 4px}
+.fichaArcano h4{color:var(--ac);font-family:var(--hfont);margin:16px 0 4px;font-size:16px}
+.fichaArcano p{margin:0 0 8px;line-height:1.62}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1952,6 +1960,573 @@ const RUNAS=[
 ['ᛞ','Dagaz','Amanecer: cambio claro, un antes y un después.',null,1],
 ['ᛟ','Othala','Herencia y hogar: raíces, familia y lo que es tuyo.','Tema familiar o de pertenencia que pide orden.',1]];
 const HEXAGRAMAS=['Lo Creativo: fuerza que inicia, actúa con constancia','Lo Receptivo: recibe, nutre y sigue el ritmo','La Dificultad Inicial: todo comienzo cuesta, persevera','La Necedad Juvenil: aprende y pide guía','La Espera: paciencia activa, el momento llega','El Conflicto: evita pleitos, busca acuerdo','El Ejército: orden y disciplina compartida','La Solidaridad: únete a los tuyos','La Fuerza Domesticadora: avance pequeño y constante','El Porte: pasos cuidadosos, sin pisar a nadie','La Paz: armonía que se cuida','El Estancamiento: pausa, no fuerces','La Comunidad: lazos que fortalecen','La Posesión: abundancia con medida','La Modestia: humildad que abre puertas','El Entusiasmo: energía que mueve, encáuzala','El Seguimiento: adapta tu paso al momento','El Trabajo en lo Echado a Perder: repara lo dañado','El Acercamiento: llega con cercanía y respeto','La Contemplación: mira antes de actuar','La Mordedura Tajante: decide y corta lo justo','La Gracia: belleza y forma con fondo','La Desintegración: suelta lo que se cae','El Regreso: vuelve a tu centro','La Inocencia: actúa sin doble intención','La Fuerza Domesticadora Mayor: acumula y espera','La Nutrición: cuida lo que te alimenta','La Preponderancia de lo Grande: carga pesada, busca apoyo','Lo Abismal: peligro y agua profunda, fluye con cuidado','Lo Adherente: fuego y claridad, apóyate en lo firme','La Influencia: atracción y cortejo, escucha','La Duración: constancia que sostiene','La Retirada: retírate a tiempo, sin perder dignidad','El Poder de lo Grande: fuerza con justicia','El Progreso: avance a la luz del día','El Oscurecimiento de la Luz: guarda tu luz en tiempos duros','La Familia: orden y cuidado en casa','La Oposición: diferencias que enseñan','El Obstáculo: rodea, no empujes','La Liberación: suelta la tensión','La Merma: menos es más, simplifica','El Aumento: crecimiento que se comparte','El Desbordamiento: decide con firmeza y aviso','El Encuentro: lo inesperado llega, mantén tus límites','La Reunión: junta a tu gente','El Ascenso: sube paso a paso','La Desazón: cansancio, busca tu fuente','El Pozo: tu recurso profundo sigue ahí','La Revolución: cambio necesario, prepáralo','El Caldero: nutre y transforma','La Conmoción: sacudida que despierta','La Quietud: detente y respira','El Desarrollo: avance gradual, como el árbol','La Muchacha que se Casa: acepta tu lugar sin perderte','La Abundancia: plenitud que se comparte','El Viajero: ligera de equipaje, sigue','Lo Suave: viento constante que penetra','Lo Sereno: alegría tranquila que contagia','La Dispersión: suelta y deja que se aclare','La Restricción: límites sanos que protegen','La Verdad Interior: confía en tu centro','La Preponderancia de lo Pequeño: detalles y humildad','Después de la Consumación: cuida lo logrado','Antes de la Consumación: casi, ordena el final'];
+const RUNAS_FICHA = [
+  [
+    "FE-hu; la h se pronuncia suave, como un soplo.",
+    "Fehu nombraba el ganado, riqueza viva que se movía, se cuidaba y podía multiplicarse o perderse.",
+    "La guardiana del rebaño: prosperidad que exige atención, no simple posesión.",
+    "Circulación, impulso material y deseo de construir seguridad tangible.",
+    "Generosidad fértil, recursos bien administrados y capacidad de convertir esfuerzo en abundancia.",
+    "Apego, codicia o miedo a perder que convierte la riqueza en una jaula dorada.",
+    "Derecha, anuncia movimiento de recursos y una oportunidad de ganar si actúas con criterio y constancia.",
+    "Invertida, advierte pérdidas por descuido, gastos impulsivos o una inversión sostenida solo por orgullo.",
+    "En amor pide reciprocidad concreta: tiempo, cuidado y presencia, no promesas sin sustento.",
+    "En trabajo favorece negociar, vender y valorar tu experiencia sin regalarla por inseguridad.",
+    "En dinero invita a hacer circular una parte con intención y guardar otra antes de celebrar.",
+    "Te enseña que merecer también implica administrar, elegir y sostener lo recibido.",
+    "Revisa hoy una cuenta, un precio o un acuerdo y corrige el detalle que drena tu energía.",
+    "No confundas ingreso rápido con prosperidad; lo que no se cuida se dispersa.",
+    "¿Qué recurso tengo dormido y cómo puedo ponerlo a trabajar sin traicionarme?",
+    "La abundancia verdadera camina contigo cuando sabes guiarla."
+  ],
+  [
+    "U-rus; u breve y r marcada.",
+    "Uruz evoca al uro salvaje, fuerza primitiva anterior a la domesticación y símbolo de vitalidad indómita.",
+    "El animal ancestral que no pide permiso para existir con potencia.",
+    "Energía corporal, resistencia, instinto y transformación desde la raíz.",
+    "Salud que se recupera, coraje físico y una voluntad capaz de abrir camino.",
+    "Brutalidad, terquedad o exceso de fuerza aplicado donde se necesitaba escucha.",
+    "Derecha, marca un renacimiento de vigor y la capacidad de atravesar una prueba exigente.",
+    "Invertida, señala agotamiento, fuerza mal dirigida o resistencia a cambiar un hábito que debilita.",
+    "En amor despierta magnetismo y honestidad corporal; también exige respetar ritmos y límites.",
+    "En trabajo ayuda a sostener proyectos pesados y a recuperar autoridad sobre tu propio ritmo.",
+    "En dinero favorece ingresos ligados a oficio, resistencia y habilidades que se fortalecen con práctica.",
+    "Invita a habitar el cuerpo como templo de decisiones, no como máquina de rendimiento.",
+    "Mueve el cuerpo con intención hoy y escucha qué parte pide fuerza y cuál pide descanso.",
+    "No demuestres fortaleza ignorando señales físicas; la potencia también sabe detenerse.",
+    "¿Dónde estoy usando fuerza contra mí en lugar de ponerla a mi favor?",
+    "Tu raíz salvaje no es desorden: es memoria de supervivencia."
+  ],
+  [
+    "ZU-ri-sas; la th inicial suena como una z suave entre los dientes.",
+    "Thurisaz reúne el espino y al gigante: defensa punzante frente a fuerzas que invaden o provocan.",
+    "El guardián del umbral que protege sin pedir disculpas por su filo.",
+    "Reacción, defensa, conflicto necesario y energía contenida lista para responder.",
+    "Límites claros, valentía para decir no y capacidad de detener un daño a tiempo.",
+    "Agresividad reactiva, venganza o convertir cada desacuerdo en una guerra personal.",
+    "Derecha, pide proteger tu espacio y responder con firmeza antes de que el problema crezca.",
+    "Invertida, advierte que una defensa se volvió ataque o que estás evitando un conflicto inevitable.",
+    "En amor revela fricción, celos o palabras que hieren; conviene separar límite de castigo.",
+    "En trabajo ayuda a frenar abusos, revisar contratos y no aceptar cargas ajenas disfrazadas de urgencia.",
+    "En dinero protege contra estafas, cláusulas ocultas y compras hechas desde la ira.",
+    "Te enseña que tu enojo puede ser información sagrada cuando lo escuchas sin obedecerlo ciegamente.",
+    "Escribe el límite exacto que necesitas y dilo una vez, breve, sin justificarte de más.",
+    "No golpees primero solo porque temes ser herida; la espina protege, no gobierna.",
+    "¿Qué estoy defendiendo realmente: mi paz, mi orgullo o una herida antigua?",
+    "Un límite bien puesto también es una forma de amor propio."
+  ],
+  [
+    "AN-sus; a abierta y s final prolongada.",
+    "Ansuz se vincula con la palabra inspirada, el aliento y la sabiduría asociada a Odín.",
+    "La mensajera que convierte experiencia en lenguaje y escucha en revelación.",
+    "Comunicación, inspiración, aprendizaje y verdad que busca forma.",
+    "Claridad al hablar, consejo certero, estudio fértil y mensajes que ordenan el caos.",
+    "Manipulación verbal, chisme, autoengaño o usar palabras brillantes para evitar sentir.",
+    "Derecha, trae una conversación clave, una idea luminosa o la palabra exacta para destrabar un asunto.",
+    "Invertida, para preguntar qué debes dejar este 2026, señala patrones de comunicación y creencias que soltar: explicar de más para ser aceptada, callar tu verdad por miedo al rechazo, repetir frases heredadas de escasez o culpa, y dialogar contigo desde la crítica en vez de la conciencia.",
+    "En amor pide hablar sin rodeos y escuchar sin preparar la defensa mientras el otro se expresa.",
+    "En trabajo favorece enseñar, escribir, negociar y presentar ideas con estructura y alma.",
+    "En dinero advierte leer letra pequeña y no firmar acuerdos sostenidos solo por una buena conversación.",
+    "Invita a revisar tu narrativa interna: no toda voz que suena familiar dice la verdad.",
+    "Antes de responder un mensaje importante, respira y elige una frase honesta, corta y limpia.",
+    "Cuidado con prometer desde la emoción o repetir información que no verificaste.",
+    "¿Qué frase sobre mí ya no quiero seguir creyendo ni pronunciando?",
+    "Tu palabra es un altar: úsala para crear, no para encadenarte."
+  ],
+  [
+    "RAI-do; ai como diptongo claro y d suave.",
+    "Raidho nombra la cabalgata y el viaje ordenado, el movimiento con dirección y ritmo.",
+    "La viajera que conoce la ruta, el paso del caballo y el momento de partir.",
+    "Desplazamiento, proceso, coordinación y avance paso a paso.",
+    "Viajes favorables, decisiones alineadas y progreso cuando cada etapa ocupa su lugar.",
+    "Prisa, desorden o moverte mucho sin acercarte a ningún destino verdadero.",
+    "Derecha, indica que el camino se ordena si respetas secuencia, tiempos y compromisos.",
+    "Invertida, señala retrasos, rutas equivocadas o una decisión tomada para huir, no para avanzar.",
+    "En amor habla de construir ritmo común: ni persecución ni abandono, sino paso compartido.",
+    "En trabajo favorece planificación, logística y proyectos que maduran por etapas verificables.",
+    "En dinero aconseja presupuesto por tramos y evitar comprometer recursos antes de asegurar la ruta.",
+    "Te recuerda que cambiar de lugar no basta si llevas intacta la misma prisa interior.",
+    "Define el siguiente paso concreto, su fecha y qué dejarás de hacer para sostenerlo.",
+    "No fuerces la llegada; un desvío atendido a tiempo evita una caída mayor.",
+    "¿Estoy avanzando hacia mi vida o solo alejándome de una incomodidad?",
+    "El camino se revela a quien camina con ritmo y dirección."
+  ],
+  [
+    "KE-nas; e breve y s final suave.",
+    "Kenaz es la antorcha: fuego controlado que ilumina la cueva, el taller y el conocimiento.",
+    "La artesana que sostiene luz propia y transforma materia con destreza.",
+    "Claridad, creatividad, pasión lúcida y aprendizaje aplicado.",
+    "Talento visible, ideas que prenden, deseo consciente y capacidad de enseñar lo aprendido.",
+    "Vanidad, obsesión o una luz tan intensa que quema vínculos y descanso.",
+    "Derecha, anuncia comprensión repentina y una oportunidad de mostrar tu habilidad sin esconderte.",
+    "Invertida, advierte confusión, talento bloqueado o entusiasmo que se apaga por falta de cuidado.",
+    "En amor enciende atracción y conversación íntima; pide no convertir el deseo en exigencia.",
+    "En trabajo favorece crear, diseñar, liderar talleres y convertir conocimiento en oferta valiosa.",
+    "En dinero sugiere monetizar una destreza concreta antes de buscar ingresos dispersos.",
+    "Invita a reconocer tu fuego interior sin pedir permiso para brillar con medida.",
+    "Dedica un bloque breve y protegido a tu oficio, sin teléfono ni interrupciones.",
+    "No expongas una idea frágil a miradas que solo saben apagarla.",
+    "¿Qué verdad ya vi y todavía finjo no haber visto?",
+    "Tu antorcha no compite con el sol: ilumina tu propio sendero."
+  ],
+  [
+    "GE-bo; g suave y o redonda.",
+    "Gebo significa don y reciprocidad: el regalo que crea vínculo porque nadie queda en deuda oculta.",
+    "La anfitriona sabia que da, recibe y reconoce el equilibrio del intercambio.",
+    "Alianza, gratitud, intercambio justo y unión de fuerzas complementarias.",
+    "Acuerdos nobles, apoyo mutuo y generosidad que fortalece sin someter.",
+    "Dar para controlar, recibir con culpa o confundir sacrificio con amor.",
+    "Derecha, favorece pactos, colaboraciones y gestos que equilibran lo que cada parte aporta.",
+    "Sin inversión tradicional: en bloqueo o energía interna, el don se vuelve carga cuando das esperando rescate o aceptas ayuda que cobra tu libertad.",
+    "En amor habla de reciprocidad real: deseo, cuidado y responsabilidad compartidos.",
+    "En trabajo premia alianzas claras, trueques justos y reconocimiento explícito de aportes.",
+    "En dinero aconseja valorar intercambios, regalos y favores antes de asumir compromisos invisibles.",
+    "Te enseña a recibir sin encogerte y a dar sin abandonarte.",
+    "Agradece un apoyo concreto y devuelve equilibrio con un gesto claro, no con culpa.",
+    "No todo regalo es limpio; observa qué espera a cambio quien lo ofrece.",
+    "¿Dónde doy de más para sentirme indispensable?",
+    "El don verdadero deja a ambas personas más libres."
+  ],
+  [
+    "WUN-yo; u breve, como inicio de un suspiro alegre.",
+    "Wunjo nombra la alegría compartida y la armonía del clan cuando cada quien tiene lugar.",
+    "La celebrante que convierte pertenencia en gozo sereno, no en euforia vacía.",
+    "Plenitud, reconocimiento, armonía social y satisfacción emocional.",
+    "Buenas noticias, reconciliación, autoestima luminosa y disfrute sin culpa.",
+    "Complacencia, euforia superficial o buscar aprobación para sostener una sonrisa frágil.",
+    "Derecha, anuncia una etapa de alivio y reconocimiento donde tu esfuerzo encuentra eco.",
+    "Invertida, señala tristeza contenida, ambiente tenso o alegría postergada por exigencia constante.",
+    "En amor favorece ternura, complicidad y la sensación de ser elegida sin tener que actuar.",
+    "En trabajo trae clima favorable, logros visibles y equipos que por fin respiran en conjunto.",
+    "En dinero sugiere celebrar con medida y destinar parte de una ganancia a bienestar real.",
+    "Recuerda que la alegría también es disciplina: se cultiva, se protege y se comparte.",
+    "Agenda un placer sencillo hoy y cúmplelo como cumplirías una cita importante.",
+    "No uses la fiesta para tapar una conversación necesaria.",
+    "¿Qué me da alegría cuando nadie está mirando?",
+    "La dicha que nace de tu centro no necesita escenario."
+  ],
+  [
+    "HA-ga-las; h aspirada y a claras.",
+    "Hagalaz es el granizo: fuerza natural que golpea la cosecha y obliga a recomenzar desde la semilla.",
+    "La tormenta maestra que desnuda lo frágil y revela lo esencial.",
+    "Interrupción, depuración, crisis breve y reorganización profunda.",
+    "Liberación de estructuras vencidas y claridad brutal sobre lo que ya no sostiene.",
+    "Resentimiento, sensación de castigo o aferrarte a ruinas por miedo al vacío.",
+    "Derecha, anuncia un sacudón externo que, aunque incómodo, limpia un camino estancado.",
+    "Sin inversión tradicional: en bloqueo o energía interna, el granizo se vuelve rumiación cuando repasas el daño sin sembrar ninguna respuesta nueva.",
+    "En amor puede exponer verdades guardadas; lo que sobreviva será más honesto.",
+    "En trabajo obliga a revisar planes, respaldos y dependencias que parecían seguras.",
+    "En dinero pide fondo de emergencia y cautela ante gastos nacidos del pánico.",
+    "Te enseña humildad ante los ciclos: no todo control es sabiduría.",
+    "Protege lo esencial, pausa lo accesorio y haz una lista de daños reales, no imaginados.",
+    "No tomes decisiones definitivas en plena tormenta si puedes esperar a que aclare.",
+    "¿Qué estructura caída me está devolviendo libertad?",
+    "Después del granizo, la semilla conoce su verdadero tamaño."
+  ],
+  [
+    "NAU-dis; au como diptongo y d suave.",
+    "Nauthiz nombra la necesidad y el fuego obtenido por fricción cuando no hay atajos.",
+    "La alquimista austera que convierte carencia en ingenio y paciencia.",
+    "Restricción, deseo, disciplina y aprendizaje mediante límites reales.",
+    "Resiliencia, enfoque y capacidad de crear calor propio en tiempos fríos.",
+    "Escasez mental, martirio o convertir la privación en identidad permanente.",
+    "Derecha, pide aceptar una limitación temporal y trabajar con lo disponible sin dramatizar.",
+    "Invertida, advierte que la necesidad se volvió excusa, deuda emocional o dependencia que apaga tu iniciativa.",
+    "En amor revela carencias que no debe llenar otra persona; primero nombra lo que necesitas.",
+    "En trabajo favorece priorizar, recortar distracciones y terminar lo esencial con recursos medidos.",
+    "En dinero exige austeridad estratégica: distinguir urgencia, deseo y hábito.",
+    "Te muestra que el límite puede ser maestro si no lo conviertes en castigo.",
+    "Elige una renuncia pequeña y consciente esta semana para financiar una prioridad mayor.",
+    "No romantices sufrir; la necesidad enseña, pero no merece altar eterno.",
+    "¿Qué deseo verdadero se esconde debajo de mi sensación de carencia?",
+    "El fuego nacido de la fricción también calienta el hogar."
+  ],
+  [
+    "I-sa; i larga y s prolongada, como hielo al crujir.",
+    "Isa es el hielo: superficie quieta que conserva, detiene y obliga a mirar bajo la transparencia.",
+    "La guardiana del invierno que sabe esperar sin confundir pausa con derrota.",
+    "Quietud, contención, enfoque y tiempo suspendido.",
+    "Serenidad, autocontrol y claridad que aparece cuando dejas de agitar el agua.",
+    "Frialdad emocional, parálisis o usar el silencio para castigar.",
+    "Derecha, aconseja detener el impulso, observar y permitir que una situación se asiente.",
+    "Sin inversión tradicional: en bloqueo o energía interna, el hielo se espesa cuando evitas sentir y llamas paz a tu desconexión.",
+    "En amor pide espacio honesto y conversaciones pausadas, sin perseguir respuestas inmediatas.",
+    "En trabajo sugiere congelar decisiones irreversibles hasta tener datos completos.",
+    "En dinero favorece no mover capital por ansiedad y revisar compromisos fríos con calma.",
+    "Te enseña que no actuar también es una acción cuando nace de conciencia.",
+    "Respira, escribe lo que sabes y espera un ciclo antes de responder lo delicado.",
+    "No rompas el hielo por impaciencia si aún no sabes qué hay debajo.",
+    "¿Qué parte de mí necesita quietud y cuál solo teme avanzar?",
+    "En el silencio del hielo, tu verdad conserva su forma."
+  ],
+  [
+    "YE-ra; y inicial suave y r vibrante breve.",
+    "Jera nombra el año y la cosecha: el tiempo circular que premia lo sembrado en su estación.",
+    "La campesina paciente que confía en la tierra sin dejar de trabajarla.",
+    "Ciclo, maduración, recompensa proporcional y justicia temporal.",
+    "Resultados merecidos, ritmo natural y cierre de una etapa con fruto visible.",
+    "Impaciencia, comparación con cosechas ajenas o querer fruto sin haber sembrado.",
+    "Derecha, anuncia que un proceso madura y que conviene recoger, agradecer y preparar la siguiente siembra.",
+    "Sin inversión tradicional: en bloqueo o energía interna, la cosecha se retrasa en tu percepción cuando exiges resultados fuera de temporada.",
+    "En amor habla de vínculos que crecen por cuidado repetido, no por intensidad instantánea.",
+    "En trabajo favorece proyectos de largo plazo y evaluaciones honestas de resultados.",
+    "En dinero premia constancia, ahorro cíclico e ingresos que maduran con reputación.",
+    "Recuerda que tu vida tiene estaciones; no todo invierno es fracaso.",
+    "Registra lo sembrado este ciclo y decide qué merece otra temporada de cuidado.",
+    "No arranques la planta para comprobar si ya creció la raíz.",
+    "¿Qué estoy cosechando hoy de decisiones que tomé hace meses?",
+    "El tiempo no te debe prisa: te devuelve proporción."
+  ],
+  [
+    "EI-was; ei como diptongo y w casi como u suave.",
+    "Eihwaz se asocia al tejo, árbol longevo de madera flexible para arcos y umbral entre mundos.",
+    "La arquera ancestral que apunta lejos sin perder raíz ni paciencia.",
+    "Resistencia, transición, protección y visión de largo alcance.",
+    "Fortaleza serena, capacidad de atravesar cambios y defender lo esencial sin rigidez.",
+    "Obstinación, miedo a soltar una identidad o convertir la resistencia en encierro.",
+    "Derecha, indica que puedes sostener una transición difícil si mantienes eje y objetivo.",
+    "Invertida, señala desgaste por resistir lo inevitable o una meta que ya no merece tu flecha.",
+    "En amor pide lealtad madura y conversaciones sobre futuro, no solo intensidad presente.",
+    "En trabajo favorece estrategia, mentoría y proyectos que exigen temple más que velocidad.",
+    "En dinero aconseja proteger patrimonio y pensar en décadas, no solo en el mes.",
+    "Te enseña a ser flexible sin perder centro, como madera noble bajo tensión.",
+    "Define tu objetivo lejano y elimina una distracción que desvía la puntería.",
+    "No confundas aguantar con avanzar; a veces soltar también protege.",
+    "¿Hacia dónde apunta mi vida cuando dejo de reaccionar?",
+    "Tu raíz profunda sostiene la flecha más lejana."
+  ],
+  [
+    "PER-tro; e breve y o final redonda.",
+    "Perthro evoca el cubilete de dados y el misterio del azar, lo oculto que aún no se revela.",
+    "La oráculo que agita el destino sin prometer certezas baratas.",
+    "Azar, secreto, intuición y posibilidades en gestación.",
+    "Sorpresas fértiles, talento oculto y respuestas que emergen al jugar con atención.",
+    "Apostar sin criterio, esconder información o buscar señales para evitar decidir.",
+    "Derecha, abre una posibilidad inesperada y pide intuición despierta ante lo no dicho.",
+    "Invertida, advierte secretos que pesan, apuestas riesgosas o una verdad que se revela tarde.",
+    "En amor sugiere atracción misteriosa; conviene observar hechos antes de entregar el corazón.",
+    "En trabajo favorece experimentar en pequeño y guardar una idea hasta que madure.",
+    "En dinero desaconseja juegos de azar y decisiones basadas en corazonadas sin respaldo.",
+    "Invita a tolerar el misterio sin convertir cada silencio en amenaza.",
+    "Haz una prueba pequeña y medible antes de comprometer recursos grandes.",
+    "No entregues tu destino a una señal que no entiendes.",
+    "¿Qué posibilidad estoy descartando porque no puedo controlarla?",
+    "El azar favorece a quien escucha antes de lanzar."
+  ],
+  [
+    "AL-guís; g suave y s final prolongada.",
+    "Algiz se relaciona con el alce y la juncia cortante: defensa elevada que percibe peligro a distancia.",
+    "La centinela de cuernos altos que protege el territorio con presencia alerta.",
+    "Protección, instinto, conexión espiritual y límites elevados.",
+    "Amparo oportuno, intuición afinada y capacidad de decir no antes del daño.",
+    "Hipervigilancia, aislamiento o creer que toda cercanía es amenaza.",
+    "Derecha, anuncia protección activa y una señal clara para apartarte de lo que te drena.",
+    "Invertida, advierte vulnerabilidad por bajar la guardia o buscar refugio en quien no es seguro.",
+    "En amor pide vínculos que cuiden tu sensibilidad sin invadir tu espacio sagrado.",
+    "En trabajo ayuda a detectar riesgos, respaldar información y elegir aliados confiables.",
+    "En dinero favorece seguros, contratos claros y revisar quién tiene acceso a tus recursos.",
+    "Fortalece tu instinto: tu cuerpo suele saber antes que tu argumento.",
+    "Refuerza hoy una protección concreta: contraseña, límite, respaldo o conversación pendiente.",
+    "No confundas alerta con miedo permanente; la centinela también descansa.",
+    "¿Qué señal temprana estoy minimizando para no incomodar?",
+    "Estás protegida cuando escuchas tu instinto a tiempo."
+  ],
+  [
+    "SO-wi-lo; o abierta y acento en la primera sílaba.",
+    "Sowilo es el sol que guía, calienta y revela el camino sin pedir permiso a la sombra.",
+    "La portadora de luz que avanza con claridad y dignidad radiante.",
+    "Vitalidad, victoria, claridad y energía dirigida hacia una meta.",
+    "Confianza, éxito visible, salud luminosa y decisiones sin niebla.",
+    "Ego inflado, exposición excesiva o querer ganar aunque el costo sea tu paz.",
+    "Derecha, marca avance claro y reconocimiento si actúas con integridad y constancia.",
+    "Sin inversión tradicional: en bloqueo o energía interna, la luz se nubla cuando buscas aprobación en vez de seguir tu propio amanecer.",
+    "En amor trae calidez, franqueza y deseo de compartir sin juegos de ocultamiento.",
+    "En trabajo favorece liderar, presentar resultados y ocupar tu lugar con naturalidad.",
+    "En dinero sugiere ingresos por visibilidad bien cuidada y reputación coherente.",
+    "Te recuerda que tu brillo no necesita disminuirse para que otros estén cómodos.",
+    "Muestra hoy un avance real, aunque sea pequeño, y nómbralo sin disculparte.",
+    "No mires directo al sol del éxito ajeno hasta perder tu ruta.",
+    "¿Qué verdad luminosa estoy lista para sostener en público?",
+    "Tu amanecer interior sabe exactamente hacia dónde ir."
+  ],
+  [
+    "TI-was; i breve y w como u suave.",
+    "Tiwaz honra a Tyr, dios asociado a la justicia, el sacrificio consciente y la palabra empeñada.",
+    "La guerrera justa que paga el precio de su principio sin teatralidad.",
+    "Honor, disciplina, estrategia y victoria mediante integridad.",
+    "Coraje moral, liderazgo confiable y capacidad de defender una causa limpia.",
+    "Rigidez, sacrificio innecesario o convertir principios en armas contra todos.",
+    "Derecha, pide actuar con honor aunque el camino corto parezca más rentable.",
+    "Invertida, advierte injusticia, promesas rotas o una batalla sostenida por orgullo herido.",
+    "En amor exige coherencia entre palabras y actos; el respeto es la verdadera conquista.",
+    "En trabajo favorece liderar con reglas claras y asumir responsabilidad sin culpar al equipo.",
+    "En dinero aconseja contratos justos y no ganar a costa de tu reputación.",
+    "Te enseña que ceder algo valioso puede proteger algo aún más sagrado.",
+    "Cumple hoy una promesa pequeña y registra cómo cambia tu confianza interna.",
+    "No sacrifiques tu bienestar para demostrar lealtad a quien no la honra.",
+    "¿Qué principio no estoy dispuesta a vender, aunque cueste?",
+    "La victoria más alta deja la conciencia en paz."
+  ],
+  [
+    "BER-ka-no; r marcada y a clara.",
+    "Berkano es el abedul, árbol de corteza luminosa asociado a renacimiento, cuidado y comienzos tiernos.",
+    "La madre sabia que protege lo nuevo sin impedirle crecer.",
+    "Nacimiento, nutrición, sanación y crecimiento gradual.",
+    "Inicio fértil, recuperación emocional y espacios donde algo delicado puede prosperar.",
+    "Sobreprotección, dependencia o aferrarte a una versión infantil de ti.",
+    "Derecha, anuncia un comienzo que necesita cuidado constante y ambiente seguro.",
+    "Invertida, señala crecimiento bloqueado, cuidado insuficiente o dificultad para soltar lo que ya maduró.",
+    "En amor favorece ternura, reparación y vínculos que nutren sin asfixiar.",
+    "En trabajo ayuda a lanzar proyectos, formar equipos y cuidar procesos en etapa inicial.",
+    "En dinero sugiere sembrar en educación, salud o una reserva que crecerá con tiempo.",
+    "Invita a tratar tu nueva etapa como brote: luz, agua y paciencia, no exigencia brutal.",
+    "Crea hoy una condición concreta para que tu proyecto respire: orden, tiempo o apoyo.",
+    "No arranques lo tierno por compararlo con árboles ya crecidos.",
+    "¿Qué parte nueva de mí necesita cuidado en lugar de juicio?",
+    "Todo renacimiento merece una cuna de paciencia."
+  ],
+  [
+    "E-was; e inicial clara y w como u suave.",
+    "Ehwaz nombra al caballo y la confianza entre jinete y animal que avanzan como un solo cuerpo.",
+    "La compañera de ruta que entiende ritmo, lealtad y movimiento compartido.",
+    "Alianza dinámica, confianza, traslado y progreso en pareja o equipo.",
+    "Colaboración fluida, cambios favorables y apoyo que acelera sin arrastrar.",
+    "Dependencia, ritmo impuesto o avanzar atada a quien no respeta tu dirección.",
+    "Derecha, indica que una alianza o desplazamiento te llevará más lejos que el esfuerzo solitario.",
+    "Invertida, advierte descoordinación, confianza rota o movimiento que se detiene por desacuerdos ocultos.",
+    "En amor habla de compañerismo real: deseo, respeto y proyecto compartido en movimiento.",
+    "En trabajo favorece socios, traslados y equipos donde cada rol se reconoce.",
+    "En dinero aconseja revisar sociedades y repartos antes de acelerar gastos comunes.",
+    "Te enseña a confiar sin entregar las riendas de tu vida.",
+    "Aclara con tu aliado quién decide qué, antes de que el camino se vuelva cuesta.",
+    "No montes un ritmo que tu cuerpo ya rechazó.",
+    "¿Con quién avanzo en confianza y con quién solo me estoy adaptando?",
+    "La ruta se acorta cuando el paso es compartido y honesto."
+  ],
+  [
+    "MAN-nas; a breve y s final suave.",
+    "Mannaz representa al ser humano en comunidad: inteligencia, memoria compartida y espejo social.",
+    "La ciudadana consciente que se conoce a través de otros sin perderse en ellos.",
+    "Identidad, cooperación, aprendizaje social y responsabilidad colectiva.",
+    "Apoyo de red, autoconocimiento y capacidad de contribuir con tu talento singular.",
+    "Comparación, presión social o diluir tu voz para pertenecer.",
+    "Derecha, trae ayuda de personas afines y una comprensión más madura de tu lugar.",
+    "Invertida, señala conflicto con el entorno, aislamiento o una identidad sostenida solo por aprobación.",
+    "En amor pide verte y ver al otro como personas completas, no como roles que se completan.",
+    "En trabajo favorece redes, mentorías y reputación construida con coherencia.",
+    "En dinero sugiere ingresos ligados a comunidad, conocimiento compartido y confianza acumulada.",
+    "Recuerda que tu singularidad florece mejor cuando no renuncias a tu tribu elegida.",
+    "Busca hoy una conversación con alguien que te refleje verdad, no solo consuelo.",
+    "No entregues tu criterio a la multitud ni te encierres por orgullo.",
+    "¿Qué parte de mí aparece solo cuando estoy con otros?",
+    "Ser humana también es aprender a pertenecer sin desaparecer."
+  ],
+  [
+    "LA-gus; a abierta y g suave.",
+    "Laguz es el agua del lago y la corriente: intuición profunda que se mueve bajo la superficie.",
+    "La navegante interior que lee mareas emocionales sin ahogarse en ellas.",
+    "Fluidez, intuición, sueños y adaptación emocional.",
+    "Sensibilidad afinada, creatividad líquida y capacidad de soltar el control rígido.",
+    "Confusión emocional, evasión o dejarte arrastrar por ambientes ajenos.",
+    "Derecha, invita a confiar en la corriente y decidir desde una intuición serena, no desde la prisa.",
+    "Invertida, advierte emociones desbordadas, intuición nublada o miedo a sentir lo que ya sabes.",
+    "En amor favorece intimidad, escucha profunda y ternura que no necesita explicarlo todo.",
+    "En trabajo ayuda en procesos creativos, negociación sensible y lectura de climas humanos.",
+    "En dinero aconseja fluir con ciclos, pero poner diques claros a gastos emocionales.",
+    "Te enseña que sentir profundamente no te hace débil; te hace navegable.",
+    "Escribe un sueño o sensación recurrente y pregúntale qué quiere mostrarte hoy.",
+    "No tomes decisiones grandes en plena marea emocional.",
+    "¿Qué sabe mi intuición que mi mente sigue negociando?",
+    "El agua no fuerza la piedra: la transforma con constancia."
+  ],
+  [
+    "ING-was; i breve, ng nasal y w suave.",
+    "Ingwaz se vincula con Ing y la semilla guardada: fertilidad contenida que madura en silencio.",
+    "La guardiana de la semilla que protege el potencial antes de su brote.",
+    "Gestación, reserva de energía, culminación interna y nuevo ciclo en preparación.",
+    "Paz fértil, concentración y una etapa que se completa sin ruido.",
+    "Encierro, postergación o guardar tanto tu potencial que nunca encuentra tierra.",
+    "Derecha, anuncia que algo madura por dentro y pronto pedirá una forma nueva de vida.",
+    "Sin inversión tradicional: en bloqueo o energía interna, la semilla se duerme demasiado cuando confundes preparación con miedo a mostrarte.",
+    "En amor habla de intimidad protegida y vínculos que crecen lejos del espectáculo.",
+    "En trabajo favorece cerrar una fase, documentar aprendizajes y preparar el siguiente lanzamiento.",
+    "En dinero sugiere reservar capital semilla y no gastar la energía de un proyecto naciente.",
+    "Recuerda que lo invisible también trabaja: tu interior está ordenando futuro.",
+    "Protege una idea en gestación y dale fecha para revisarla, no para exhibirla.",
+    "No abras la semilla cada día para comprobar si ya es árbol.",
+    "¿Qué estoy gestando que aún necesita silencio y cuidado?",
+    "La semilla paciente guarda un bosque entero."
+  ],
+  [
+    "DA-gas; a claras y s final suave.",
+    "Dagaz es el día y el amanecer: el instante en que la noche cede y la forma del mundo cambia.",
+    "La vigía del alba que reconoce el punto exacto de transformación.",
+    "Despertar, claridad repentina, equilibrio entre noche y día.",
+    "Avance luminoso, comprensión súbita y energía renovada para cerrar un ciclo oscuro.",
+    "Deslumbramiento, prisa por declarar victoria o negar la sombra que aún enseña.",
+    "Derecha, marca un giro favorable donde lo confuso empieza a ordenarse con rapidez.",
+    "Sin inversión tradicional: en bloqueo o energía interna, el amanecer se retrasa en tu ánimo cuando te aferras a la versión nocturna de tu historia.",
+    "En amor trae honestidad refrescante y posibilidad de mirarse sin viejas defensas.",
+    "En trabajo favorece lanzamientos, decisiones claras y reconocimiento tras una etapa opaca.",
+    "En dinero sugiere aprovechar una ventana favorable con números revisados, no solo entusiasmo.",
+    "Invita a habitar tu nueva claridad sin avergonzarte de la noche que te formó.",
+    "Haz hoy la acción que tu claridad ya eligió y deja de pedir más señales.",
+    "No confundas amanecer con mediodía; aún toca caminar el día.",
+    "¿Qué cambió en mí aunque mi entorno todavía no lo note?",
+    "Cada amanecer confirma que la noche no era el final."
+  ],
+  [
+    "O-ta-la; o redonda y acento en la primera sílaba.",
+    "Othala nombra la herencia, la casa ancestral y el territorio que se transmite con memoria y deber.",
+    "La heredera consciente que honra raíces sin quedar prisionera de ellas.",
+    "Pertenencia, patrimonio, linaje y valores que perduran.",
+    "Estabilidad, hogar protegido, sabiduría familiar y recursos que dan continuidad.",
+    "Apego al pasado, conflictos de herencia o repetir mandatos familiares sin cuestionarlos.",
+    "Derecha, favorece consolidar hogar, patrimonio y decisiones que benefician a largo plazo.",
+    "Invertida, advierte disputas por bienes, desarraigo o una tradición que hoy limita tu libertad.",
+    "En amor pide construir hogar emocional con acuerdos claros y respeto por historias previas.",
+    "En trabajo ayuda a fortalecer marca, legado profesional y estructuras que trascienden una temporada.",
+    "En dinero aconseja proteger bienes, ordenar documentos y pensar en herencia con lucidez.",
+    "Te invita a elegir qué de tu linaje continúas y qué transformas con amor.",
+    "Ordena un documento, espacio o recuerdo importante y decide su lugar en tu presente.",
+    "No vendas tu paz por conservar una apariencia de familia perfecta.",
+    "¿Qué herencia quiero honrar y cuál necesito transformar?",
+    "Tu raíz es herencia; tu camino sigue siendo elección."
+  ]
+];
+
+const HEX_FICHA = [
+// 1 Lo Creativo
+["La fuerza creadora se despliega con claridad: lo que nace desde un centro íntegro puede crecer y dar fruto.","El cielo se mueve sin cesar; la persona sabia renueva su impulso y se mantiene fiel a su dirección.","Es el principio activo, la chispa que inicia y ordena. Habla de voluntad, visión y de una energía que pide forma, no dispersión.","Define tu intención con precisión y da el primer paso con constancia. Lidera desde el ejemplo, no desde la imposición.","La fuerza sin escucha se vuelve rigidez. Evita querer controlarlo todo o avanzar por orgullo.","¿Qué quiere nacer a través de ti si actúas con claridad y perseverancia?"],
+// 2 Lo Receptivo
+["La tierra acoge y sostiene: la apertura paciente permite que lo sembrado encuentre su tiempo.","La tierra se extiende en silencio; la persona sabia cultiva amplitud, constancia y cuidado.","Es el principio receptivo, la matriz que nutre sin forzar. Su poder está en sostener, escuchar y dar espacio.","Escucha antes de decidir, acompaña los procesos y ofrece estructura suave a lo que está creciendo.","Receptividad no es pasividad ni sometimiento. No abandones tu criterio por complacer.","¿Qué puedes sostener hoy con paciencia para que madure sin ser forzado?"],
+// 3 Dificultad Inicial
+["Todo comienzo verdadero trae desorden: como una semilla bajo tierra, la vida aún busca su forma.","Nubes y trueno se encuentran; la persona sabia ordena lo esencial sin pretender resolverlo todo de golpe.","Representa el caos fértil de los inicios, cuando las fuerzas existen pero todavía no se conocen entre sí.","Prioriza, pide ayuda y construye una base mínima. Avanza por etapas, sin exigirte claridad total.","No confundas la dificultad inicial con fracaso. Evita decisiones impulsivas para salir rápido del malestar.","¿Qué parte de este comienzo necesita orden y cuál necesita simplemente tiempo?"],
+// 4 Necedad Juvenil
+["La inexperiencia busca guía: quien reconoce lo que no sabe puede aprender sin humillarse.","Un manantial brota al pie de la montaña; la persona sabia forma su carácter con disciplina y curiosidad.","Habla del aprendizaje, de la mente joven que aún confunde deseo con conocimiento y necesita cauce.","Busca mentores, haz preguntas claras y acepta correcciones. Repite lo básico hasta volverlo propio.","No insistas en preguntar lo mismo esperando otra respuesta. La terquedad cierra la enseñanza.","¿Qué lección se repite porque aún no la has integrado?"],
+// 5 Espera
+["Esperar no es detenerse: es reunir fuerza mientras las condiciones maduran.","Nubes sobre el cielo anuncian lluvia; la persona sabia come, descansa y se prepara sin ansiedad.","Es la pausa fértil antes del movimiento. La confianza se prueba cuando todavía no hay señales visibles.","Prepara recursos, cuida tu cuerpo y mantén tu propósito sin forzar la puerta cerrada.","La espera se corrompe si se vuelve evasión. Distingue paciencia de miedo a actuar.","¿Cómo puedes esperar activamente, sin perder fe ni prisa?"],
+// 6 Conflicto
+["Dos fuerzas se enfrentan porque ambas creen tener razón; buscar mediación puede evitar una herida mayor.","El cielo y el agua tiran en direcciones opuestas; la persona sabia revisa el origen antes de discutir el final.","Muestra la tensión entre deseo y límite, entre mi verdad y la del otro. El conflicto revela lo no dicho.","Aclara hechos, escucha la necesidad detrás de la postura y considera un acuerdo justo.","Ganar una discusión puede costar la relación. No lleves el pleito hasta el extremo.","¿Qué parte de este conflicto habla de ti y no solo del otro?"],
+// 7 Ejército
+["La fuerza colectiva necesita orden y un propósito justo para no volverse daño.","El agua contenida bajo la tierra; la persona sabia organiza, protege y disciplina con humanidad.","Representa estrategia, liderazgo y responsabilidad sobre otros. La energía debe servir a una causa clara.","Define roles, reglas y límites. Actúa con firmeza, pero protege a quienes dependen de ti.","La autoridad sin ética se convierte en abuso. No uses la fuerza para alimentar tu ego.","¿Tu manera de dirigir cuida a las personas o solo busca vencer?"],
+// 8 Solidaridad
+["La unión verdadera nace de un centro compartido: acercarse a tiempo fortalece a todos.","El agua sobre la tierra se reúne en cauces; la persona sabia crea alianzas desde la afinidad y la confianza.","Habla de pertenencia, lealtad y cooperación. Nadie florece aislado cuando el momento pide comunidad.","Busca tu círculo, ofrece tu don y comprométete con claridad. Revisa si el grupo comparte tus valores.","No te unas por miedo a estar sola. Una alianza sin verdad termina pesando.","¿Con quién puedes construir algo que sola no podrías sostener?"],
+// 9 Fuerza Domesticadora
+["Una fuerza suave contiene lo grande: pequeños ajustes pueden cambiar el rumbo.","El viento mueve las nubes pero aún no llueve; la persona sabia refina su conducta en lo cotidiano.","Es el poder de lo sutil: la palabra oportuna, el hábito pequeño, la influencia que no empuja.","Trabaja en detalles, modera tu impulso y cultiva constancia. Lo pequeño bien hecho prepara lo grande.","No subestimes una tensión menor ni la conviertas en tormenta. Evita controlar con sutilezas.","¿Qué gesto pequeño podría armonizar hoy una situación tensa?"],
+// 10 Porte
+["Caminar con dignidad cerca del peligro exige atención, respeto y pasos medidos.","El cielo sobre el lago marca diferencias claras; la persona sabia distingue rangos y actúa con cortesía.","Habla de conducta, presencia y de saber moverse en terreno delicado sin perder elegancia.","Observa el contexto, cuida tus palabras y avanza con prudencia. La amabilidad también es estrategia.","La arrogancia pisa donde no debe. No provoques a quien tiene más poder en este momento.","¿Cómo puedes avanzar con firmeza sin perder tu gracia?"],
+// 11 Paz
+["Cielo y tierra se comunican: cuando lo alto y lo bajo se encuentran, la vida fluye.","El cielo desciende y la tierra asciende; la persona sabia reparte bienestar y mantiene el equilibrio.","Es armonía fértil, intercambio justo y una etapa donde lo interior y lo exterior se entienden.","Aprovecha la calma para construir, compartir y sembrar acuerdos duraderos.","La paz no es permanente si se descuida. No te duermas en la comodidad ni ignores señales tempranas.","¿Qué equilibrio necesitas cuidar para que esta paz dé fruto?"],
+// 12 Estancamiento
+["Cuando cielo y tierra no se encuentran, lo valioso se repliega y conviene no forzar.","El cielo se aleja y la tierra queda sola; la persona sabia guarda su luz y espera mejor clima.","Representa bloqueo, incomunicación y tiempos en que el entorno no responde a la verdad.","Reduce exposición, conserva energía y trabaja en silencio en lo que sí depende de ti.","No te desgastes tratando de convencer a quien no escucha. Evita contaminarte del ambiente.","¿Qué parte de ti debe protegerse mientras pasa este invierno?"],
+// 13 Comunidad
+["La verdadera comunidad se forma alrededor de valores compartidos, no de intereses pasajeros.","El fuego bajo el cielo ilumina a muchos; la persona sabia une diferencias sin borrarlas.","Habla de amistad, causa común y pertenencia amplia. Lo personal encuentra sentido en lo colectivo.","Participa, comparte tu visión y busca acuerdos transparentes. Sal de tu círculo cerrado.","La comunidad se rompe con favoritismos y secretos. No confundas popularidad con hermandad.","¿Qué valor compartido puede unir a personas distintas?"],
+// 14 Posesión
+["La abundancia llega cuando la claridad gobierna los recursos: tener mucho pide administrar con generosidad.","El fuego en lo alto ilumina todo; la persona sabia usa su riqueza para ordenar y beneficiar.","Representa plenitud, reconocimiento y bienes materiales o simbólicos que deben circular.","Organiza tus recursos, invierte con criterio y comparte sin perder tu centro.","La posesión puede volverse soberbia o apego. No midas tu valor por lo que acumulas.","¿Cómo puedes hacer que tu abundancia también ilumine a otros?"],
+// 15 Modestia
+["La montaña se inclina bajo la tierra: la grandeza que no se exhibe encuentra respeto natural.","La tierra sobre la montaña nivela los extremos; la persona sabia reduce lo excesivo y completa lo que falta.","Es humildad activa, equilibrio y madurez. No se trata de hacerse pequeña, sino de ocupar el lugar justo.","Reconoce méritos ajenos, simplifica y actúa sin necesidad de aplauso.","La falsa modestia también es orgullo disfrazado. No te borres para ser aceptada.","¿Qué fuerza tuya crece más cuando no necesita demostrarse?"],
+// 16 Entusiasmo
+["La alegría compartida mueve multitudes: una emoción sincera puede despertar acción colectiva.","El trueno surge de la tierra; la persona sabia celebra, convoca y pone ritmo al deseo común.","Habla de inspiración, música, celebración y del impulso que nace cuando el corazón se enciende.","Comparte tu entusiasmo, crea un ritual o encuentro y canaliza la energía hacia una meta.","El entusiasmo sin dirección se dispersa o manipula. No prometas desde la euforia.","¿Qué alegría merece convertirse en movimiento y no solo en emoción?"],
+// 17 Seguimiento
+["Seguir a tiempo también es sabiduría: adaptarse al movimiento correcto abre camino.","El trueno dentro del lago despierta y se aquieta; la persona sabia descansa y se renueva para seguir.","Representa adaptación, escucha del ritmo y lealtad a una dirección que está viva.","Observa hacia dónde va la energía, ajusta tu paso y sigue lo que tenga verdad, no solo moda.","Seguir sin criterio te pierde. No entregues tu rumbo a quien no respeta tu centro.","¿Qué merece ser seguido y qué solo está haciendo ruido?"],
+// 18 Trabajo en lo Echado a Perder
+["Lo dañado por descuido puede repararse si se mira la raíz con valentía.","El viento bajo la montaña remueve lo estancado; la persona sabia corrige hábitos heredados.","Habla de patrones familiares, errores antiguos y de la responsabilidad de sanar lo que se pudrió en silencio.","Revisa el origen, pide perdón si corresponde y establece una práctica nueva y sostenida.","No culpes solo al pasado ni repitas su método. Reparar exige constancia, no un gesto teatral.","¿Qué herencia quieres transformar en vez de seguir cargando?"],
+// 19 Acercamiento
+["La cercanía crece cuando la autoridad se vuelve amable y la presencia inspira confianza.","La tierra sobre el lago acoge su brillo; la persona sabia enseña, protege y se acerca sin invadir.","Es expansión afectiva y liderazgo cercano: algo o alguien se aproxima y pide apertura.","Acércate con calidez, ofrece guía y aprovecha este impulso para fortalecer vínculos.","Lo que crece también declinará si no se cuida. No des por sentado el buen momento.","¿A quién o a qué necesitas acercarte con más presencia?"],
+// 20 Contemplación
+["Mirar desde lo alto aclara: antes de actuar, conviene contemplar el conjunto y el propio ejemplo.","El viento recorre la tierra y todo se muestra; la persona sabia observa costumbres y revisa su conducta.","Representa perspectiva, introspección y el poder silencioso de quien es observado por otros.","Tómate distancia, estudia patrones y deja que tu ejemplo hable antes que tus órdenes.","Contemplar no debe volverse juicio distante. No mires la vida ajena para evitar la tuya.","¿Qué ves cuando te alejas lo suficiente del ruido?"],
+// 21 Mordedura Tajante
+["Hay obstáculos que solo se retiran con una decisión clara y una consecuencia firme.","Trueno y relámpago se unen; la persona sabia establece normas justas y las aplica sin crueldad.","Habla de cortar lo que impide la unión, de decir la verdad incómoda y poner límites efectivos.","Nombra el problema, define la consecuencia y actúa con proporcionalidad.","La severidad sin justicia hiere. No conviertas un límite necesario en venganza.","¿Qué necesitas morder, por fin, para que algo pueda cerrarse?"],
+// 22 Gracia
+["La belleza ordena la forma, pero su luz es más verdadera cuando no oculta el contenido.","El fuego al pie de la montaña ilumina con suavidad; la persona sabia embellece sin falsificar.","Representa estética, presentación y el arte de dar forma digna a lo que ya tiene valor.","Cuida la forma, el detalle y la presentación. Deja que lo bello revele, no que disfrace.","No te quedes en la superficie. Una imagen perfecta puede esconder una decisión vacía.","¿Tu forma expresa tu fondo o lo está tapando?"],
+// 23 Desintegración
+["Cuando la base se debilita, lo construido empieza a caer: conviene retirarse y proteger lo esencial.","La montaña se desmorona sobre la tierra; la persona sabia se adapta y no sostiene lo insostenible.","Habla de desgaste, pérdida de apoyo y de estructuras que ya no pueden cargar el peso.","Suelta lo que se está cayendo, conserva lo valioso y busca suelo firme antes de reconstruir.","No te aferres a una forma muerta por miedo al vacío. Insistir puede arrastrarte.","¿Qué se está desintegrando para dejar espacio a una base más honesta?"],
+// 24 Regreso
+["Después del desgaste, la luz vuelve en pequeño: el regreso comienza con un paso sencillo.","El trueno dentro de la tierra anuncia un nuevo ciclo; la persona sabia descansa y retoma su camino.","Es retorno a lo esencial, recuperación y renacimiento cíclico. Nada vuelve igual, pero puede volver mejor.","Vuelve a tus ritmos sanos, retoma un proyecto dormido y celebra el primer brote.","No fuerces la recuperación ni repitas el error que te alejó. El regreso pide humildad.","¿A qué parte de ti estás regresando en este ciclo?"],
+// 25 Inocencia
+["Actuar desde la verdad simple protege: lo espontáneo y correcto encuentra su cauce.","El trueno bajo el cielo se mueve según su naturaleza; la persona sabia actúa sin cálculo torcido.","Representa autenticidad, instinto limpio y confianza en el orden natural de las cosas.","Sé directa, haz lo correcto aunque no convenga y no compliques lo que es claro.","La inocencia no es ingenuidad. No ignores señales evidentes por querer creer lo mejor.","¿Qué harías si confiaras en tu primera verdad, sin disfrazarla?"],
+// 26 Fuerza Domesticadora Mayor
+["Una gran fuerza contenida y educada puede sostener empresas importantes.","El cielo dentro de la montaña guarda su potencia; la persona sabia estudia el pasado y acumula virtud.","Habla de disciplina, reserva de energía y de domar impulsos grandes para un propósito mayor.","Prepárate, aprende de la historia y espera el momento de usar tu fuerza con precisión.","Contener no es reprimir eternamente. Si nunca actúas, la fuerza se vuelve frustración.","¿Qué potencia tuya necesita formación antes de salir al mundo?"],
+// 27 Nutrición
+["Lo que alimentas crece: cuidar la boca, el cuerpo y las palabras define tu destino cotidiano.","El trueno bajo la montaña abre y cierra como una mandíbula; la persona sabia vigila lo que consume y lo que dice.","Representa nutrición física, emocional y mental. También habla de cómo nutres a otros.","Elige alimentos, contenidos y conversaciones que te fortalezcan. Ofrece cuidado sin sobrecargarte.","No te alimentes de queja, prisa o aprobación. Lo que repites se vuelve tu clima interior.","¿Qué estás poniendo en tu cuerpo, tu mente y tu palabra cada día?"],
+// 28 Preponderancia de lo Grande
+["La viga se curva por exceso de peso: una etapa extraordinaria pide medidas extraordinarias.","El lago sube sobre los árboles; la persona sabia se sostiene sola si es necesario y actúa sin miedo.","Habla de sobrecarga, transición crítica y de una estructura que ya no soporta lo acumulado.","Aligera cargas, decide lo urgente y busca apoyo real. A veces hay que cruzar sin esperar permiso.","No sigas sumando peso a lo que ya cruje. La valentía no es aguantar hasta romperse.","¿Qué peso debes soltar antes de que la viga ceda?"],
+// 29 Lo Abismal
+["Atravesar el abismo una y otra vez enseña fluidez: el agua encuentra paso sin perder su naturaleza.","El agua fluye y se repite en lo profundo; la persona sabia practica la constancia y enseña con su ejemplo.","Representa peligro, miedo y repetición de pruebas. La salida no es endurecerse, sino volverse agua.","Mantén tu centro, avanza paso a paso y aprende el patrón que se repite.","No te acostumbres al peligro como identidad. Busca orilla, ayuda y descanso.","¿Qué te está enseñando este abismo sobre tu manera de fluir?"],
+// 30 Lo Adherente
+["La llama necesita algo a qué adherirse para brillar: la claridad depende de un buen sostén.","El fuego se repite y alumbra en todas direcciones; la persona sabia cultiva lucidez y cuida su dependencia.","Habla de conciencia, vínculo y de aquello a lo que te aferras para sostener tu luz.","Elige bien tus apoyos, rutinas y amores. Alimenta tu claridad con hábitos que la mantengan viva.","Depender de lo equivocado apaga. No confundas intensidad con verdad.","¿A qué te adhieres y eso te ilumina o te consume?"],
+// 31 Influencia
+["La atracción mutua mueve sin forzar: cuando hay resonancia, el encuentro se da naturalmente.","El lago sobre la montaña recibe su reflejo; la persona sabia acoge a otros con apertura y respeto.","Representa cortejo, magnetismo, empatía y la influencia que nace de escuchar el cuerpo y el corazón.","Acércate con sensibilidad, deja espacio y permite que el otro también te influya.","No manipules con encanto ni te pierdas en el deseo ajeno. La atracción necesita consentimiento y centro.","¿Qué influencia ejerces cuando simplemente estás presente?"],
+// 32 Duración
+["Lo que dura no es rígido: permanece porque se renueva sin traicionar su esencia.","Trueno y viento se acompañan; la persona sabia se mantiene firme en su dirección y flexible en el modo.","Habla de compromiso, matrimonio de fuerzas, vocación y de sostener un camino a largo plazo.","Renueva acuerdos, cuida la rutina que sostiene y elige constancia sobre intensidad pasajera.","Durar por costumbre no es fidelidad. Si algo ya no tiene vida, revisa su forma.","¿Qué compromiso merece durar y cómo debe renovarse?"],
+// 33 Retirada
+["Retirarse a tiempo protege la fuerza: no toda batalla merece tu presencia.","El cielo sobre la montaña se aleja con dignidad; la persona sabia mantiene distancia sin odio.","Representa repliegue estratégico, límites y la sabiduría de no alimentar lo que se degrada.","Aléjate de dinámicas dañinas, conserva tu energía y deja claro tu límite sin escándalo.","Retirada no es huida ni castigo silencioso. No desaparezcas donde debes una conversación honesta.","¿De qué necesitas retirarte para volver a ti?"],
+// 34 Poder de lo Grande
+["La fuerza grande avanza, pero su verdadera grandeza está en no pisar lo que no debe.","El trueno en lo alto del cielo resuena; la persona sabia usa su poder con rectitud y medida.","Habla de potencia, iniciativa y riesgo de exceso. La energía está disponible y pide dirección ética.","Actúa con decisión, defiende lo justo y canaliza tu impulso hacia una meta digna.","El poder sin contención rompe puertas y vínculos. No confundas fuerza con derecho.","¿Cómo usarías tu fuerza si no necesitaras demostrarla?"],
+// 35 Progreso
+["La luz asciende sobre la tierra: el avance se reconoce y puede compartirse.","El sol se eleva y todo se aclara; la persona sabia ilumina su propia virtud y la ofrece a otros.","Representa progreso visible, reconocimiento y una etapa de expansión serena.","Muestra tu trabajo, acepta reconocimiento y sigue avanzando sin esconder tu brillo.","No te embriagues con el ascenso ni dependas del aplauso. El progreso también pide raíces.","¿Qué avance tuyo merece ser visto sin pedir perdón?"],
+// 36 Oscurecimiento de la Luz
+["Cuando el entorno oscurece, la luz interior debe guardarse sin apagarse.","La luz se hunde bajo la tierra; la persona sabia actúa con prudencia y protege su claridad.","Habla de tiempos adversos, de inteligencia velada y de sobrevivir sin traicionar lo esencial.","Sé discreta, elige batallas y mantén rituales que alimenten tu fuego interno.","No te adaptes tanto a la oscuridad que olvides tu luz. Tampoco te expongas sin necesidad.","¿Cómo proteges tu claridad cuando afuera no hay espacio para ella?"],
+// 37 Familia
+["El orden del hogar nace de roles claros y afecto responsable: cada quien sostiene su lugar.","El viento surge del fuego y calienta la casa; la persona sabia cuida sus palabras y la constancia en lo doméstico.","Representa familia, equipo íntimo y la estructura emocional que forma carácter.","Aclara responsabilidades, habla con respeto y crea acuerdos que den seguridad a todos.","El control disfrazado de cuidado asfixia. No repitas en casa lo que criticas afuera.","¿Qué clima estás creando para quienes viven cerca de ti?"],
+// 38 Oposición
+["Dos miradas se enfrentan, pero la diferencia también puede afinar la verdad.","Fuego y lago se mueven en sentidos contrarios; la persona sabia conserva su individualidad sin romper el vínculo.","Habla de desacuerdo, polaridad y de la tensión creativa entre lo distinto.","Escucha la diferencia, busca lo común mínimo y no exijas que el otro sea tu espejo.","Convertir toda diferencia en enemistad empobrece. No fuerces unidad donde hay diversidad real.","¿Qué puede enseñarte quien hoy parece estar en contra?"],
+// 39 Obstáculo
+["El camino se estrecha: avanzar a ciegas empeora el bloqueo, buscar apoyo lo afloja.","El agua sobre la montaña encuentra dificultad; la persona sabia se examina y cultiva su virtud.","Representa impedimento, pausa obligada y la necesidad de revisar dirección y alianzas.","Detente, pide ayuda y elige una ruta indirecta si la directa está cerrada.","No te culpes por todo ni culpes solo al entorno. El obstáculo también revela preparación pendiente.","¿Este obstáculo te detiene o te está redirigiendo?"],
+// 40 Liberación
+["La tensión se suelta como lluvia después de la tormenta: perdonar y simplificar libera energía.","Trueno y lluvia descargan el cielo; la persona sabia perdona errores y no prolonga castigos.","Habla de alivio, resolución y de soltar culpas, deudas emocionales o cargas innecesarias.","Cierra lo pendiente, perdona lo posible y actúa rápido en lo que ya se desbloqueó.","Liberarte no es evadir consecuencias. No vuelvas a atarte a lo que acabas de soltar.","¿Qué carga ya cumplió su función y puede caer?"],
+// 41 Merma
+["Disminuir lo superfluo fortalece lo esencial: a veces perder es una forma de ordenar.","El lago bajo la montaña se retira; la persona sabia controla su enojo y modera sus deseos.","Representa sacrificio consciente, simplificación y la riqueza de necesitar menos.","Recorta gastos, compromisos o expectativas. Ofrece desde la sinceridad, no desde la abundancia fingida.","No te mermes a ti misma para sostener a otros. La renuncia debe tener sentido.","¿Qué puedes soltar para que lo importante respire?"],
+// 42 Aumento
+["El aumento verdadero beneficia a todos: dar con generosidad multiplica el flujo.","Viento y trueno se fortalecen mutuamente; la persona sabia imita lo bueno y corrige sus faltas.","Habla de crecimiento compartido, ayuda oportuna y de una etapa para emprender con apoyo.","Invierte, comparte conocimiento y aprovecha el impulso para iniciar algo beneficioso.","Crecer solo para acumular rompe el ciclo. No uses la bonanza para dominar.","¿Cómo puede tu aumento convertirse también en aumento para otros?"],
+// 43 Desbordamiento
+["La presión acumulada pide una salida clara: decir la verdad en voz alta puede romper el dique.","El lago sube hasta el cielo; la persona sabia reparte beneficios y no se aferra a su virtud.","Representa decisión firme, ruptura con lo corrupto y necesidad de expresar lo contenido.","Comunica con claridad, establece el límite y actúa sin violencia pero sin retroceder.","Desbordar no es explotar contra todos. La firmeza pierde fuerza si se vuelve crueldad.","¿Qué verdad necesita salir antes de convertirse en inundación?"],
+// 44 Encuentro
+["Un encuentro inesperado trae una fuerza que debe mirarse con atención: no todo lo que llega conviene abrazarlo.","El viento bajo el cielo toca todas las cosas; la persona sabia percibe influencias sutiles y pone límites.","Habla de atracción repentina, tentación, influencia nueva y de un elemento pequeño que puede crecer.","Observa quién o qué aparece, disfruta el contacto y decide con lucidez cuánto espacio darle.","No entregues tu centro por intensidad momentánea. Una pequeña concesión puede cambiar el rumbo.","¿Este encuentro te expande o te desvía de tu camino?"],
+// 45 Reunión
+["Las personas se congregan alrededor de un sentido común: la reunión pide preparación y reverencia.","El lago sobre la tierra recoge las aguas; la persona sabia prepara recursos y honra lo sagrado del encuentro.","Representa comunidad, celebración, duelo compartido y fuerza colectiva concentrada.","Convoca con propósito, prepara lo necesario y cuida la energía del grupo.","Reunir sin dirección crea confusión o dependencia. No uses al grupo para evitar tu trabajo interior.","¿Alrededor de qué verdad vale la pena reunirnos?"],
+// 46 Ascenso
+["Subir paso a paso, como una planta que empuja la tierra, lleva a una altura merecida.","La madera crece dentro de la tierra hacia la luz; la persona sabia acumula lo pequeño para lograr lo grande.","Habla de crecimiento gradual, esfuerzo humilde y confianza en procesos lentos.","Avanza con constancia, busca mentores y celebra cada escalón sin compararte.","Querer saltar etapas debilita la raíz. No desprecies el ritmo lento que te sostiene.","¿Qué paso pequeño, repetido, te está elevando?"],
+// 47 Desazón
+["Cuando el agua se agota en el lago, la palabra pierde fuerza: toca cuidar la energía y no prometer de más.","El lago sin agua muestra su fondo; la persona sabia guarda silencio fértil y sostiene su propósito.","Representa agotamiento, encierro y una etapa donde el reconocimiento externo escasea.","Reduce compromisos, descansa y busca una fuente real de renovación antes de decidir.","No te expliques ante quien no quiere entender. La desazón no define tu valor.","¿Qué fuente necesitas recuperar para volver a fluir?"],
+// 48 Pozo
+["El pozo permanece aunque cambie la aldea: hay fuentes profundas que sostienen a todos si se cuidan.","El agua sube desde la madera del pozo; la persona sabia anima al pueblo y comparte el recurso común.","Habla de origen, conocimiento compartido y de la infraestructura invisible que da vida.","Cuida tus fuentes: salud, saber, comunidad. Repara lo básico antes de buscar novedades.","Un pozo descuidado se enturbia. No des por sentado lo que te nutre.","¿Cuál es tu pozo y cómo lo estás cuidando?"],
+// 49 Revolución
+["Cuando el tiempo madura, cambiar la piel es necesario: la transformación pide claridad y momento justo.","Fuego y lago se transforman mutuamente; la persona sabia ordena el calendario y renueva las reglas.","Representa cambio profundo, ruptura de un orden agotado y nacimiento de una forma más verdadera.","Prepara el cambio, comunica el porqué y actúa cuando la evidencia sea clara.","Revolucionar por impulso crea otro desorden. No destruyas sin saber qué nacerá.","¿Qué forma vieja ya no puede contener tu vida actual?"],
+// 50 Caldero
+["El caldero transforma lo crudo en alimento: una buena estructura convierte recursos en cultura y cuidado.","La madera alimenta el fuego bajo el caldero; la persona sabia ordena su destino y nutre a los capaces.","Habla de transformación, cocina interior, institución y de convertir experiencia en sabiduría compartida.","Organiza tus recursos, cocina tus ideas a fuego lento y comparte el resultado.","Un caldero roto desperdicia lo valioso. Cuida tu estructura, tu cuerpo y tus acuerdos.","¿Qué estás cocinando con tu vida y para quién será alimento?"],
+// 51 Conmoción
+["El trueno sacude y despierta: después del susto, quien se recompone puede actuar con nueva lucidez.","El trueno se repite y todo tiembla; la persona sabia revisa su conducta y se ordena por dentro.","Representa sobresalto, crisis reveladora y energía que rompe la complacencia.","Respira, verifica hechos y usa la sacudida para corregir lo que estaba dormido.","No tomes decisiones definitivas en pleno temblor. El miedo también puede volverse hábito.","¿Qué despertó en ti esta conmoción que no quieres volver a dormir?"],
+// 52 Quietud
+["La montaña se detiene: saber parar a tiempo es tan poderoso como saber avanzar.","Montañas unidas guardan silencio; la persona sabia no deja que su pensamiento salga de su lugar.","Habla de meditación, límite, descanso y de la quietud que ordena el deseo.","Pausa, respira, termina lo pendiente en tu mente y no persigas cada impulso.","La quietud puede volverse evasión si temes vivir. Detente para volver, no para desaparecer.","¿Qué se aclara cuando por fin te quedas quieta?"],
+// 53 Desarrollo
+["El avance gradual, como el árbol en la montaña, crea raíces y altura al mismo tiempo.","El viento sobre la montaña crece poco a poco; la persona sabia mejora costumbres y relaciones con paciencia.","Representa progreso orgánico, maduración y vínculos que se construyen por etapas.","Respeta las fases, formaliza acuerdos y no apresures una relación o proyecto que está creciendo bien.","Saltar etapas por ansiedad puede quebrar la confianza. Lo gradual no es lento: es sólido.","¿Qué está desarrollándose en ti a su propio ritmo sagrado?"],
+// 54 Muchacha que se Casa
+["Entrar en una posición secundaria o nueva pide tacto: no todo vínculo ofrece el lugar que mereces.","El trueno sobre el lago mueve emociones; la persona sabia entiende lo transitorio y actúa con prudencia.","Habla de relaciones desiguales, adaptación y de aprender a moverse donde no se tiene el control.","Observa tu lugar real en el vínculo, cuida tu dignidad y negocia desde la claridad.","No te conformes con migajas por miedo a perder. Adaptarte no debe costarte tu nombre.","¿El lugar que ocupas en este vínculo honra quién eres?"],
+// 55 Abundancia
+["La plenitud brilla como el sol al mediodía: es momento de actuar, compartir y no temer la sombra que vendrá.","Trueno y relámpago llegan juntos; la persona sabia decide con claridad y aplica justicia sin demora.","Representa auge, visibilidad y una energía máxima que debe usarse antes de que decline.","Aprovecha la oportunidad, decide y reparte beneficios con generosidad.","El mediodía no dura todo el día. No confundas abundancia con invencibilidad.","¿Cómo usarás esta plenitud mientras la luz está alta?"],
+// 56 Viajero
+["En tierra extraña, la prudencia y la cortesía son equipaje: quien viaja ligero encuentra apoyo.","El fuego sobre la montaña pasa y no se queda; la persona sabia es clara en sus asuntos y cuidadosa en sus vínculos.","Habla de desplazamiento, impermanencia y de identidad cuando no hay hogar fijo.","Sé amable, observa costumbres, cuida tus recursos y no te aferres a lo provisional.","No quemes puentes ni te pierdas en cada parada. Viajar no es huir de ti.","¿Qué llevas contigo que sigue siendo hogar dondequiera que vayas?"],
+// 57 Lo Suave
+["El viento penetra sin golpear: la influencia suave y repetida transforma lo resistente.","El viento se repite y entra en cada rincón; la persona sabia renueva sus órdenes y aclara su intención.","Representa persuasión, adaptabilidad y el poder de lo constante y delicado.","Repite tu mensaje con calma, ajusta tu enfoque y deja que la constancia abra camino.","La suavidad sin dirección se vuelve complacencia. No te diluyas para evitar conflicto.","¿Dónde podría tu suavidad lograr lo que la fuerza no ha podido?"],
+// 58 Lo Sereno
+["La alegría compartida abre caminos: el lago que refleja al otro crea confianza.","Lagos unidos se alimentan mutuamente; la persona sabia conversa, aprende y celebra con otros.","Habla de gozo, comunicación, amistad y placer que no necesita exceso para ser profundo.","Busca conversación honesta, celebra lo simple y deja que la alegría sea medicina.","El placer sin medida nubla el juicio. No uses la diversión para evitar una verdad.","¿Qué alegría sencilla merece más espacio en tu vida?"],
+// 59 Dispersión
+["Lo rígido se disuelve como hielo al viento: dispersar la tensión permite volver a reunirse mejor.","El viento sobre el agua deshace la superficie; la persona sabia crea puentes y rituales de reconciliación.","Representa disolución de bloqueos, perdón colectivo y salida de una identidad demasiado dura.","Suelta resentimientos, ventila lo estancado y busca un símbolo común para reencontrarse.","Dispersarte sin centro te fragmenta. Disuelve el bloqueo, no tu propósito.","¿Qué necesita disolverse para que vuelva el flujo?"],
+// 60 Restricción
+["El límite bien puesto da forma al agua: la medida justa protege la libertad.","El agua sobre el lago conoce su orilla; la persona sabia crea reglas claras y revisa su conducta.","Habla de disciplina, presupuesto, tiempo y de decir no para cuidar un sí mayor.","Define límites concretos, horarios y cantidades. Haz que la restricción sea amable y sostenible.","Una restricción excesiva amarga y rompe. No conviertas la disciplina en castigo.","¿Qué límite, puesto con amor, te devolvería libertad?"],
+// 61 Verdad Interior
+["La sinceridad que nace del centro llega lejos: incluso lo más simple puede mover corazones.","El viento sobre el lago toca la superficie y revela profundidad; la persona sabia juzga con compasión y escucha.","Representa autenticidad, confianza y comunicación desde el corazón sin manipulación.","Di tu verdad con suavidad, escucha la del otro y actúa en coherencia con lo que sientes.","La verdad sin tacto puede herir; el tacto sin verdad engaña. Busca ambas.","¿Qué verdad interior pide ser vivida, no solo pensada?"],
+// 62 Preponderancia de lo Pequeño
+["En tiempos de lo pequeño, la humildad y el detalle valen más que el gran gesto.","El trueno sobre la montaña se escucha cerca; la persona sabia es cuidadosa en conducta, duelo y gasto.","Habla de modestia práctica, atención al detalle y de no intentar vuelos demasiado altos por ahora.","Haz bien lo cercano, cuida gastos y palabras, y acepta un papel discreto si el momento lo pide.","Subestimarte también es un error. Lo pequeño no significa insignificante.","¿Qué detalle humilde puede sostener hoy algo importante?"],
+// 63 Después de la Consumación
+["Cuando todo parece en su lugar, comienza el cuidado fino: el orden alcanzado puede deshacerse por descuido.","El agua sobre el fuego hierve en equilibrio; la persona sabia previene el desorden antes de que aparezca.","Representa culminación, sistema funcionando y la fragilidad de lo ya logrado.","Mantén rutinas, revisa detalles y no celebres tanto que olvides sostener.","La complacencia es el inicio del retroceso. No des por terminado lo que necesita mantenimiento.","¿Qué logro tuyo necesita cuidado para no desordenarse?"],
+// 64 Antes de la Consumación
+["Aún no es el final: cruzar el río exige atención hasta la última orilla.","El fuego sobre el agua todavía no se une; la persona sabia distingue cada cosa y coloca cada pieza en su sitio.","Habla de transición inconclusa, esperanza y de una obra cerca de completarse que pide precisión.","Revisa lo pendiente, ordena prioridades y da los pasos finales sin prisa ni descuido.","Celebrar antes de cruzar puede mojar la cola del zorro. No abandones en el tramo final.","¿Qué falta, exactamente, para que este ciclo pueda completarse?"]
+];
+if (typeof module !== "undefined") module.exports = HEX_FICHA;
+
 const MATRIZ_HEX=[[1,10,13,25,44,6,33,12],[43,58,49,17,28,47,31,45],[14,38,30,21,50,64,56,35],[34,54,55,51,32,40,62,16],[9,61,37,42,57,59,53,20],[5,60,63,3,48,29,39,8],[26,41,22,27,18,4,52,23],[11,19,36,24,46,7,15,2]];
 const TRIGRAMA=l=>({'111':0,'110':1,'101':2,'100':3,'011':4,'010':5,'001':6,'000':7})[l.join('')];
 const numeroHex=lineas=>MATRIZ_HEX[TRIGRAMA(lineas.slice(3,6))][TRIGRAMA(lineas.slice(0,3))];
@@ -2534,7 +3109,7 @@ function runaVisual(x,pos){
  if(pos)fig.append(el('span',{className:'posVisual',textContent:pos}));
  const piedra=el('div',{className:x.inv?'girada':''});
  piedra.innerHTML='<svg viewBox="0 0 64 84" role="img" aria-label="Runa '+x.r[1]+(x.inv?', invertida':'')+'"><path class="piedraRuna" d="M18 6q20-5 32 5 11 9 9 30-2 24-14 34-13 10-28 3Q4 72 5 46 6 18 18 6Z"/><path class="piedraRunaIn" d="M20 13q16-4 26 4 9 8 7 25-2 20-12 28-10 8-22 2Q9 66 10 45 11 22 20 13Z"/><path class="glifoRuna" d="'+(RUNA_TRAZO[x.r[0]]||'M32 16v52')+'"/></svg>';
- fig.append(piedra,el('figcaption',{},el('b',{textContent:x.r[1]}),x.inv?'invertida':'derecha'));
+ fig.append(piedra,el('figcaption',{},el('b',{textContent:x.r[1]}),x.inv?'invertida':x.bloq?'en bloqueo':'derecha'));fig.classList.add('tocable');fig.title='Ver ficha de '+x.r[1];fig.onclick=()=>abrirFichaRuna(x.r);
  return fig}
 function monedaVisual(v){
  const fig=el('figure',{className:'monedaFig'});
@@ -2577,51 +3152,144 @@ const cartas=barajar(MAZO).slice(0,posiciones.length).map(c=>({...c,invertida:Ma
 const lineas=cartas.map((c,i)=>({pos:posiciones[i],carta:c,visual:{tipo:'carta',carta:c,pos:posiciones[i]},titulo:c.nombre+(c.invertida?' (invertida)':' (derecha)'),
 detalle:detalleProfundo(posiciones[i],c,pregunta,tema)}));
 lec.resultado={titulo:'Tarot · '+titulo,pregunta,lineas,combinada:interpretacionTarot(posiciones,cartas,pregunta),guardada:false,fecha:today()};render()}
-const significadoRuna=x=>x.inv?x.r[3]:x.r[2];
-const puntajeRuna=x=>x.inv?-x.r[4]:x.r[4];
+// ===== Runas: interpretación profunda contextual =====
+const fichaRuna=r=>RUNAS_FICHA[RUNAS.indexOf(r)];
+const orientRuna=x=>x.inv?'invertida':x.bloq?'en bloqueo':'derecha';
+const significadoRuna=x=>{const f=fichaRuna(x.r);return (x.inv||x.bloq)?f[7]:f[6]};
+const puntajeRuna=x=>(x.inv||x.bloq)?-Math.abs(x.r[4]||1):x.r[4];
+const TIRADAS_RUNAS={
+una:['Consulta de una runa',['Respuesta central'],'¿Qué necesito ver sobre mi momento actual?'],
+tres:['Tres runas',['Situación','Desafío','Orientación'],'¿Qué necesito ver sobre mi situación actual?'],
+cinco:['Cinco runas',['Contexto','Origen','Obstáculo','Camino','Resultado simbólico'],'¿Qué necesito comprender de este asunto en profundidad?'],
+amor:['Amor y vínculos',['Tu energía en el vínculo','Lo que el vínculo muestra','Lo que cuidar y nutrir'],'¿Qué necesito ver sobre mi vida amorosa en este momento?'],
+trabajo:['Trabajo y prosperidad',['Tu punto de partida','El recurso que te sostiene','El paso que abre prosperidad'],'¿Qué necesito ver sobre mi trabajo y mi prosperidad?'],
+cierre:['Cierre de ciclos',['Lo que este ciclo te enseñó','Lo que es momento de soltar','La semilla del ciclo nuevo'],'¿Qué debo cerrar y qué debo conservar al terminar este ciclo?'],
+sino:['Sí o no',['Respuesta'],'¿Me conviene avanzar con esto ahora?']};
+const LENTE_POS={
+'Respuesta central':'es la voz principal de la consulta: no un adorno, sino el eje desde el que se lee todo lo demás',
+'Respuesta':'responde de forma directa, pero su condición importa tanto como el sí o el no',
+'Situación':'describe el terreno real donde estás parada hoy, sin maquillaje',
+'Desafío':'señala la fricción que, si la ignoras, se repite; no es un castigo, es el punto de trabajo',
+'Orientación':'marca la dirección práctica: cómo moverte, no solo qué desear',
+'Contexto':'es el clima general que rodea tu pregunta y tiñe a las demás runas',
+'Origen':'apunta a la raíz: de dónde viene este patrón o esta oportunidad',
+'Obstáculo':'nombra lo que frena el avance y conviene atender antes de empujar',
+'Camino':'muestra la vía transitable, el paso que sí está en tus manos',
+'Resultado simbólico':'es la tendencia si sigues el camino marcado, no una sentencia inevitable',
+'Tu energía en el vínculo':'habla de ti en la relación: qué llevas, qué pides y qué proteges',
+'Lo que el vínculo muestra':'se lee en hechos observables del vínculo, no en pensamientos ajenos que nadie puede afirmar',
+'Lo que cuidar y nutrir':'indica qué necesita atención consciente para que el vínculo no se desgaste',
+'Tu punto de partida':'describe tu posición real hoy en lo laboral y económico',
+'El recurso que te sostiene':'revela tu capital verdadero: habilidad, red, reputación o reserva',
+'El paso que abre prosperidad':'señala la acción que convierte esfuerzo en resultado',
+'Lo que este ciclo te enseñó':'recoge el aprendizaje que ya es tuyo y no se pierde al cerrar',
+'Lo que es momento de soltar':'nombra lo que cumplió su función y hoy pesa más de lo que aporta',
+'La semilla del ciclo nuevo':'es lo que empieza a germinar si cierras con conciencia'};
+const campoTemaRuna=(f,tema)=>tema.clave==='amor'||tema.clave==='familia'?f[8]:tema.clave==='trabajo'?f[9]:tema.clave==='dinero'?f[10]:f[11];
+function detalleRuna(pos,x,pregunta,tema){
+const f=fichaRuna(x.r),o=orientRuna(x);
+let t='Significado tradicional: '+x.r[1]+' ('+f[1]+') '+o+': '+significadoRuna(x)+'\n';
+t+='En tu pregunta: la posición «'+pos+'» '+(LENTE_POS[pos]||'aporta una pieza del conjunto')+'. Frente a «'+pregunta+'», '+x.r[1]+' no habla en abstracto: apunta a '+tema.foco+'. '+campoTemaRuna(f,tema)+'\n';
+t+=o==='derecha'?'Su luz aquí: '+f[4]:'Su sombra aquí: '+f[5];
+if(x.bloq)t+='\nNota honesta: '+x.r[1]+' no tiene inversión tradicional reconocida; se lee en bloqueo o energía interna, no como runa invertida.';
+return t}
+function combinadaRunas(tipo,posiciones,xs,pregunta){
+const tema=detectarTema(pregunta,tipo==='amor'?'amor':tipo==='trabajo'?'trabajo':'');
+const clave=xs[xs.length-1],fk=fichaRuna(clave.r),primera=xs[0],fp=fichaRuna(primera.r);
+const puntaje=xs.reduce((a,x)=>a+puntajeRuna(x),0);
+const trabadas=xs.filter(x=>x.inv||x.bloq);
+const aettir=['del primer ætt, el de la vida material y los comienzos','del segundo ætt, el de las pruebas y el clima interior','del tercer ætt, el de la comunidad y la madurez'];
+const grupos=[...new Set(xs.map(x=>Math.floor(RUNAS.indexOf(x.r)/8)))];
+let veredicto;
+if(tipo==='sino')veredicto=veredictoSiNo(puntaje)+' La condición la pone '+clave.r[1]+' '+orientRuna(clave)+': '+minuscula(sinPunto(significadoRuna(clave)))+'.';
+else veredicto=puntaje>0?'La dirección es favorable si actúas en la línea de '+clave.r[1]+': '+minuscula(sinPunto(significadoRuna(clave)))+'. No es un sí automático; es un camino abierto que pide tu paso.':
+puntaje<0?'Por ahora la respuesta es pausa y corrección antes que avance: lo que marcan '+xs.map(x=>x.r[1]).join(', ')+' pide atender primero lo trabado. Forzar hoy costaría más que esperar con trabajo interior.':
+'La respuesta es condicional: ni puerta abierta ni cerrada. Lo que decida el resultado es cómo atiendas '+(trabadas[0]?trabadas[0].r[1]+' '+orientRuna(trabadas[0]):'el matiz de '+primera.r[1])+' en los próximos días.';
+return '✦ La respuesta central\nA tu pregunta «'+pregunta+'», las runas responden desde '+primera.r[1]+' '+orientRuna(primera)+': '+significadoRuna(primera)+' En el terreno de '+tema.nombre+', esto significa mirar '+tema.foco+'.\n\n'+
+'☾ Lo que revela\n'+xs.map((x,i)=>'En «'+posiciones[i]+'», '+x.r[1]+' '+orientRuna(x)+' revela: '+minuscula(sinPunto(campoTemaRuna(fichaRuna(x.r),tema)))).join(' ')+'\n\n'+
+'◐ Lo que está operando en segundo plano\nLas runas de esta tirada son '+grupos.map(g=>aettir[g]).join(' y ')+'. '+(trabadas.length?'Hay '+trabadas.length+' runa(s) trabada(s) ('+trabadas.map(x=>x.r[1]).join(', ')+'): ahí la energía no fluye hacia afuera y se vuelve patrón interno; ese es el trabajo silencioso de la consulta.':'Ninguna runa salió trabada: la energía circula y el asunto depende más de tu acción que de desbloquear algo oculto.')+' El arquetipo que preside es '+minuscula(sinPunto(fp[2]))+', con energía de '+minuscula(sinPunto(fp[3]))+'.\n\n'+
+'✧ Lo que necesitas soltar\n'+(trabadas[0]?fichaRuna(trabadas[0].r)[5]:fp[5])+' Soltar aquí no es perder: es dejar de gastar energía en lo que ya no responde.\n\n'+
+'⚜ Lo que debes conservar\n'+fk[4]+' Eso sigue siendo tuyo y es la base del siguiente paso.\n\n'+
+'★ Consejo práctico\n'+fk[12]+' En concreto, para tu pregunta: '+tema.accion+'.\n\n'+
+'☽ La advertencia\n'+fk[13]+' Señales para observar: '+tema.senales.join('; ')+'.\n\n'+
+'✦ Veredicto final\n'+veredicto+'\n\n'+
+'Mensaje final de la runa: '+fk[15]+' Recuerda: la runa ilumina tu patrón y tu elección; no conoce pensamientos ajenos ni predice lo inevitable.'}
 function tirarRunas(tipo){
-const pregunta=lec.pregunta.trim();
-if(tipo==='sino'){const r=barajar(RUNAS)[0],x={r,inv:!!r[3]&&Math.random()<.3},p=puntajeRuna(x);
-lec.resultado={titulo:'Runas · Sí o no',pregunta,
-lineas:[{pos:'Respuesta',visual:{tipo:'runa',runa:x,pos:'Respuesta'},titulo:r[0]+' '+r[1]+(x.inv?' (invertida)':''),
-detalle:explicarPosicion('Respuesta',r[1],significadoRuna(x),pregunta,notaEnergia(p))}],
-combinada:'Qué dice en conjunto: '+veredictoSiNo(p)+' Respondió '+r[1]+(x.inv?' invertida':'')+': '+minuscula(sinPunto(significadoRuna(x)))+'. Aplicado a '+frasePregunta(pregunta)+', el sí o el no viene con esa condición: '+(p>0?'avanza en la línea que la runa marca.':p<0?'primero atiende lo que la runa frena.':'todavía falta claridad para decidir.')+
-'\n\nConsejo: '+(p>0?'da el paso y observa la respuesta del entorno antes de ir más lejos.':p<0?'pausa, corrige lo señalado y vuelve a tirar cuando algo cambie.':'reúne información y no decidas hoy por impulso.')+
-'\n\nQué cuidar: '+notaEnergia(p)+' La runa orienta, no decide por ti.',
-guardada:false,fecha:today()};render();return}
-const pos=['Situación','Desafío','Camino'],rs=barajar(RUNAS).slice(0,3).map(r=>({r,inv:!!r[3]&&Math.random()<.3}));
-lec.resultado={titulo:'Runas · Tirada de 3',pregunta,
-lineas:rs.map((x,i)=>({pos:pos[i],visual:{tipo:'runa',runa:x,pos:pos[i]},titulo:x.r[0]+' '+x.r[1]+(x.inv?' (invertida)':''),
-detalle:explicarPosicion(pos[i],x.r[1],significadoRuna(x),pregunta,notaEnergia(puntajeRuna(x)))})),
-combinada:'Qué dice en conjunto: para '+frasePregunta(pregunta)+', '+rs[0].r[1]+' muestra dónde estás ('+minuscula(sinPunto(significadoRuna(rs[0])))+'), '+rs[1].r[1]+' marca el desafío ('+minuscula(sinPunto(significadoRuna(rs[1])))+') y '+rs[2].r[1]+' abre el camino ('+minuscula(sinPunto(significadoRuna(rs[2])))+'). La lectura se lee como una historia: el desafío no cancela el camino, te dice qué ajustar para recorrerlo.'+
-'\n\nConsejo: sigue la dirección de '+rs[2].r[1]+' en «Camino»: '+minuscula(sinPunto(significadoRuna(rs[2])))+'. Conviértelo en un paso concreto esta semana.'+
-'\n\nQué cuidar: no ignores '+rs[1].r[1]+' en «Desafío»: '+minuscula(sinPunto(significadoRuna(rs[1])))+'. '+notaEnergia(puntajeRuna(rs[1])),
-guardada:false,fecha:today()};render()}
+const [titulo,posiciones,preguntaDef]=TIRADAS_RUNAS[tipo]||TIRADAS_RUNAS.tres;
+const pregunta=lec.pregunta.trim()||preguntaDef;
+const tema=detectarTema(pregunta,tipo==='amor'?'amor':tipo==='trabajo'?'trabajo':'');
+const xs=barajar(RUNAS).slice(0,posiciones.length).map(r=>{
+const trabada=Math.random()<.3;
+return {r,inv:!!r[3]&&trabada,bloq:!r[3]&&trabada}});
+lec.resultado={titulo:'Runas · '+titulo,pregunta,
+lineas:xs.map((x,i)=>({pos:posiciones[i],visual:{tipo:'runa',runa:x,pos:posiciones[i]},
+titulo:x.r[0]+' '+x.r[1]+' ('+orientRuna(x)+')',
+detalle:detalleRuna(posiciones[i],x,pregunta,tema),
+accion:()=>el('div',{className:'acts'},btn('Ver ficha de '+x.r[1],()=>abrirFichaRuna(x.r)))})),
+combinada:combinadaRunas(tipo,posiciones,xs,pregunta),guardada:false,fecha:today()};render()}
+
 const nombreHex=n=>HEXAGRAMAS[n-1].split(':')[0];
 const textoHex=n=>HEXAGRAMAS[n-1].split(':').slice(1).join(':').trim();
 const LINEA_INFO=['la raíz y el inicio','tu mundo interior y tus recursos','el paso de lo interno a lo externo','lo que se ve desde fuera y tu entorno','el centro y la decisión principal','el cierre y lo que culmina'];
+const TRIGRAMAS=[
+['Qian','Cielo','☰','fuerza creadora, iniciativa y constancia'],
+['Dui','Lago','☱','alegría serena, palabra y apertura'],
+['Li','Fuego','☲','claridad, visibilidad y discernimiento'],
+['Zhen','Trueno','☳','movimiento que despierta y pone en marcha'],
+['Xun','Viento','☴','influencia suave, constancia y penetración'],
+['Kan','Agua','☵','profundidad, riesgo y flujo que se adapta'],
+['Gen','Montaña','☶','quietud, límite y saber detenerse'],
+['Kun','Tierra','☷','receptividad, nutrición y sostén']];
+function lineasDeHex(n){for(let sup=0;sup<8;sup++)for(let inf=0;inf<8;inf++)if(MATRIZ_HEX[sup][inf]===n){
+const inv={0:[1,1,1],1:[1,1,0],2:[1,0,1],3:[1,0,0],4:[0,1,1],5:[0,1,0],6:[0,0,1],7:[0,0,0]};
+return [...inv[inf],...inv[sup]]}return [1,1,1,1,1,1]}
+const trigramasDeHex=n=>{const l=lineasDeHex(n);return {inferior:TRIGRAMAS[TRIGRAMA(l.slice(0,3))],superior:TRIGRAMAS[TRIGRAMA(l.slice(3,6))],lineas:l}};
+const dibujoHex=(lineas,cambiantes=[])=>lineas.slice().reverse().map((l,i)=>{const idx=5-i;return (l?'━━━':'━ ━')+(cambiantes.includes(idx)?' ●':'')}).join('\n');
+function detalleHex(n,pregunta,tema,rol){
+const f=HEX_FICHA[n-1],tr=trigramasDeHex(n);
+return 'Significado tradicional: '+nombreHex(n)+' se forma con '+tr.inferior[2]+' '+tr.inferior[0]+' ('+tr.inferior[1]+') abajo y '+tr.superior[2]+' '+tr.superior[0]+' ('+tr.superior[1]+') arriba: '+tr.inferior[3]+' en la base, '+tr.superior[3]+' en la superficie.\n'+
+'Juicio: '+f[0]+'\nImagen: '+f[1]+'\n'+
+'En tu pregunta: como '+rol+', frente a «'+pregunta+'» este hexagrama habla de '+tema.foco+'. '+f[2]}
 function tirarIChing(){
-const pregunta=lec.pregunta.trim();
+const pregunta=lec.pregunta.trim()||'¿Qué necesito comprender de mi situación actual?';
+const tema=detectarTema(pregunta,'');
 const monedas=Array.from({length:6},()=>Array.from({length:3},()=>Math.random()<.5?2:3));
 const sumas=monedas.map(m=>m.reduce((a,b)=>a+b,0));
 const lineas=sumas.map(s=>s%2?1:0),cambiantes=sumas.map((s,i)=>s===6||s===9?i:-1).filter(i=>i>=0);
-const n=numeroHex(lineas),dibujo=lineas.slice().reverse().map((l,i)=>{const idx=5-i;return (l?'━━━':'━ ━')+(cambiantes.includes(idx)?' ●':'')}).join('\n');
-const out=[{pos:'Hexagrama '+n+' · tu situación',titulo:nombreHex(n)+'\n'+dibujo,
-detalle:'Significado: '+nombreHex(n)+' habla de '+minuscula(sinPunto(textoHex(n)))+'.\nCómo leerlo aquí: este hexagrama describe cómo está la situación hoy, antes de cualquier cambio. Aplicado a '+frasePregunta(pregunta)+', el mensaje central es: '+minuscula(sinPunto(textoHex(n)))+'. Las líneas se leen de abajo hacia arriba, como una planta que crece: de la raíz al cierre.'}];
-let combinada,consejo,cuidar,nuevas=null,n2=null;
+const n=numeroHex(lineas),f=HEX_FICHA[n-1],tr=trigramasDeHex(n);
+const out=[{pos:'Hexagrama '+n+' · tu situación',titulo:nombreHex(n)+'\n'+dibujoHex(lineas,cambiantes),
+detalle:detalleHex(n,pregunta,tema,'retrato de tu situación hoy'),
+accion:()=>el('div',{className:'acts'},btn('Ver ficha del hexagrama '+n,()=>abrirFichaHex(n)))}];
+let nuevas=null,n2=null,combinada;
 if(cambiantes.length){nuevas=lineas.map((l,i)=>cambiantes.includes(i)?1-l:l);n2=numeroHex(nuevas);
-const detalleCambios='Significado: una línea que cambia marca la parte de la situación que ya se está moviendo hacia otra cosa.\n'+cambiantes.map(i=>'Línea '+(i+1)+' ('+LINEA_INFO[i]+'): está cambiando. Aplicado a '+frasePregunta(pregunta)+', esa parte no hay que aferrarla a como está hoy: obsérvala, porque ahí empieza el giro.').join('\n');
-out.push({pos:'Líneas que cambian ●',titulo:cambiantes.map(i=>'Línea '+(i+1)).join(', '),detalle:detalleCambios});
-out.push({pos:'Se transforma en el hexagrama '+n2,titulo:nombreHex(n2)+'\n'+nuevas.slice().reverse().map(l=>l?'━━━':'━ ━').join('\n'),
-detalle:'Significado: '+nombreHex(n2)+' habla de '+minuscula(sinPunto(textoHex(n2)))+'.\nCómo leerlo aquí: es hacia dónde se mueve la situación si dejas que el cambio avance. Aplicado a '+frasePregunta(pregunta)+', el desenlace que se prepara es: '+minuscula(sinPunto(textoHex(n2)))+'.'});
-combinada='Qué dice en conjunto: para '+frasePregunta(pregunta)+', hoy estás en '+nombreHex(n)+' ('+minuscula(sinPunto(textoHex(n)))+') y la situación se está moviendo hacia '+nombreHex(n2)+' ('+minuscula(sinPunto(textoHex(n2)))+'). No es un salto de golpe: cambia por las líneas marcadas con ●, empezando por '+LINEA_INFO[cambiantes[0]]+'.';
-consejo='\n\nConsejo: acompaña el movimiento hacia '+nombreHex(n2)+': '+minuscula(sinPunto(textoHex(n2)))+'. Da pasos en esa dirección y deja de sostener lo que ya está cambiando.';
-cuidar='\n\nQué cuidar: la parte que cambia ('+cambiantes.map(i=>'línea '+(i+1)).join(', ')+') es inestable por naturaleza; no tomes decisiones definitivas justo ahí y revisa los hechos antes de comprometerte.'}
-else{combinada='Qué dice en conjunto: para '+frasePregunta(pregunta)+', el hexagrama es '+nombreHex(n)+' ('+minuscula(sinPunto(textoHex(n)))+') y no salieron líneas cambiantes: la situación se mantiene como está por ahora, sin giro cercano. La respuesta está en cómo habitas este momento, no en esperar que cambie solo.';
-consejo='\n\nConsejo: actúa en la línea de '+nombreHex(n)+': '+minuscula(sinPunto(textoHex(n)))+'. Constancia en eso vale más que buscar otro camino hoy.';
-cuidar='\n\nQué cuidar: no fuerces un cambio que todavía no madura; si en unos días la situación se mueve, vuelve a lanzar las monedas.'}
-combinada+='\n\nMonedas por línea, de abajo hacia arriba: '+sumas.join(', ')+' (6 y 9 son líneas que cambian).';
-lec.resultado={titulo:'I Ching · Hexagrama '+n+' '+nombreHex(n),pregunta,lineas:out,visual:{tipo:'iching',monedas,lineas,cambiantes,nuevas,n,n2},combinada:combinada+consejo+cuidar,guardada:false,fecha:today()};render()}
+const f2=HEX_FICHA[n2-1];
+out.push({pos:'Líneas que cambian ●',titulo:cambiantes.map(i=>'Línea '+(i+1)).join(', '),
+detalle:'Significado tradicional: en el I Ching, las líneas viejas (suma 6 o 9) están en su extremo y se transforman en su opuesto; son el punto exacto donde la situación ya se está moviendo.\n'+
+cambiantes.map(i=>'Línea '+(i+1)+' ('+LINEA_INFO[i]+'): '+(lineas[i]?'una línea entera se abre y se vuelve partida: lo firme cede, conviene aflojar el control ahí.':'una línea partida se cierra y se vuelve entera: lo disperso toma forma y pide decisión.')+' Aplicado a «'+pregunta+'», esa parte no hay que aferrarla a como está hoy.').join('\n')});
+out.push({pos:'Se transforma en el hexagrama '+n2,titulo:nombreHex(n2)+'\n'+dibujoHex(nuevas),
+detalle:detalleHex(n2,pregunta,tema,'dirección hacia la que se mueve la situación si el cambio avanza'),
+accion:()=>el('div',{className:'acts'},btn('Ver ficha del hexagrama '+n2,()=>abrirFichaHex(n2)))});
+combinada='✦ La respuesta central\nA tu pregunta «'+pregunta+'», el I Ching responde con el hexagrama '+n+', '+nombreHex(n)+': '+minuscula(sinPunto(textoHex(n)))+'. No es una predicción cerrada: es el retrato del momento y de su movimiento.\n\n'+
+'☾ Lo que revela\nAbajo actúa '+tr.inferior[0]+' ('+tr.inferior[1]+': '+tr.inferior[3]+') y arriba '+tr.superior[0]+' ('+tr.superior[1]+': '+tr.superior[3]+'). Esa tensión entre base y superficie es el corazón del asunto en '+tema.nombre+': '+f[2]+'\n\n'+
+'◐ Lo que está operando en segundo plano\nCambian '+cambiantes.map(i=>'la línea '+(i+1)+' ('+LINEA_INFO[i]+')').join(', ')+'. Ahí la situación ya no es estable: es la bisagra del cambio, aunque por fuera todo parezca igual.\n\n'+
+'✧ Lo que necesitas soltar\n'+f[4]+'\n\n'+
+'⚜ Lo que debes conservar\n'+f[3]+'\n\n'+
+'★ Consejo práctico\n'+f2[3]+' En concreto, para tu pregunta: '+tema.accion+'.\n\n'+
+'☽ La advertencia\n'+f2[4]+' Señales para observar: '+tema.senales.join('; ')+'.\n\n'+
+'✦ Veredicto final\nLa situación se mueve de '+nombreHex(n)+' hacia '+nombreHex(n2)+': '+minuscula(sinPunto(textoHex(n2)))+'. Acompaña ese movimiento en vez de sostener lo que ya está cambiando; el resultado depende de cómo atravieses las líneas marcadas, no de un destino escrito.\n\n'+
+'Reflexión final: '+f[5]+' Monedas por línea, de abajo hacia arriba: '+sumas.join(', ')+' (6 y 9 cambian).'}
+else{
+combinada='✦ La respuesta central\nA tu pregunta «'+pregunta+'», el I Ching responde con el hexagrama '+n+', '+nombreHex(n)+': '+minuscula(sinPunto(textoHex(n)))+', sin líneas cambiantes.\n\n'+
+'☾ Lo que revela\nAbajo actúa '+tr.inferior[0]+' ('+tr.inferior[1]+': '+tr.inferior[3]+') y arriba '+tr.superior[0]+' ('+tr.superior[1]+': '+tr.superior[3]+'). En '+tema.nombre+', el mensaje es habitar bien este momento: '+f[2]+'\n\n'+
+'◐ Lo que está operando en segundo plano\nNinguna línea cambia: la situación no trae un giro cercano. Lo que se mueve, si algo se mueve, será por tu acción sostenida y no por un golpe de suerte.\n\n'+
+'✧ Lo que necesitas soltar\n'+f[4]+'\n\n'+
+'⚜ Lo que debes conservar\n'+f[3]+'\n\n'+
+'★ Consejo práctico\n'+f[3]+' En concreto, para tu pregunta: '+tema.accion+'.\n\n'+
+'☽ La advertencia\n'+f[4]+' Señales para observar: '+tema.senales.join('; ')+'.\n\n'+
+'✦ Veredicto final\nPor ahora la respuesta es constancia en la línea de '+nombreHex(n)+', no buscar otro camino hoy. Si en unos días la situación se mueve de verdad, vuelve a lanzar las monedas.\n\n'+
+'Reflexión final: '+f[5]+' Monedas por línea, de abajo hacia arriba: '+sumas.join(', ')+'.'}
+lec.resultado={titulo:'I Ching · Hexagrama '+n+' '+nombreHex(n),pregunta,lineas:out,visual:{tipo:'iching',monedas,lineas,cambiantes,nuevas,n,n2},combinada,guardada:false,fecha:today()};render()}
+
 function guardarLectura(){
 const r=lec.resultado;if(!r||r.guardada)return;
 db.diario.push({id:'lectura-'+Date.now().toString(36),desc:'Lectura: '+r.titulo,tipo:'Lectura',fecha:r.fecha,
@@ -2629,8 +3297,8 @@ notas:(r.pregunta?'Pregunta: '+r.pregunta+'\n\n':'')+r.lineas.map(l=>l.pos+': '+
 r.guardada=true;save();render()}
 function runaDelDia(){
 const semilla=[...today().replace(/-/g,'')].reduce((a,c)=>a*31+ +c,11);
-const r=RUNAS[semilla%24],inv=!!r[3]&&semilla%3===0;
-return {r,inv}}
+const r=RUNAS[semilla%24],trabada=semilla%3===0;
+return {r,inv:!!r[3]&&trabada,bloq:!r[3]&&trabada}}
 let guiaBusca='',guiaFiltro='Todas';
 const normTxt=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function guiaTarotCard(){
@@ -2665,6 +3333,60 @@ return card(h3('📚 Aprende a leer tu tarot'),
 '7. Cierra y anota. Agradece, guarda tu mazo en su lugar y anota la lectura con fecha y pregunta. Al releerla semanas después se aprende muchísimo: ahí ves qué acertó y cómo hablas tú con las cartas.\n\n'+
 'Biblioteca de tarot — los 22 arcanos mayores: toca un arcano mayor para abrir su ficha completa.\n\nLas 78 cartas, al derecho e invertida:',
 el('label',{},'Buscar en la guía',buscar),filtros,cuenta,lista)}
+// ===== Fichas de runas y hexagramas + biblioteca Aprende =====
+function abrirFichaTexto(titulo,visual,secciones){
+const d=$('#d'),cuerpo=el('div',{className:'fichaArcano'});
+if(visual)cuerpo.append(visual);
+cuerpo.append(h3(titulo));
+secciones.forEach(([sec,txt])=>{cuerpo.append(el('h4',{textContent:sec}));cuerpo.append(el('p',{textContent:txt}))});
+cuerpo.append(el('div',{className:'acts'},btn('Cerrar',()=>d.close())));
+d.replaceChildren(cuerpo);d.scrollTop=0;if(!d.open)d.showModal()}
+function abrirFichaRuna(r){
+const f=fichaRuna(r);
+abrirFichaTexto(r[0]+' '+r[1],
+el('div',{className:'runaDiaVisual'},runaVisual({r,inv:false,bloq:false},'Futhark antiguo')),
+[['Pronunciación',f[0]],['Significado histórico y simbólico',f[1]],['Arquetipo',f[2]],['Energía principal',f[3]],
+['Luz: manifestación constructiva',f[4]],['Sombra: manifestación problemática',f[5]],
+['Interpretación derecha',f[6]],[r[3]?'Interpretación invertida':'Bloqueo o energía interna',f[7]],
+['Amor y relaciones',f[8]],['Trabajo y proyectos',f[9]],['Dinero y prosperidad',f[10]],
+['Crecimiento personal',f[11]],['Consejo práctico',f[12]],['Advertencia',f[13]],
+['Pregunta de reflexión',f[14]],['Mensaje final',f[15]]])}
+function abrirFichaHex(n){
+const f=HEX_FICHA[n-1],tr=trigramasDeHex(n);
+const mini=el('div',{className:'hexMini fichaHexMini'});
+for(let i=5;i>=0;i--)mini.append(hexLineaVisual(tr.lineas[i],false));
+abrirFichaTexto('Hexagrama '+n+' · '+nombreHex(n),mini,
+[['Estructura de trigramas',tr.superior[2]+' '+tr.superior[0]+' ('+tr.superior[1]+') arriba: '+tr.superior[3]+'. '+tr.inferior[2]+' '+tr.inferior[0]+' ('+tr.inferior[1]+') abajo: '+tr.inferior[3]+'. Las líneas se leen de abajo hacia arriba, de la raíz al cierre.'],
+['Significado tradicional',nombreHex(n)+' habla de '+minuscula(sinPunto(textoHex(n)))+'.'],
+['Juicio',f[0]],['Imagen',f[1]],['Interpretación simbólica',f[2]],
+['Líneas cambiantes','Cuando una línea suma 6 o 9 con las monedas, está en su extremo y se transforma en su opuesto (entera ↔ partida). Al cambiar todas las líneas marcadas se forma el hexagrama resultante: no es otro oráculo, es la dirección del movimiento. En esta app el resultante se calcula línea por línea, sin atajos.'],
+['Orientación práctica',f[3]],['Advertencia',f[4]],['Reflexión final',f[5]]])}
+const detalleAprende=(titulo,texto,extra)=>el('details',{className:'aprendeSec'},
+el('summary',{textContent:titulo}),el('p',{textContent:texto}),extra||'');
+function aprendeRunasCard(){
+const grid=el('div',{className:'biblioGrid'});
+RUNAS.forEach(r=>{const b=btn(r[0]+' '+r[1],()=>abrirFichaRuna(r));b.className='biblioBtn';grid.append(b)});
+return card(h3('ᚱ Aprende las runas'),
+detalleAprende('Historia de las runas','Las runas nacieron como escritura de los pueblos germánicos y nórdicos: se grababan en madera, hueso, piedra y metal para nombrar, proteger, recordar y dejar constancia. Cada signo era a la vez letra y palabra con peso propio — ganado, hielo, sol, necesidad —, y esa doble naturaleza explica su fuerza simbólica. Su uso oracular tal como hoy lo conocemos es en gran parte una reconstrucción moderna inspirada en fuentes antiguas fragmentarias; decirlo con honestidad no les quita valor, les da raíz.'),
+detalleAprende('El Futhark antiguo','El Futhark antiguo reúne 24 signos ordenados en tres grupos de ocho llamados ættir. Su nombre viene de sus primeras letras: F-U-Th-A-R-K. Toca cualquier runa para abrir su ficha completa: pronunciación, historia, luz y sombra, amor, trabajo, dinero y consejo.',grid),
+detalleAprende('Tradición e interpretación moderna','La tradición aporta los nombres, los poemas rúnicos medievales y el contexto histórico. La interpretación moderna — invertidas, tiradas temáticas, lectura psicológica — es un lenguaje contemporáneo construido sobre esa base. En Mi Grimorio distinguimos ambas cosas: las runas simétricas sin inversión tradicional (como Gebo, Isa o Sowilo) no se inventan invertidas; se leen en bloqueo o energía interna, y la ficha lo dice claramente.'))}
+function aprendeIChingCard(){
+const gridT=el('div',{className:'biblioGrid'});
+TRIGRAMAS.forEach(t=>{const b=btn(t[2]+' '+t[0]+' · '+t[1],()=>abrirFichaTexto(t[2]+' '+t[0]+' · '+t[1],null,
+[['Naturaleza',t[3].replace(/^./,c=>c.toUpperCase())+'.'],
+['Cómo se lee','Un trigrama es la mitad de un hexagrama: abajo describe la base y tu mundo interno; arriba, el entorno y lo que se ve. La conversación entre ambos trigramas es el corazón de cada hexagrama.']]));b.className='biblioBtn';gridT.append(b)});
+const gridH=el('div',{className:'biblioGrid'});
+for(let n=1;n<=64;n++){const b=btn(n+'. '+nombreHex(n),()=>abrirFichaHex(n));b.className='biblioBtn';gridH.append(b)}
+return card(h3('☯ Aprende el I Ching'),
+detalleAprende('Introducción al I Ching','El I Ching, o Libro de los Cambios, es un clásico chino de más de dos mil años. Su idea central no es predecir un destino fijo, sino leer el momento: toda situación contiene su propio movimiento, y la sabiduría consiste en actuar en armonía con ese cambio. Se consulta lanzando monedas o varillas de milenrama para construir un hexagrama de seis líneas, de abajo hacia arriba.'),
+detalleAprende('Los ocho trigramas','Cada hexagrama se compone de dos trigramas de tres líneas: Cielo, Tierra, Trueno, Agua, Montaña, Viento, Fuego y Lago. Toca uno para conocerlo.',gridT),
+detalleAprende('Los 64 hexagramas','De la combinación de los ocho trigramas nacen 64 hexagramas, cada uno con su juicio, su imagen y su enseñanza. Toca cualquiera para abrir su ficha completa.',gridH))}
+function aprendeConsultarCard(){
+return card(h3('✦ Cómo consultar con profundidad'),
+detalleAprende('Cómo realizar una consulta','Respira, formula tu pregunta y elige el sistema que mejor le habla: tarot para historias y vínculos, runas para patrones y decisiones con raíz, I Ching para momentos de cambio. Lee primero la respuesta central, luego las posiciones, y termina siempre con una acción concreta. Anota la lectura en tu Diario: releerla semanas después es donde más se aprende.'),
+detalleAprende('Cómo formular preguntas útiles','Una pregunta útil es concreta, abierta y sobre lo que está en tus manos: «¿Qué debo dejar este 2026?» o «¿Qué necesito ver antes de aceptar esta propuesta?» funcionan mejor que «¿Me va a ir bien?». Evita preguntar por pensamientos ajenos — ningún oráculo los conoce — y pregunta mejor por hechos, patrones y tu siguiente paso.'),
+detalleAprende('Interpretar sin determinismos','Estas lecturas son herramientas simbólicas de reflexión, no predicciones infalibles ni hechos científicos. Una carta, una runa o un hexagrama no te quitan la elección: te muestran un espejo. Si la lectura contradice los hechos, créeles a los hechos. Y nunca sustituyen atención médica, legal o financiera profesional.'))}
+
 function lecturasView(){
 const modos=[['tarot','🃏 Tarot'],['runas','ᚱ Runas'],['iching','🪙 I Ching'],['guia','📚 Aprende']];
 const pregunta=el('input',{value:lec.pregunta,placeholder:'Tu pregunta concreta, ej. ¿Debo aceptar…?',oninput:()=>lec.pregunta=pregunta.value});
@@ -2678,23 +3400,23 @@ out.push(card(el('label',{},'Tirada',sel),
 el('div',{className:'acts'},btn('Barajar y tirar',tirarTarot,'pri')),
 'Mazo completo de 78 cartas, derechas e invertidas, sin repetir en la tirada.'))}
 if(lec.modo==='runas'){
-const {r,inv}=runaDelDia(),ya=db.diario.some(x=>x.id==='lectura-runa-'+today());
-const xDia={r,inv},explicaDia='Significado: '+significadoRuna(xDia)+'\nAplicado a tu día: '+r[1]+' es la energía que te acompaña hoy; '+minuscula(sinPunto(significadoRuna(xDia)))+'. '+notaEnergia(puntajeRuna(xDia))+'\nConsejo: lleva esta runa presente en tus decisiones de hoy y anota en la noche dónde apareció.';
-out.push(card(el('b',{textContent:'Runa del día: '+r[1]+(inv?' (invertida)':'')}),el('div',{className:'runaDiaVisual'},runaVisual(xDia,'Runa del día')),'\n'+explicaDia,
-el('div',{className:'acts'},ya?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar runa del día',()=>{
-db.diario.push({id:'lectura-runa-'+today(),desc:'Lectura: Runa del día '+r[1],tipo:'Lectura',fecha:today(),notas:r[0]+' '+r[1]+(inv?' (invertida)':'')+'\n'+explicaDia});save();render()}))),
-card(el('b',{textContent:'Tirada de runas'}),
-el('div',{className:'acts'},btn('Tirada de 3 runas',()=>tirarRunas('tres'),'pri'),btn('Sí o no',()=>tirarRunas('sino'))),
-'24 runas del Futhark antiguo, sin repetir en la tirada.'))}
-if(lec.modo==='guia')out.push(guiaTarotCard());
+const xDia=runaDelDia(),r=xDia.r,fDia=fichaRuna(r),ya=db.diario.some(x=>x.id==='lectura-runa-'+today());
+const explicaDia='Significado tradicional: '+significadoRuna(xDia)+'\nEnergía de hoy: '+fDia[3]+' '+((xDia.inv||xDia.bloq)?'Su sombra a vigilar: '+fDia[5]:'Su luz disponible: '+fDia[4])+'\nConsejo práctico: '+fDia[12]+'\nPregunta para tu día: '+fDia[14];
+out.push(card(el('b',{textContent:'Runa del día: '+r[0]+' '+r[1]+' ('+orientRuna(xDia)+')'}),el('div',{className:'runaDiaVisual'},runaVisual(xDia,'Runa del día')),'\n'+explicaDia,
+el('div',{className:'acts'},btn('Ver ficha de '+r[1],()=>abrirFichaRuna(r)),ya?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar runa del día',()=>{
+db.diario.push({id:'lectura-runa-'+today(),desc:'Lectura: Runa del día '+r[1],tipo:'Lectura',fecha:today(),notas:r[0]+' '+r[1]+' ('+orientRuna(xDia)+')\n'+explicaDia});save();render()}))),
+card(el('b',{textContent:'Consulta de runas'}),
+el('div',{className:'acts'},...Object.entries(TIRADAS_RUNAS).map(([k,v])=>btn(v[0],()=>tirarRunas(k),k==='tres'?'pri':''))),
+'24 runas del Futhark antiguo, sin repetir en la tirada. Escribe tu pregunta concreta arriba: cada posición modifica la interpretación y el veredicto responde tu pregunta.'))}
+if(lec.modo==='guia')out.push(guiaTarotCard(),aprendeRunasCard(),aprendeIChingCard(),aprendeConsultarCard());
 if(lec.modo==='iching'){
 out.push(card(el('b',{textContent:'I Ching con monedas'}),
-'\nTres monedas por línea, seis líneas de abajo hacia arriba. Las líneas que cambian muestran hacia dónde se mueve la situación.',
+'\nTres monedas por línea, seis líneas de abajo hacia arriba. Las líneas que cambian (suma 6 o 9) forman el hexagrama resultante y muestran hacia dónde se mueve la situación. Escribe tu pregunta concreta arriba.',
 el('div',{className:'acts'},btn('Lanzar las monedas',tirarIChing,'pri'))))}
 const r=lec.resultado;
 if(r)out.push(card(h3(r.titulo),r.pregunta?'Pregunta: '+r.pregunta+'\n':'',visualResultado(r),
 el('b',{textContent:'Lectura explicada, paso a paso'}),'\n',
-...r.lineas.flatMap(l=>[el('b',{textContent:l.pos+': '+l.titulo}),'\n'+l.detalle+'\n',btnFicha(l.carta)]),
+...r.lineas.flatMap(l=>[el('b',{textContent:l.pos+': '+l.titulo}),'\n'+l.detalle+'\n',btnFicha(l.carta),l.accion?l.accion():'']),
 el('b',{textContent:'Interpretación completa'}),'\n'+r.combinada,
 el('div',{className:'acts'},r.guardada?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar en mi diario',guardarLectura,'pri'))));
 const hist=db.diario.filter(x=>String(x.id||'').startsWith('lectura-')).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,10);
