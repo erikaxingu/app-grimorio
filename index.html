@@ -92,6 +92,7 @@ const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,classNa
 const pagoActivacion=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi activación $299',target:'_blank',rel:'noopener',href:'https://mpago.la/22RkFQm'});
 const pagoMensualidad=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi mensualidad $49',target:'_blank',rel:'noopener',href:'https://mpago.la/2Biy3eg'});
 const pagoAnualidad=()=>el('div',{className:'pagoDestacado'},el('span',{className:'etiqueta',textContent:'⭐ MÁS CONVENIENTE'}),el('a',{className:'btn pri pagoAnual',textContent:'💳 Pagar anualidad solo $499 · inscripción gratis y ahorras',target:'_blank',rel:'noopener',href:'https://mpago.la/28BUg4V'}));
+const pedirCodigoWhatsApp=()=>{const correo=(sessionUser&&sessionUser.email)?sessionUser.email:'';const texto='Hola Erika, ya pagué Mi Grimorio. Mi correo es: '+correo;return el('a',{className:'btn',textContent:'💬 Ya pagué, pedir mi código',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(texto)});};
 const card=(...k)=>el('div',{className:'card'},...k),h3=t=>el('h3',{textContent:t});
 const iso=d=>d.toLocaleDateString('sv'),today=()=>iso(new Date());
 let cm=today().slice(0,7),sel=today();
@@ -616,6 +617,7 @@ el('p',{textContent:'Mi Grimorio cuesta $299 de activación (primer pago) + $49 
 el('p',{textContent:'Paga tu activación de $299 con Mercado Pago. Tras pagar, Erika te confirma tu acceso y te da tu código de activación. La mensualidad es de $49, o paga la anualidad con inscripción gratis.'}),
 el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad()),
 el('p',{textContent:'¿Ya pagaste? Pide tu código de activación por WhatsApp a quien te vendió la app y escríbelo aquí. Sin código no se puede entrar.'}),
+el('div',{className:'acts'},pedirCodigoWhatsApp()),
 el('label',{},'Código de activación',codigo),
 el('div',{className:'acts'},submit,btn('Ya activé, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg);
 return [el('div',{className:'card auth'},fm)];
