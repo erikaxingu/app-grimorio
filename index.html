@@ -63,6 +63,14 @@ h3{font-family:var(--hfont);font-weight:700;font-size:20px;line-height:1.4;lette
 .hexTransformado{margin-top:12px;text-align:center}
 .hexTransformado .hexMini{display:inline-flex;flex-direction:column;gap:5px;margin-top:7px}
 @media(max-width:420px){.ichingFila{grid-template-columns:52px 1fr 62px 34px}.monedaFig svg{width:36px;height:36px}}
+.guiaCarta{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start;white-space:normal;content-visibility:auto;contain-intrinsic-size:auto 190px}
+.guiaCarta .figVisual svg{filter:drop-shadow(0 5px 10px #0006)}
+.guiaCartaTxt{min-width:0;line-height:1.5}
+.guiaCartaTxt b{font-size:17px}
+.guiaCartaTxt .guiaPalo{display:block;color:var(--mut);font-size:13.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin:1px 0 7px}
+.guiaCartaTxt p{margin:0 0 7px}
+.guiaCartaTxt p:last-child{margin-bottom:0}
+@media(max-width:380px){.guiaCarta{grid-template-columns:88px minmax(0,1fr);gap:11px}}
 .pagoDestacado{flex:1 1 100%;position:relative;margin:14px 0 6px}
 .pagoDestacado .etiqueta{position:absolute;top:-13px;left:14px;z-index:1;background:var(--bg);color:var(--ac);border:1.5px solid var(--ac);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800;letter-spacing:.06em}
 .pagoAnual{display:block;text-align:center;font-size:20px;font-weight:800;line-height:1.35;padding:18px 16px;border-radius:18px;border:2px solid var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent),0 10px 24px #0006;animation:saltoSuave 1.6s ease-in-out infinite;transform-origin:center}
@@ -996,12 +1004,12 @@ function arteCarta(c){
  if(n)return POS_PUNTOS[n].map(([x,y])=>simboloPalo(c.palo,x,y,n===1?1.9:n>7?.72:.9)).join('');
  const corona=c.rango==='Reina'?'<path class="b" d="M34 44l6-16 10 12 10-12 6 16Z"/>':c.rango==='Rey'?'<path class="b" d="M32 46l5-20 13 13 13-13 5 20Z"/><path class="l" d="M50 24v-8M45 20h10"/>':c.rango==='Caballo'?'<path class="l" d="M34 58q-4-24 14-30l8 10-10 6q10 2 8 14Z"/><circle class="fb2" cx="46" cy="40" r="2.6"/>':'<path class="b" d="M36 48q14-18 28 0l-6 8H42Z"/>';
  return corona+'<circle class="p" cx="50" cy="66" r="11"/><path class="l" d="M34 118V92q16-10 32 0v26"/>'+simboloPalo(c.palo,50,102,.85)}
-function cartaVisual(c,pos){
+function cartaVisual(c,pos,sinPie){
  const fig=el('figure',{className:'figVisual'});
  if(pos)fig.append(el('span',{className:'posVisual',textContent:pos}));
  const marco=el('div',{className:c.invertida?'girada':''});
  marco.innerHTML='<svg class="tv" viewBox="0 0 100 150" role="img" aria-label="'+c.nombre+(c.invertida?', invertida':'')+'"><rect class="marco" x="4" y="4" width="92" height="142" rx="11"/><rect class="marcoIn" x="11" y="11" width="78" height="128" rx="8"/>'+arteCarta(c)+'<text x="50" y="134" text-anchor="middle" font-size="8.5">'+(c.mayor?['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'][c.num]:c.rango+' · '+c.palo)+'</text></svg>';
- fig.append(marco,el('figcaption',{},el('b',{textContent:c.nombre}),c.invertida?'invertida':'derecha'));
+ fig.append(marco);if(!sinPie)fig.append(el('figcaption',{},el('b',{textContent:c.nombre}),c.invertida?'invertida':'derecha'));
  return fig}
 const RUNA_TRAZO={'ᚠ':'M30 16v52M30 28l16-11M30 42l16-11','ᚢ':'M22 16v52M22 16l20 14v38','ᚦ':'M24 16v52M24 28l18 12-18 12','ᚨ':'M24 16v52M24 18l18 12M24 32l18 12','ᚱ':'M24 16v52M24 18h12l8 10-8 10H24M32 38l14 30','ᚲ':'M44 22L24 42l20 20','ᚷ':'M20 20l24 44M44 20L20 64','ᚹ':'M24 16v52M24 18l18 11-18 11','ᚺ':'M20 16v52M44 16v52M20 42h24','ᚾ':'M32 16v52M18 30l28 24','ᛁ':'M32 16v52','ᛃ':'M42 18L24 34l18 12M22 70l18-16-18-12','ᛇ':'M32 16v52M32 16l12 10M32 68L20 58','ᛈ':'M24 16v52M24 20l18 10-10 12 10 12-18 10','ᛉ':'M32 34v34M32 34L16 16M32 34l16-18','ᛊ':'M42 16L24 34l18 14L24 68','ᛏ':'M32 28v40M16 16l16 12 16-12','ᛒ':'M24 16v52M24 18l18 12-18 12M24 42l18 12-18 14','ᛖ':'M20 22v46M44 22v46M20 22l12 12 12-12','ᛗ':'M20 28v40M44 28v40M20 16l24 24M44 16L20 40','ᛚ':'M26 16v52M26 18l18 14','ᛜ':'M32 20l16 22-16 22-16-22Z','ᛞ':'M14 20l18 22-18 22ZM50 20L32 42l18 22Z','ᛟ':'M32 14l16 20-16 16-16-16ZM24 50L14 70M40 50l10 20M24 50l16 20M40 50L24 70'};
 function runaVisual(x,pos){
@@ -1111,12 +1119,15 @@ const q=normTxt(guiaBusca.trim());
 const res=MAZO.filter(c=>(guiaFiltro==='Todas'||(guiaFiltro==='Arcanos mayores'?c.mayor:c.palo===guiaFiltro))&&
 (!q||normTxt(c.nombre+' '+(c.palo||'arcano mayor')+' '+c.derecho+' '+c.invertido).includes(q)));
 cuenta.textContent='Mostrando '+res.length+' de 78 cartas.';
-lista.replaceChildren(...(res.length?res.map(c=>card(el('b',{textContent:c.nombre}),
-'\n'+(c.mayor?'Arcano mayor':'Palo de '+c.palo)+
-'\nAl derecho: '+c.derecho+
-'\nInvertida: '+c.invertido)):
+lista.replaceChildren(...(res.length?res.map(c=>{const entrada=card(cartaVisual(c,'',true),
+el('div',{className:'guiaCartaTxt'},
+el('b',{textContent:c.nombre}),
+el('span',{className:'guiaPalo',textContent:c.mayor?'Arcano mayor':'Palo de '+c.palo}),
+el('p',{},el('b',{textContent:'Al derecho: '}),c.derecho),
+el('p',{},el('b',{textContent:'Invertida: '}),c.invertido)));
+entrada.classList.add('guiaCarta');return entrada}):
 [card('Ninguna carta coincide con esa búsqueda. Prueba con el nombre de la carta o un palo: Bastos, Copas, Espadas u Oros.')]))};
-const buscar=el('input',{type:'search',placeholder:'Buscar carta o palo… ej. Luna, Copas, Reina',value:guiaBusca,oninput:()=>{guiaBusca=buscar.value;pintar()}});
+let guiaTimer;const buscar=el('input',{type:'search',placeholder:'Buscar carta o palo… ej. Luna, Copas, Reina',value:guiaBusca,oninput:()=>{guiaBusca=buscar.value;clearTimeout(guiaTimer);guiaTimer=setTimeout(pintar,140)}});
 const filtros=el('div',{className:'acts'});
 ['Todas','Arcanos mayores','Bastos','Copas','Espadas','Oros'].forEach(f=>{
 const b=btn(f,()=>{guiaFiltro=f;[...filtros.children].forEach(x=>x.className=x.textContent===f?'pri':'');pintar()},f===guiaFiltro?'pri':'');
