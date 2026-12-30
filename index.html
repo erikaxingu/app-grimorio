@@ -45,7 +45,7 @@ const T=['desc','Título'],N=['notas','Notas','area'],F=['fecha','Fecha','date']
 const S={grimorio:['Grimorio','📖',[T,['intencion','Intención',['Protección','Amor propio','Abundancia','Limpieza','Sanación emocional','Otra']],['luna','Fase lunar',['Cualquiera','Luna nueva','Creciente','Luna llena','Menguante']],['materiales','Materiales','area'],['notas','Pasos y resultado','area']]],
 altar:['Altar','🕯️',[['desc','Artículo'],['tipo','Tipo',['Vela','Hierba','Cristal','Incienso','Herramienta','Otro']],['hay','¿Cuánto hay?',['Suficiente','Queda poco','Se acabó']],N]],
 saberes:['Saberes','🌿',[T,N]],
-diario:['Diario','🔮',[T,['tipo','Tipo',['Tarot','Sueño','Señal','Intención','Reflexión']],F,N]],
+diario:['Diario','🔮',[T,['tipo','Tipo',['Tarot','Lectura','Sueño','Señal','Intención','Reflexión']],F,N]],
 consultas:['Consultas','💌',[['desc','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],F,['hora','Hora','time'],['servicio','Servicio'],['precio','Precio ($)','number'],['pago','Pago',['Pendiente','Pagado']],N]]};
 const starter=()=>({grimorio:[
 {id:'r1',desc:'Intención de luna nueva',intencion:'Abundancia',luna:'Luna nueva',materiales:'Papel, pluma y una vela',notas:'Respira hondo, escribe tres intenciones en presente y léelas en voz alta. Anota una acción para cada una.'},
@@ -609,15 +609,179 @@ if(activacionPara!==user.id){activacionPara=user.id;activada=null;activacionErro
 if(activada&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
 render();
 }
+// ===== Lecturas: tarot, runas e I Ching =====
+const MAYORES=[
+['El Loco','Un comienzo con confianza: da el paso aunque no veas todo el camino.','Impulsividad o miedo a empezar: revisa antes de saltar.',1],
+['El Mago','Tienes los recursos y la habilidad: úsalos con intención clara.','Dispersión o manipulación: enfócate y sé honesta contigo.',1],
+['La Sacerdotisa','Escucha tu intuición y guarda silencio un poco más: la respuesta madura por dentro.','Estás ignorando lo que ya sabes o hay algo oculto que mirar.',0],
+['La Emperatriz','Crea, cuida y deja crecer: abundancia que se nutre con paciencia.','Descuidarte o bloquear tu creatividad: vuelve a tu cuerpo y a tu placer.',1],
+['El Emperador','Orden, límites y estructura: pon reglas claras y sostenlas.','Rigidez o desorden: ni control total ni caos, busca el punto medio.',1],
+['El Sumo Sacerdote','Aprende de una tradición o una guía y honra tus valores.','Cuestiona la norma: tu verdad puede no caber en lo establecido.',0],
+['Los Enamorados','Elección del corazón y unión: decide alineada con lo que amas.','Duda o desalineación: no elijas por complacer.',1],
+['El Carro','Avanza con dirección y voluntad: tú llevas las riendas.','Falta de rumbo o prisa: frena, orienta y luego acelera.',1],
+['La Fuerza','Valor suave y paciencia: domina con cariño, no con dureza.','Impaciencia o inseguridad: respira antes de reaccionar.',1],
+['El Ermitaño','Busca silencio y tu propia luz: la respuesta está en tu interior.','Aislamiento que pesa: sal, pide compañía o consejo.',0],
+['La Rueda de la Fortuna','Todo cambia: aprovecha el giro y suelta el control.','Resistencia al cambio: el ciclo se mueve igual, fluye con él.',1],
+['La Justicia','Equilibrio, honestidad y consecuencias claras: actúa con rectitud.','Algo no está equilibrado o falta verdad en el asunto.',0],
+['El Colgado','Pausa y mira distinto: soltar el control trae la respuesta.','Estancamiento por aferrarte: cambia la perspectiva o suelta.',-1],
+['La Muerte','Cierre y transformación: lo que termina deja espacio a lo nuevo.','Te resistes a cerrar un ciclo que ya terminó.',-1],
+['La Templanza','Paciencia y medida: mezcla, espera y equilibra.','Exceso o prisa: vuelve al centro poco a poco.',1],
+['El Diablo','Revisa tus ataduras: deseo, hábito o vínculo que te domina.','Estás soltando una atadura: sigue, aunque cueste.',-1],
+['La Torre','Cambio que sacude: cae lo que no era sólido y libera.','Evitas un cambio necesario y la tensión crece.',-1],
+['La Estrella','Esperanza y sanación: confía, vas por buen camino.','Desánimo temporal: tu luz sigue ahí, descansa.',1],
+['La Luna','Lo que aún no está claro: sueños, miedos e intuición hablando.','La confusión se despeja: empieza a verse la verdad.',0],
+['El Sol','Alegría, claridad y vitalidad: sí, con luz y sin esconderte.','Alegría tapada por cansancio: busca luz y descanso.',1],
+['El Juicio','Despierta a tu llamado: perdona, decide y renace.','Dudas de ti o postergas una decisión importante.',1],
+['El Mundo','Ciclo completo y logro: celebra y cierra con gratitud.','Algo quedó inconcluso: ciérralo antes de empezar otra cosa.',1]];
+const PALOS=[['Bastos','la acción, el deseo y tu energía'],['Copas','las emociones, los vínculos y la intuición'],['Espadas','la mente, las palabras y las decisiones'],['Oros','el cuerpo, el dinero y lo práctico']];
+const RANGOS=[['As','Un inicio potente y una oportunidad fresca', 'La oportunidad se retrasa o no la estás tomando',1],
+['Dos','Elección y equilibrio entre dos fuerzas','Indecisión que se alarga: elige y avanza',0],
+['Tres','Crecimiento y primeros frutos del esfuerzo','Falta de apoyo o resultados que tardan',1],
+['Cuatro','Estabilidad y pausa para sostener lo logrado','Estancamiento o apego a lo seguro',0],
+['Cinco','Conflicto, pérdida o fricción que enseña','El conflicto cede: empieza la reconciliación',-1],
+['Seis','Armonía, ayuda y avance compartido','Deuda emocional o ayuda que no llega',1],
+['Siete','Defensa de tu posición y estrategia','Te sientes en desventaja: cambia de estrategia',0],
+['Ocho','Movimiento rápido y progreso visible','Retrasos o energía dispersa',1],
+['Nueve','Casi llegas: resiliencia y logro personal','Cansancio o preocupación que nubla',1],
+['Diez','Culminación del ciclo, con su carga y su fruto','Suelta carga: no todo es tuyo de cargar',0],
+['Sota','Mensaje, curiosidad y aprendizaje nuevo','Noticias confusas o inmadurez en el tema',0],
+['Caballo','Impulso, noticia en camino y acción','Prisa sin rumbo o impulso que se apaga',1],
+['Reina','Madurez, cuidado y dominio sereno','Inseguridad o cuidado que se vuelve control',1],
+['Rey','Autoridad, experiencia y decisión firme','Rigidez o autoridad mal usada',1]];
+const MAZO=[...MAYORES.map(m=>({nombre:m[0],derecho:m[1],invertido:m[2],si:m[3],mayor:true})),
+...PALOS.flatMap(([palo,tema],pi)=>RANGOS.map(([rango,der,inv,si])=>({nombre:rango+' de '+palo,
+derecho:der+' en el terreno de '+tema+'.',invertido:inv+' en el terreno de '+tema+'.',
+si:Math.max(-1,Math.min(1,si+(pi===2?-1:0))),palo})))];
+const TIRADAS={
+una:['Una carta',['Mensaje para ti']],
+tres:['Tres cartas',['Pasado','Presente','Futuro']],
+sino:['Sí o no',['Respuesta']],
+celta:['Lectura extendida · Cruz Celta',['Situación actual','Lo que la cruza','Raíz del asunto','Pasado reciente','Lo que puede llegar','Futuro cercano','Tu actitud','Entorno','Esperanzas y temores','Resultado']],
+amor:['Amor',['Tú','La otra persona o la relación','Lo que une','Lo que pesa','Consejo']],
+dinero:['Dinero',['Situación','Lo que entra','Lo que se fuga','Oportunidad','Consejo']],
+trabajo:['Trabajo',['Situación','Tu fortaleza','Obstáculo','Oportunidad','Consejo']],
+salud:['Salud y energía',['Tu energía hoy','Lo que pide cuidado','Lo que ayuda','Consejo']],
+decision:['Decisión o camino',['Camino A','Camino B','Lo que no estás viendo','Lo que necesitas','Consejo']],
+luna:['Luna llena',['Lo que se revela','Lo que soltar','Lo que agradecer','Tu intención']]};
+const RUNAS=[
+['ᚠ','Fehu','Flujo y recursos: lo que circula crece; comparte y mueve tu abundancia.','Fuga o apego a lo material: revisa en qué se te va la energía.',1],
+['ᚢ','Uruz','Fuerza vital y salud: tu cuerpo y tu impulso están de tu lado.','Cansancio o fuerza mal dirigida: descansa y redirige.',1],
+['ᚦ','Thurisaz','Umbral y defensa: protege tu espacio y piensa antes de reaccionar.','Conflicto evitable: no muerdas el anzuelo.',0],
+['ᚨ','Ansuz','Mensaje y palabra: escucha, habla claro y atiende las señales.','Malentendidos: verifica antes de concluir.',1],
+['ᚱ','Raidho','Viaje y ritmo: avanza paso a paso, el camino ordena.','Retraso o desvío: ajusta la ruta sin abandonar.',1],
+['ᚲ','Kenaz','Fuego y claridad: una idea se enciende, crea y aprende.','Claridad tapada: busca otra fuente de luz.',1],
+['ᚷ','Gebo','Don e intercambio: dar y recibir en equilibrio.',null,1],
+['ᚹ','Wunjo','Alegría y armonía: celebra lo que ya está bien.','Alegría bloqueada por una expectativa: suéltala.',1],
+['ᚺ','Hagalaz','Granizo: sacudida que limpia; no controles, atraviesa.',null,-1],
+['ᚾ','Nauthiz','Necesidad y paciencia: lo justo, sin exceso, y a esperar.','Carencia que aprieta: pide ayuda y simplifica.',-1],
+['ᛁ','Isa','Hielo y pausa: nada se mueve hoy; conserva tu energía.',null,-1],
+['ᛃ','Jera','Cosecha y ciclo: lo sembrado da fruto a su tiempo.',null,1],
+['ᛇ','Eihwaz','Resistencia y raíz: aguanta firme, estás protegida.','Duda en el camino: vuelve a tu raíz.',0],
+['ᛈ','Perthro','Misterio y azar: algo se revela jugando; confía en el proceso.','Secreto que pesa: no fuerces la revelación.',0],
+['ᛉ','Algiz','Protección e instinto: tu intuición te cuida, hazle caso.','Vulnerabilidad: refuerza tus límites.',1],
+['ᛊ','Sowilo','Sol y vitalidad: claridad, éxito y energía plena.',null,1],
+['ᛏ','Tiwaz','Justicia y valor: actúa con honor aunque cueste.','Injusticia o sacrificio innecesario: revisa el costo.',1],
+['ᛒ','Berkano','Nacimiento y cuidado: algo nuevo crece si lo nutres.','Crecimiento lento o descuido: nutre con constancia.',1],
+['ᛖ','Ehwaz','Movimiento y confianza: avance en equipo o en pareja.','Fricción en el avance: realinea con quien caminas.',1],
+['ᛗ','Mannaz','Humanidad y espejo: mírate en otros y pide apoyo.','Conflicto con alguien o contigo: baja la defensa.',0],
+['ᛚ','Laguz','Agua e intuición: fluye, siente y no fuerces la corriente.','Emociones revueltas: espera a que el agua aclare.',1],
+['ᛜ','Ingwaz','Semilla en gestación: algo madura en silencio.',null,1],
+['ᛞ','Dagaz','Amanecer: cambio claro, un antes y un después.',null,1],
+['ᛟ','Othala','Herencia y hogar: raíces, familia y lo que es tuyo.','Tema familiar o de pertenencia que pide orden.',1]];
+const HEXAGRAMAS=['Lo Creativo: fuerza que inicia, actúa con constancia','Lo Receptivo: recibe, nutre y sigue el ritmo','La Dificultad Inicial: todo comienzo cuesta, persevera','La Necedad Juvenil: aprende y pide guía','La Espera: paciencia activa, el momento llega','El Conflicto: evita pleitos, busca acuerdo','El Ejército: orden y disciplina compartida','La Solidaridad: únete a los tuyos','La Fuerza Domesticadora: avance pequeño y constante','El Porte: pasos cuidadosos, sin pisar a nadie','La Paz: armonía que se cuida','El Estancamiento: pausa, no fuerces','La Comunidad: lazos que fortalecen','La Posesión: abundancia con medida','La Modestia: humildad que abre puertas','El Entusiasmo: energía que mueve, encáuzala','El Seguimiento: adapta tu paso al momento','El Trabajo en lo Echado a Perder: repara lo dañado','El Acercamiento: llega con cercanía y respeto','La Contemplación: mira antes de actuar','La Mordedura Tajante: decide y corta lo justo','La Gracia: belleza y forma con fondo','La Desintegración: suelta lo que se cae','El Regreso: vuelve a tu centro','La Inocencia: actúa sin doble intención','La Fuerza Domesticadora Mayor: acumula y espera','La Nutrición: cuida lo que te alimenta','La Preponderancia de lo Grande: carga pesada, busca apoyo','Lo Abismal: peligro y agua profunda, fluye con cuidado','Lo Adherente: fuego y claridad, apóyate en lo firme','La Influencia: atracción y cortejo, escucha','La Duración: constancia que sostiene','La Retirada: retírate a tiempo, sin perder dignidad','El Poder de lo Grande: fuerza con justicia','El Progreso: avance a la luz del día','El Oscurecimiento de la Luz: guarda tu luz en tiempos duros','La Familia: orden y cuidado en casa','La Oposición: diferencias que enseñan','El Obstáculo: rodea, no empujes','La Liberación: suelta la tensión','La Merma: menos es más, simplifica','El Aumento: crecimiento que se comparte','El Desbordamiento: decide con firmeza y aviso','El Encuentro: lo inesperado llega, mantén tus límites','La Reunión: junta a tu gente','El Ascenso: sube paso a paso','La Desazón: cansancio, busca tu fuente','El Pozo: tu recurso profundo sigue ahí','La Revolución: cambio necesario, prepáralo','El Caldero: nutre y transforma','La Conmoción: sacudida que despierta','La Quietud: detente y respira','El Desarrollo: avance gradual, como el árbol','La Muchacha que se Casa: acepta tu lugar sin perderte','La Abundancia: plenitud que se comparte','El Viajero: ligera de equipaje, sigue','Lo Suave: viento constante que penetra','Lo Sereno: alegría tranquila que contagia','La Dispersión: suelta y deja que se aclare','La Restricción: límites sanos que protegen','La Verdad Interior: confía en tu centro','La Preponderancia de lo Pequeño: detalles y humildad','Después de la Consumación: cuida lo logrado','Antes de la Consumación: casi, ordena el final'];
+const MATRIZ_HEX=[[1,10,13,25,44,6,33,12],[43,58,49,17,28,47,31,45],[14,38,30,21,50,64,56,35],[34,54,55,51,32,40,62,16],[9,61,37,42,57,59,53,20],[5,60,63,3,48,29,39,8],[26,41,22,27,18,4,52,23],[11,19,36,24,46,7,15,2]];
+const TRIGRAMA=l=>({'111':0,'110':1,'101':2,'100':3,'011':4,'010':5,'001':6,'000':7})[l.join('')];
+const numeroHex=lineas=>MATRIZ_HEX[TRIGRAMA(lineas.slice(3,6))][TRIGRAMA(lineas.slice(0,3))];
+let lec={modo:'tarot',tirada:'tres',pregunta:'',resultado:null};
+const barajar=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
+const veredictoSiNo=s=>s>0?'Sí, con buena señal.':s<0?'No por ahora: la señal pide pausa o cambio.':'Todavía no está claro: espera, reúne información y vuelve a preguntar.';
+function tirarTarot(){
+const [titulo,posiciones]=TIRADAS[lec.tirada];
+const cartas=barajar(MAZO).slice(0,posiciones.length).map(c=>({...c,invertida:Math.random()<.3}));
+const lineas=cartas.map((c,i)=>({pos:posiciones[i],titulo:c.nombre+(c.invertida?' (invertida)':' (derecha)'),detalle:c.invertida?c.invertido:c.derecho}));
+let combinada='';
+if(lec.tirada==='sino'){const c=cartas[0];combinada=veredictoSiNo(c.invertida?-c.si:c.si)+' '+lineas[0].detalle}
+else{const inv=cartas.filter(c=>c.invertida).length,may=cartas.filter(c=>c.mayor).length;
+const palos={};cartas.forEach(c=>{if(c.palo)palos[c.palo]=(palos[c.palo]||0)+1});
+const paloTop=Object.entries(palos).sort((a,b)=>b[1]-a[1])[0];
+combinada=(cartas.length===1?'Tu mensaje de hoy viene con '+cartas[0].nombre+'. ':'En conjunto: '+cartas[0].nombre+' abre la lectura y '+cartas[cartas.length-1].nombre+' marca hacia dónde va. ')+
+(may>=Math.ceil(cartas.length/2)?'Hay muchos arcanos mayores: es un tema importante de fondo, no un detalle. ':'')+
+(paloTop&&paloTop[1]>=2?'Predomina '+paloTop[0]+': el peso está en '+PALOS.find(p=>p[0]===paloTop[0])[1]+'. ':'')+
+(inv===0?'Todas derechas: la energía fluye a favor.':inv>=Math.ceil(cartas.length/2)?'Varias invertidas: hay bloqueos o energía hacia adentro; atiende eso primero.':'Alguna invertida señala dónde poner atención.')+
+(lec.tirada==='salud'?' Esto es orientación espiritual, no sustituye atención médica.':'')}
+lec.resultado={titulo:'Tarot · '+titulo,pregunta:lec.pregunta.trim(),lineas,combinada,guardada:false,fecha:today()};render()}
+function tirarRunas(tipo){
+if(tipo==='sino'){const r=barajar(RUNAS)[0],inv=!!r[3]&&Math.random()<.3;
+lec.resultado={titulo:'Runas · Sí o no',pregunta:lec.pregunta.trim(),lineas:[{pos:'Respuesta',titulo:r[0]+' '+r[1]+(inv?' (invertida)':''),detalle:inv?r[3]:r[2]}],
+combinada:veredictoSiNo(inv?-r[4]:r[4]),guardada:false,fecha:today()};render();return}
+const pos=['Situación','Desafío','Camino'],rs=barajar(RUNAS).slice(0,3).map(r=>({r,inv:!!r[3]&&Math.random()<.3}));
+lec.resultado={titulo:'Runas · Tirada de 3',pregunta:lec.pregunta.trim(),
+lineas:rs.map((x,i)=>({pos:pos[i],titulo:x.r[0]+' '+x.r[1]+(x.inv?' (invertida)':''),detalle:x.inv?x.r[3]:x.r[2]})),
+combinada:'En conjunto: '+rs[0].r[1]+' muestra dónde estás, '+rs[1].r[1]+' lo que pide atención y '+rs[2].r[1]+' el camino que se abre si actúas con conciencia.',
+guardada:false,fecha:today()};render()}
+function tirarIChing(){
+const sumas=Array.from({length:6},()=>[0,0,0].reduce(a=>a+(Math.random()<.5?2:3),0));
+const lineas=sumas.map(s=>s%2?1:0),cambiantes=sumas.map((s,i)=>s===6||s===9?i:-1).filter(i=>i>=0);
+const n=numeroHex(lineas),dibujo=lineas.slice().reverse().map((l,i)=>{const idx=5-i;return (l?'━━━':'━ ━')+(cambiantes.includes(idx)?' ●':'')}).join('\n');
+const out=[{pos:'Hexagrama '+n,titulo:dibujo,detalle:HEXAGRAMAS[n-1]+'.'}];
+let combinada='Monedas por línea (de abajo hacia arriba): '+sumas.join(', ')+'. ';
+if(cambiantes.length){const nuevas=lineas.map((l,i)=>cambiantes.includes(i)?1-l:l),n2=numeroHex(nuevas);
+out.push({pos:'Se transforma en el hexagrama '+n2,titulo:nuevas.slice().reverse().map(l=>l?'━━━':'━ ━').join('\n'),detalle:HEXAGRAMAS[n2-1]+'.'});
+combinada+='Las líneas marcadas con ● están cambiando: la situación se mueve del hexagrama '+n+' al '+n2+'.'}
+else combinada+='Sin líneas cambiantes: la situación se mantiene como está por ahora.';
+lec.resultado={titulo:'I Ching · Hexagrama '+n,pregunta:lec.pregunta.trim(),lineas:out,combinada,guardada:false,fecha:today()};render()}
+function guardarLectura(){
+const r=lec.resultado;if(!r||r.guardada)return;
+db.diario.push({id:'lectura-'+Date.now().toString(36),desc:'Lectura: '+r.titulo,tipo:'Lectura',fecha:r.fecha,
+notas:(r.pregunta?'Pregunta: '+r.pregunta+'\n':'')+r.lineas.map(l=>l.pos+': '+l.titulo+' — '+l.detalle).join('\n')+'\n'+r.combinada});
+r.guardada=true;save();render()}
+function runaDelDia(){
+const semilla=[...today().replace(/-/g,'')].reduce((a,c)=>a*31+ +c,11);
+const r=RUNAS[semilla%24],inv=!!r[3]&&semilla%3===0;
+return {r,inv}}
+function lecturasView(){
+const modos=[['tarot','🃏 Tarot'],['runas','ᚱ Runas'],['iching','🪙 I Ching']];
+const pregunta=el('input',{value:lec.pregunta,placeholder:'Tu pregunta (opcional)',oninput:()=>lec.pregunta=pregunta.value});
+const out=[card(h3('🧿 Lecturas'),
+el('div',{className:'acts'},...modos.map(([k,t])=>btn(t,()=>{lec.modo=k;lec.resultado=null;render()},lec.modo===k?'pri':''))),
+el('label',{},'Pregunta',pregunta))];
+if(lec.modo==='tarot'){
+const sel=el('select',{onchange:()=>{lec.tirada=sel.value;lec.resultado=null;render()}},...Object.entries(TIRADAS).map(([k,v])=>new Option(v[0]+' ('+v[1].length+(v[1].length===1?' carta':' cartas')+')',k)));
+sel.value=lec.tirada;
+out.push(card(el('label',{},'Tirada',sel),
+el('div',{className:'acts'},btn('Barajar y tirar',tirarTarot,'pri')),
+'Mazo completo de 78 cartas, derechas e invertidas, sin repetir en la tirada.'))}
+if(lec.modo==='runas'){
+const {r,inv}=runaDelDia(),ya=db.diario.some(x=>x.id==='lectura-runa-'+today());
+out.push(card(el('b',{textContent:'Runa del día: '+r[0]+' '+r[1]+(inv?' (invertida)':'')}),'\n'+(inv?r[3]:r[2]),
+el('div',{className:'acts'},ya?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar runa del día',()=>{
+db.diario.push({id:'lectura-runa-'+today(),desc:'Lectura: Runa del día '+r[1],tipo:'Lectura',fecha:today(),notas:r[0]+' '+r[1]+(inv?' (invertida)':'')+' — '+(inv?r[3]:r[2])});save();render()}))),
+card(el('b',{textContent:'Tirada de runas'}),
+el('div',{className:'acts'},btn('Tirada de 3 runas',()=>tirarRunas('tres'),'pri'),btn('Sí o no',()=>tirarRunas('sino'))),
+'24 runas del Futhark antiguo, sin repetir en la tirada.'))}
+if(lec.modo==='iching'){
+out.push(card(el('b',{textContent:'I Ching con monedas'}),
+'\nTres monedas por línea, seis líneas de abajo hacia arriba. Las líneas que cambian muestran hacia dónde se mueve la situación.',
+el('div',{className:'acts'},btn('Lanzar las monedas',tirarIChing,'pri'))))}
+const r=lec.resultado;
+if(r)out.push(card(h3(r.titulo),r.pregunta?'Pregunta: '+r.pregunta+'\n':'',
+...r.lineas.flatMap(l=>[el('b',{textContent:l.pos+': '+l.titulo}),'\n'+l.detalle+'\n']),
+el('b',{textContent:'Lectura combinada'}),'\n'+r.combinada,
+el('div',{className:'acts'},r.guardada?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar en mi diario',guardarLectura,'pri'))));
+const hist=db.diario.filter(x=>String(x.id||'').startsWith('lectura-')).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,10);
+out.push(card(el('b',{textContent:'Historial de lecturas'}),
+hist.length?'\n'+hist.map(x=>String(x.fecha||'').split('-').reverse().join('/')+' · '+x.desc.replace('Lectura: ','')).join('\n'):'\nTus lecturas guardadas aparecerán aquí y en tu Diario.'));
+return out}
+
 function render(){const _t=localStorage.getItem('grimorio_colores_appia')||db.tema||'';document.documentElement.dataset.t={'grimorio':'noche-oro','appia-claro':'amanecer-bruja','appia-oscuro':'vino-luna','blue-klein':'obsidiana','rosa':'amanecer-bruja','bosque':'bosque-mistico','pergamino':'amanecer-bruja','':'noche-oro'}[_t]||_t;$('#h').textContent=db.nombre?'Grimorio de '+db.nombre:'Mi Grimorio';
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Cargando…')));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
 if(activada===null){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Verificando tu activación…')));return}
 if(!activada){$('#nav').replaceChildren();$('#m').replaceChildren(...activacionView());return}
-const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🔱'],['trabajos','Mis trabajos','🪄'],['aquelarre','Mi aquelarre','👑'],['ajustes','Mi espacio','⚙️']];
+const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🔱'],['trabajos','Mis trabajos','🪄'],['aquelarre','Mi aquelarre','👑'],['lecturas','Lecturas','🧿'],['ajustes','Mi espacio','⚙️']];
 $('#nav').replaceChildren(...tabs.map(([k,t,i])=>{const b=btn('',()=>{if(k==='ajustes')return settings();view=k;render()});b.append(el('span',{textContent:i}),t);b.setAttribute('aria-current',k===view);return b}));
-$('#m').replaceChildren(...(view==='inicio'?home():view==='deidad'?deidadView():view==='trabajos'?trabajosView():view==='aquelarre'?aquelarreView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
+$('#m').replaceChildren(...(view==='inicio'?home():view==='deidad'?deidadView():view==='trabajos'?trabajosView():view==='aquelarre'?aquelarreView():view==='lecturas'?lecturasView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser&&activada)pushCloud()});
 render();
