@@ -4761,7 +4761,7 @@ const LEXICO_SUENOS=[
 ['arbol|bosque|flor|flores|jardin|planta|rosa','El árbol / el jardín','Plantas y árboles','crecimiento, raíz, linaje y lo que florece o se marchita','tu desarrollo personal y su ritmo','el árbol del mundo y el jardín interior','árbol sagrado en cosmologías de todo el planeta','árbol seco puede hablar de una etapa sin nutrición','¿Qué parte de ti está floreciendo y cuál pide agua?'],
 ['montana|montaña|subir|escalar|cima','La montaña','Lugares','meta, esfuerzo y altura alcanzada o temida','ambición, carga o deseo de reconocimiento','la montaña sagrada y la ascensión','lugar de revelación en muchas religiones','no llegar a la cima puede ser frustración o ritmo propio','¿Qué cima persigues y a qué costo?'],
 ['examen|tarde|reloj|tiempo|esperar|fila','El examen / el tiempo','Situaciones','evaluación, presión y miedo a no llegar','tema típico frecuente décadas después de estudiar','la prueba iniciática','el tiempo como destino en lecturas tradicionales','puede ser autoexigencia, no un aviso externo','¿Ante quién sientes que te examinan?'],
-['pareja|esposo|esposa|novio|novia|expareja|amante|beso|abrazo','La pareja','Personas','vínculo, deseo, espejo y lo que buscas o repites en el amor','tu patrón relacional: acercamiento, huida o reclamo','la unión de opuestos y el ánima/ánimus junguiano','vínculo sagrado o karma en lecturas espirituales; creencia, no hecho','puede mostrar una necesidad tuya proyectada en el otro','¿Qué te está mostrando esa persona de ti?'],
+['pareja|esposo|esposa|novio|novia|expareja|amante','La pareja','Personas','vínculo, deseo, espejo y lo que buscas o repites en el amor','tu patrón relacional: acercamiento, huida o reclamo','la unión de opuestos y el ánima/ánimus junguiano','vínculo sagrado o karma en lecturas espirituales; creencia, no hecho','puede mostrar una necesidad tuya proyectada en el otro','¿Qué te está mostrando esa persona de ti?'],
 ['desconocid|extrano|extraño|hombre|mujer|anciana|anciano|bruja|angel|demonio|fantasma|espiritu','La figura desconocida','Personas','una parte de ti aún sin nombre, o una presencia que condensa una emoción','contenido propio proyectado en una figura','el desconocido como sombra, guía o trickster según su conducta','ángeles, espíritus o guías en tradiciones espirituales; se explora como creencia','si amenaza, puede ser miedo; si ayuda, un recurso interno','¿Qué te dijo o te hizo sentir esa figura?'],
 ['nadar|ahogar|ahogando|sumergir|bucear','Nadar / ahogarse','Agua y océanos','tu relación con la emoción: moverte en ella o sentirte superada','capacidad de sostener lo que sientes','descenso a las aguas del inconsciente','inmersión ritual y renacimiento','ahogarse puede señalar saturación; nadar bien, dominio emocional','¿Estás nadando tu emoción o te está llevando?'],
 ['gritar|sin voz|no podia hablar|no podia gritar|silencio','Quedarse sin voz','Acciones','lo no dicho, impotencia y una verdad retenida','dificultad para poner límites o pedir','la voz del alma que busca salir','el silencio como voto o como castigo en tradiciones diversas','puede acompañar parálisis del sueño, fenómeno del REM','¿Qué no estás diciendo despierta?'],
@@ -4863,15 +4863,89 @@ const GRIMORIO_SUENOS=[
 ['visita|vino a verme|se aparecio|se apareció|guia|guía','El sueño de visita','Tipos de sueño','encuentro sereno con un ser querido o guía: paz en el pecho y mensaje breve y claro, según la tradición','también puede ser duelo elaborándose; ambas lecturas pueden convivir','¿Qué paz o qué frase te dejó esa visita?'],
 ['ordinario|cotidiano|como siempre|dia normal|día normal','El sueño ordinario','Tipos de sueño','polvo del día: tensiones, conversaciones inacabadas e imágenes residuales que se disuelven al despertar','no todo sueño es oráculo; algunos solo digieren el día','¿Qué conversación inacabada se repitió en tu sueño?']];
 const LENTES_GRIMORIO={'Elementos y naturaleza':['tu estado emocional y los ciclos que te atraviesan','la naturaleza como espejo del alma en la tradición de las brujas'],'Animales y tótems':['tu instinto y la parte animal que te guía o te alerta','el tótem como aliado y mensajero en la sabiduría popular'],'Cuerpo y acciones':['tu imagen, tu fuerza y lo que tu cuerpo sabe antes que tu mente','el cuerpo como templo y oráculo'],'Lugares y espacios':['tu identidad y las zonas de ti que habitas o evitas','el espacio sagrado y el umbral entre mundos'],'Objetos y arquetipos':['tu valor, tus vínculos y tus decisiones concretas','el objeto como talismán y memoria'],'Arcanos del tarot':['un arquetipo mayor activado en tu historia actual','el arcano como espejo onírico'],'Hierbas y rituales':['tu cuidado del descanso y tu intención antes de dormir','la herbolaria tradicional del sueño'],'Tipos de sueño':['la naturaleza misma de este sueño y cómo registrarlo','la clasificación tradicional de los sueños']};
-function grimorioComoLexico(g){const lente=LENTES_GRIMORIO[g[2]]||['tu momento interior','la tradición simbólica'];return[g[0],g[1],g[2],g[3],'en clave psicológica puede hablar de '+lente[0],'imagen arquetípica de '+g[1].toLowerCase(),'en el Gran Grimorio de los Sueños se lee así: '+g[3]+' Es tradición simbólica, no predicción','Variación: '+g[4],g[5]]}
+function grimorioComoLexico(g){const lente=LENTES_GRIMORIO[g[2]]||['tu momento interior','la tradición simbólica'];return[g[0],g[1],g[2],g[3],'en clave psicológica puede hablar de '+lente[0],'imagen arquetípica de '+g[1].toLowerCase(),'en el Gran Grimorio de los Sueños se lee así: '+g[3]+' Es tradición simbólica, no predicción','Variación: '+g[4],g[5],'grimorio']}
 const raizSueno=w=>{let r=w;for(let i=0;i<3;i++)r=r.replace(/(ando|iendo|aron|aban|ado|ada|ados|adas|es|s|a|o|e)$/,'');return r};
 function coincideSueno(claves,t,tokens){if(new RegExp('(?<![a-zñ])(?:'+claves+')(?![a-zñ])').test(t))return true;return claves.split('|').some(c=>{const palabras=c.trim().split(/\s+/).filter(x=>x.length>4);if(!palabras.length)return false;return palabras.every(pal=>tokens.some(tok=>{let n=0;while(n<pal.length&&n<tok.length&&pal[n]===tok[n])n++;return n>=5&&n>=Math.min(pal.length,tok.length)-2}))})}
 let grimorioEstado={busca:'',cat:'Todas',ficha:null};
 
+
+// ===== Voz de bruja y médium: umbral, arcano, aura, hierba/vela, ficha y recurrencias =====
+const deidadRefSueno=()=>{try{return (typeof db!=='undefined'&&db&&db.deidadId&&typeof nombreDeidad==='function')?nombreDeidad():''}catch{return ''}};
+function recurrenciasSueno(simbolos,emociones){
+let hist=[];try{hist=Array.isArray(db.suenos)?db.suenos:[]}catch{}
+const nombreDe=x=>{const f=FICHAS_SUENOS.find(y=>y[0]===x);return f?f[1]:x};
+const cuentaSim={},cuentaEmo={};
+hist.forEach(r=>{const sims=[...(Array.isArray(r.simbolos)?r.simbolos:[]),...((r.ficha&&Array.isArray(r.ficha.simbolos))?r.ficha.simbolos:[])].map(nombreDe);
+[...new Set(sims.map(x=>normSueno(x)))].forEach(k=>{const orig=sims.find(x=>normSueno(x)===k);cuentaSim[orig]=(cuentaSim[orig]||0)+1});
+const emos=[r.emocion,...(Array.isArray(r.emociones)?r.emociones:[]),...((r.ficha&&r.ficha.emocion)?[r.ficha.emocion]:[])].filter(Boolean);
+[...new Set(emos.map(x=>normSueno(x)))].forEach(k=>{const orig=emos.find(x=>normSueno(x)===k);cuentaEmo[orig]=(cuentaEmo[orig]||0)+1})});
+const repSim=simbolos.filter(n=>cuentaSim[n]>0).map(n=>n+' (ya apareció en '+cuentaSim[n]+(cuentaSim[n]===1?' sueño guardado':' sueños guardados')+')');
+const repEmo=emociones.filter(n=>Object.keys(cuentaEmo).some(k=>normSueno(k)===normSueno(n))).map(n=>n+' (emoción repetida en tu historial)');
+const topSim=Object.entries(cuentaSim).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,c])=>n+' ×'+c);
+const topEmo=Object.entries(cuentaEmo).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>n+' ×'+c);
+return{repSim,repEmo,topSim,topEmo,total:hist.length}}
+function estructuraSueno(ctx){
+const{t,principales,secundarias,emociones,personas,acciones,repetido,sintesis,preguntas}=ctx;
+const nombres=principales.map(x=>x.e[1]);
+const todos=[...principales,...secundarias];
+const tiene=re=>re.test(t);
+let umbral,umbralTxt;
+if(tiene(/lucido|lúcido|sabia que sonaba|sabía que soñaba|controlaba el sueno|controlaba el sueño/)){umbral='Umbral de lucidez';umbralTxt='Cruzaste despierta dentro del sueño: es el umbral donde la soñante deja de ser arrastrada y empieza a dialogar con la escena. Lo trabajo como entrenamiento de conciencia, no como truco.'}
+else if(tiene(/fallecid|difunt|visita|vino a verme|se aparecio|se apareció/)||(personas.some(p=>/abuela|abuelo/.test(p))&&tiene(/abraza|abrazo|me dijo|todo esta bien|todo está bien|calma|paz/))){umbral='Umbral de visita';umbralTxt='Este sueño huele a visita: una presencia querida cruza el velo con serenidad. En la tradición que sigo se recibe con reverencia y se registra tal cual; también es duelo elaborándose, y ambas lecturas pueden convivir sin pelear.'}
+else if(tiene(/pesadilla|terror|persegu|ataca|muerde|sin voz|no podia gritar|no podía gritar|paralisis|parálisis/)){umbral='Umbral de sombra';umbralTxt='Entraste al umbral de sombra: lo que evitas despierta tomó forma y te salió al paso. No vengo a asustarte; vengo a que lo mires de frente, porque la sombra que se nombra pierde la mitad de su fuerza.'}
+else if(tiene(/transform|mariposa|muda|se convierte|se volvio|muerte|morir|torre|derrumbe/)){umbral='Umbral de transformación';umbralTxt='Es un sueño de metamorfosis: algo en ti está dejando su forma anterior. Como bruja te lo digo claro: la transformación duele menos cuando se acompaña que cuando se resiste.'}
+else if(tiene(/embarazo|embarazada|bebe|bebé|nacimiento|parir|gestando|semilla/)){umbral='Umbral de gestación';umbralTxt='Hay algo gestándose en tu noche: una obra, una etapa o una versión tuya que aún no nace. Este umbral pide cuidado, no prisa.'}
+else if(tiene(/agua turbia|inundacion|inundación|barro|lodo|tormenta|huracan|huracán|olas grandes/)){umbral='Umbral de limpieza';umbralTxt='Las aguas de este sueño piden limpieza: emoción acumulada que busca salida. Mi oficio aquí es ayudarte a drenar sin ahogarte en la interpretación.'}
+else if(tiene(/eclipse|espejo|secreto|sacerdotisa|luna|buho|búho|cuervo/)){umbral='Umbral de revelación velada';umbralTxt='Sueño de velo y revelación: algo se muestra a medias, como debe mostrarse lo que aún madura. No fuerces la cortina; anota la imagen y deja que la luna haga su trabajo.'}
+else if(tiene(/volar|volaba|vuelo|estrella|sol|amanecer|alegria|alegría/)){umbral='Umbral de elevación';umbralTxt='Te elevaste sobre la escena: este umbral da perspectiva y soberanía. Aprovéchalo despierta, que la altura del sueño también es una instrucción.'}
+else{umbral='Umbral cotidiano';umbralTxt='Es un sueño del umbral cotidiano: polvo del día, conversaciones inacabadas y emociones en digestión. No todo sueño es oráculo, y saber distinguirlo también es oficio de bruja.'}
+const mapa=todos.length?todos.map(x=>x.e[1]+(x.e[9]==='grimorio'?'':' (extensión)')+': '+x.e[3]+'.').join('\n'):'Tu relato no trae un símbolo dominante del grimorio; el mapa se traza por la escena, la emoción y la secuencia, y lo leo así, sin inventarte emblemas.';
+let arcano,arcanoTxt;
+if(/torre|derrumbe|colapso/.test(t)){arcano='XVI · La Torre';arcanoTxt='La Torre preside este sueño: una estructura falsa se agrieta para liberarte.'}
+else if(/diablo|demonio|cadenas|tentacion|tentación|apego/.test(t)){arcano='XV · El Diablo';arcanoTxt='El Diablo señala el apego que te ata la fuerza vital; mira la cadena, suele estar más floja de lo que crees.'}
+else if(/colgado|colgada|suspendid|inmovil|inmóvil|paralisis|parálisis/.test(t)){arcano='XII · El Colgado';arcanoTxt='El Colgado te pide cambiar el ángulo y soltar el control por un rato.'}
+else if(umbral==='Umbral de visita'){arcano='XVII · La Estrella';arcanoTxt='La Estrella vierte agua serena sobre el duelo: sanación, esperanza y una fe que se renueva en silencio.'}
+else if(umbral==='Umbral de sombra'){arcano='XVIII · La Luna';arcanoTxt='La Luna gobierna este umbral: lo que aún no está claro, el miedo que deforma las formas y la intuición que, aun así, sabe el camino.'}
+else if(umbral==='Umbral de transformación'){arcano='XIII · La Muerte';arcanoTxt='La Muerte, arcano de cierre y transformación: no anuncia defunción, anuncia que una etapa ya cumplió.'}
+else if(umbral==='Umbral de gestación'){arcano='III · La Emperatriz';arcanoTxt='La Emperatriz cuida lo que se gesta: cuerpo, obra y abundancia en formación.'}
+else if(umbral==='Umbral de limpieza'){arcano='XIV · La Templanza';arcanoTxt='La Templanza mezcla las aguas con medida: ni represión ni desborde, integración.'}
+else if(umbral==='Umbral de revelación velada'||umbral==='Umbral de lucidez'){arcano='II · La Sacerdotisa';arcanoTxt='La Sacerdotisa guarda el velo: tu intuición ya leyó lo que tu mente aún discute.'}
+else if(umbral==='Umbral de elevación'){arcano='XIX · El Sol';arcanoTxt='El Sol trae claridad y alegría sin maquillaje: lo visto desde arriba se puede sostener despierta.'}
+else if(/camino|viaje|tren|avion|barco|manejar|conducir/.test(t)){arcano='VII · El Carro';arcanoTxt='El Carro pregunta por tu dirección y por quién lleva las riendas.'}
+else if(/pareja|boda|casamiento|beso|abrazo/.test(t)){arcano='VI · Los Enamorados';arcanoTxt='Los Enamorados ponen el vínculo y la elección en el centro.'}
+else if(/examen|tarde|reloj/.test(t)){arcano='XI · La Justicia';arcanoTxt='La Justicia pesa exigencia y merecimiento: revisa si la balanza que te juzga es tuya.'}
+else if(/dinero|oro|tesoro|joya/.test(t)){arcano='X · La Rueda de la Fortuna';arcanoTxt='La Rueda gira sobre tu valor y tus recursos: lo que hoy sube pide raíz para no caer.'}
+else{arcano='XVIII · La Luna';arcanoTxt='La Luna acompaña este relato: intuición, ciclos y lo que madura en penumbra.'}
+const preguntaGuia=(principales.length?principales[0].e[8]:'¿Qué imagen de este sueño no se te va de la cabeza?');
+const esVisita=umbral==='Umbral de visita'||/fallecid|difunt|visita|vino a verme|se aparecio|se apareció|cementerio|tumba/.test(t);
+const senales=[];if(/calma|paz|seren/.test(t))senales.push('serenidad en el pecho');if(/abraza|abrazo|acaricia/.test(t))senales.push('contacto afectuoso');if(/me dijo|dice|susurra|frase/.test(t))senales.push('frase breve y clara');if(/luz|brillo|resplandor/.test(t))senales.push('luz o brillo en la escena');
+const visita=esVisita?('Marco señal de visita en la tradición que trabajo'+(senales.length?': '+senales.join(', '):': presencia de una persona fallecida o de un guía en el relato')+'. Como médium te lo entrego como creencia y consuelo posible, nunca como hecho comprobado ni como mensaje garantizado del Más Allá; tu duelo también habla en este sueño y merece el mismo respeto.'):'En este relato no marco señal de visita del Más Allá: no hay presencia fallecida ni guía sereno que lo sostenga, y no voy a inventártela. Si una noche llega, la reconocerás por la paz que deja al despertar.';
+let hierba,vela,hierbaTxt;
+if(umbral==='Umbral de sombra'){hierba='ruda';vela='vela negra o azul';hierbaTxt='Para cortar la pesadilla y sellar tu descanso te receto ruda junto a la cama y una vela negra que absorba la carga, o azul si necesitas calma antes que corte.'}
+else if(umbral==='Umbral de visita'){hierba='manzanilla';vela='vela blanca';hierbaTxt='Para honrar la visita y descansar sin sobresaltos: manzanilla en tu ritual nocturno y una vela blanca de purificación y memoria serena.'}
+else if(umbral==='Umbral de transformación'){hierba='laurel';vela='vela morada';hierbaTxt='Para acompañar la metamorfosis: laurel con tu pregunta escrita y una vela morada que abra el ojo interior.'}
+else if(umbral==='Umbral de limpieza'){hierba='romero';vela='vela blanca';hierbaTxt='Para limpiar las aguas: romero para purificar y recordar con nitidez, y vela blanca de claridad.'}
+else if(umbral==='Umbral de revelación velada'||umbral==='Umbral de lucidez'){hierba='artemisa';vela='vela morada';hierbaTxt='Para afinar la videncia nocturna: artemisa, hierba de los sueños vívidos, y vela morada de intuición.'}
+else if(umbral==='Umbral de gestación'){hierba='lavanda';vela='vela blanca';hierbaTxt='Para cuidar lo que se gesta: lavanda que aquieta la mente y vela blanca que purifica el nido.'}
+else{hierba='lavanda';vela='vela azul';hierbaTxt='Para integrar este sueño y dormir protegida: lavanda que teje serenidad y vela azul de paz para tu sistema nervioso.'}
+hierbaTxt+=' Seguridad de bruja responsable: la hierba va en bolsita junto a la almohada o en tu altar, no la ingieras por esta lectura y suspende si te irrita; la vela se enciende solo con supervisión, lejos de cortinas, papel, mascotas y niños, sobre soporte resistente al calor, y se apaga antes de dormir.';
+const auraMap={miedo:'violeta oscuro con borde gris azulado',terror:'violeta oscuro con borde gris azulado',angustia:'gris azulado con vetas violetas',calma:'azul sereno con blanco nacarado',paz:'azul sereno con blanco nacarado',alegria:'dorado cálido',tristeza:'azul profundo con plateado',enojo:'rojo encendido con ámbar',amor:'rosa con dorado suave',culpa:'marrón grisáceo que pide limpieza',verguenza:'rosa turbio',sorpresa:'amarillo destello'};
+let aura=emociones.map(e=>auraMap[e]).filter(Boolean);
+if(/agua|mar|rio|luna/.test(t))aura.push('azul lunar y plateado');if(/fuego|sol|vela/.test(t))aura.push('ámbar de llama');if(/bosque|arbol|jardin|hierba/.test(t))aura.push('verde de raíz');
+aura=[...new Set(aura)].slice(0,3);if(!aura.length)aura=['violeta de penumbra con un hilo dorado'];
+const ahora=new Date();let fase='';try{fase=moon(today())[1]+' · iluminación aproximada del '+lunaDatos().iluminacion+' %'}catch{fase='fase lunar de esta noche'}
+const accion='Esta noche, antes de dormir, enciende tu '+vela+' con supervisión unos minutos, deja tu '+hierba+' junto a tu almohada y escribe en tu diario la respuesta a la pregunta guía. Mañana anota el primer sueño que recuerdes, aunque sea un fragmento.';
+const ficha={fechaHora:ahora.toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short'}),faseLunar:fase,emocion:emociones.join(', ').replace('alegria','alegría')||'sin registrar',aura:aura.join(' · '),simbolos:nombres,lecturaResumida:umbral+': '+(nombres.length?'tu sueño cruza '+nombres.join(', '):'tu escena onírica')+(emociones.length?' bajo una emoción de '+emociones.join(' y '):'')+'. '+arcanoTxt,accion};
+const rec=recurrenciasSueno(nombres,emociones);
+const recurrenciaTxt=rec.total===0?'Este será el primer sueño de tu historial: a partir de aquí detectaré símbolos y emociones que regresen, porque lo que se repite en la noche suele pedir atención despierta.':((rec.repSim.length||rec.repEmo.length)?'Ojo de médium sobre tu historial: '+[...rec.repSim,...rec.repEmo].join('; ')+'. Lo recurrente no es casualidad decorativa: es el tema que tu noche insiste en trabajar.':'En tu historial guardado no se repiten todavía estos símbolos ni esta emoción: es una hebra nueva en tu tejido onírico.');
+const deidad=deidadRefSueno();
+const voz='Escúchame bien, soñante: soy la bruja y médium que guarda este oráculo, experta en hierbas, velas, tarot, auras y energías, y leo tu sueño desde El Gran Grimorio de los Sueños como fuente principal.'+(deidad?' Trabajo bajo la mirada de '+deidad+', la deidad que tú elegiste.':'')+' No te vendo certezas: te entrego un mapa para que camines tu noche con los ojos abiertos.';
+return{voz,umbral,umbralTxt,mapa,arcano,arcanoTxt,preguntaGuia,visita,hierba,vela,hierbaTxt,aura:aura.join(' · '),ficha,recurrenciaTxt,recurrencias:rec}}
+
 function analizarSueno(texto,emocion,repetido,contexto){
 const t=normSueno(texto);
 const tokens=t.split(/[^a-zñ]+/).filter(Boolean);
-const lex=[...GRIMORIO_SUENOS.map(grimorioComoLexico),...LEXICO_SUENOS].map(e=>{const re=new RegExp('(?<![a-zñ])(?:'+e[0]+')(?![a-zñ])','g');const m=t.match(re);const ok=m||coincideSueno(e[0],t,tokens);let pos=m?t.search(re):9999;if(!m&&ok){const tk=tokens.find(tok=>coincideSueno(e[0],'', [tok]));if(tk)pos=t.indexOf(tk)}return{e,n:m?m.length:(ok?1:0),pos}}).filter(x=>x.n>0).sort((a,b)=>a.pos-b.pos||b.n-a.n);
+const lex=[...GRIMORIO_SUENOS.map(grimorioComoLexico),...LEXICO_SUENOS].map(e=>{const re=new RegExp('(?<![a-zñ])(?:'+e[0]+')(?![a-zñ])','g');const m=t.match(re);const ok=m||coincideSueno(e[0],t,tokens);let pos=m?t.search(re):9999;if(!m&&ok){const tk=tokens.find(tok=>coincideSueno(e[0],'', [tok]));if(tk)pos=t.indexOf(tk)}return{e,n:m?m.length:(ok?1:0),pos}}).filter(x=>x.n>0).sort((a,b)=>a.pos-b.pos||((b.e[9]==='grimorio')-(a.e[9]==='grimorio'))||b.n-a.n);
 const vistos=new Set();const lexUnico=lex.filter(x=>{const k=raizSueno(normSueno(x.e[1]).replace(/^(la|el|los|las) /,'').split(/[^a-zñ]+/)[0]);if(vistos.has(k))return false;vistos.add(k);return true});lex.length=0;lex.push(...lexUnico);
 const fichas=FICHAS_SUENOS.map(f=>{const m=t.match(new RegExp(f[3],'g'));return{f,n:m?m.length:0}}).filter(x=>x.n>0);
 const principales=lex.slice(0,4),secundarias=lex.slice(4,8);
@@ -4897,7 +4971,8 @@ const capas=[
 const coincidencias='Coincidencias: tradiciones antiguas, psicología y lectura simbólica coinciden en tomar el sueño en serio y en que la emoción y el contexto del soñante mandan. Diferencias: Egipto y Mesopotamia leían presagios; Freud, deseos y restos diurnos; Jung, compensación y arquetipos; la neurociencia describe mecanismos del REM sin decodificar símbolos. '+(fichas.length?'En tus símbolos, esa diferencia se ve en concreto en la capa histórica.':'');
 const preguntas=(principales.length?principales.slice(0,3).map(x=>x.e[8]).join(' '):'¿Qué imagen del sueño no se te va de la cabeza? ')+' ¿Qué emoción quedó al despertar? ¿Qué harías distinto si volvieras a entrar al sueño?';
 const conclusion='La lectura de conjunto: '+(nombres.length?'tu sueño cruza '+nombres.join(' con ')+' y '+(emociones.length?'lo tiñe de '+emociones.join(' y '):'te deja una escena para mirar de frente')+'. ':'tu sueño te deja una escena para mirar de frente. ')+'Quédate con la emoción y con tu asociación personal; usa los símbolos como espejo, no como sentencia. Si el sueño se repite con angustia o afecta tu descanso, registrarlo y hablarlo con un profesional es más útil que buscar un presagio.';
-return{titulo,sintesis,principales:fichas.map(x=>x.f),secundarias:[],lex:principales.map(x=>x.e),lexSec:secundarias.map(x=>x.e),personas,lugares,acciones:acciones.map(a=>a[1]),emociones,contraste:accionTxt,capas,coincidencias,
+const estructura=estructuraSueno({t,principales,secundarias,emociones,personas,acciones,repetido,sintesis,preguntas});
+return{titulo,sintesis,principales:fichas.map(x=>x.f),secundarias:[],lex:principales.map(x=>x.e),lexSec:secundarias.map(x=>x.e),personas,lugares,acciones:acciones.map(a=>a[1]),emociones,contraste:accionTxt,capas,coincidencias,estructura,
 alternativas:'Lectura alternativa: también puede ser resto diurno sin mensaje, reprocesamiento emocional del REM o una imagen personal sin correspondencia tradicional. Lo que no puede determinarse: futuro, muerte, infidelidad ni mensajes de otra persona.',
 preguntas,conclusion}}
 function fichaSuenoCard(f){
@@ -4916,31 +4991,43 @@ const emocion=el('input',{value:suenoEstado.emocion,placeholder:'¿Qué sentiste
 const repetido=el('select',{onchange:()=>suenoEstado.repetido=repetido.value},...['No','Sí','No lo sé'].map(x=>new Option('¿Se ha repetido? '+x,x)));repetido.value=suenoEstado.repetido;
 const contexto=el('textarea',{value:suenoEstado.contexto,placeholder:'Contexto personal (opcional): qué vivías, qué te recordó…',rows:3,oninput:()=>suenoEstado.contexto=contexto.value});
 const out=[card(h3('El Oráculo de los Sueños'),
-el('p',{textContent:'Cuéntame tu sueño y lo interpretamos completo: símbolos, acciones, emociones y relaciones, en siete capas. Se lee como hipótesis simbólica y psicológica, nunca como predicción.'}),
+el('p',{textContent:'Cuéntame tu sueño, soñante. Te leo como bruja y médium —hierbas, velas, tarot, auras y energías— desde El Gran Grimorio de los Sueños: clasificación del umbral, mapa de símbolos, arcano, visita, hierba o vela y tu ficha para el diario nocturno. Sin predicciones vendidas como certeza.'}),
 el('label',{},'Interpretar un sueño',texto),
 el('label',{},'Emoción',emocion),repetido,
 el('label',{},'Contexto',contexto),
 el('div',{className:'acts'},btn('Interpretar mi sueño',()=>{suenoEstado.resultado=analizarSueno(suenoEstado.texto,suenoEstado.emocion,suenoEstado.repetido,suenoEstado.contexto);render()},'pri')))];
 const r=suenoEstado.resultado;
-if(r){out.push(card(h3(r.titulo),el('p',{textContent:r.sintesis}),
-el('p',{textContent:'Personajes: '+(r.personas.join(', ')||'no identificados')+' · Lugares: '+(r.lugares.join(', ')||'no identificados')+' · Acciones: '+(r.acciones.join(', ')||'no identificadas')}),
+if(r){const es=r.estructura||{};out.push(card(h3(r.titulo),
+el('p',{textContent:es.voz||''}),
+el('p',{textContent:r.sintesis}),
+el('b',{textContent:'1 · Clasificación del umbral — '+(es.umbral||'')}),el('p',{textContent:es.umbralTxt||''}),
+el('b',{textContent:'2 · Mapa de símbolos'}),el('p',{textContent:es.mapa||''}),
+el('p',{textContent:'Personajes: '+(r.personas.join(', ')||'la escena misma')+' · Lugares: '+(r.lugares.join(', ')||'el territorio del sueño')+' · Acciones: '+(r.acciones.join(', ')||'la imagen manda')}),
 el('p',{textContent:r.contraste}),
-el('b',{textContent:'Símbolos identificados (toca para ver su ficha)'}),
-el('p',{textContent:'Elementos del relato: '+((r.lex||[]).map(e=>e[1]).join(', ')||'escena personal')+((r.lexSec||[]).length?' · también: '+r.lexSec.map(e=>e[1]).join(', '):'')}),
 el('div',{className:'acts'},...[...r.principales,...r.secundarias].map(f=>btn(f[1],()=>{suenoEstado.ficha=f;render()}))),
+el('b',{textContent:'3 · Arcano Mayor — '+(es.arcano||'')}),el('p',{textContent:(es.arcanoTxt||'')+' Pregunta guía: '+(es.preguntaGuia||r.preguntas)}),
+el('b',{textContent:'4 · Señal de visita del Más Allá'}),el('p',{textContent:es.visita||''}),
+el('b',{textContent:'5 · Hierba o vela sugerida — '+(es.hierba||'')+' · '+(es.vela||'')}),el('p',{textContent:es.hierbaTxt||''}),
+el('b',{textContent:'Recurrencias en tu historial'}),el('p',{textContent:es.recurrenciaTxt||''}),
+el('b',{textContent:'Las siete capas, bajo el velo'}),
 ...r.capas.flatMap(([t,c])=>[el('b',{textContent:t}),el('p',{textContent:c})]),
 el('b',{textContent:'Coincidencias y diferencias'}),el('p',{textContent:r.coincidencias}),
 el('b',{textContent:'Interpretaciones alternativas'}),el('p',{textContent:r.alternativas}),
 el('b',{textContent:'Preguntas de reflexión'}),el('p',{textContent:r.preguntas}),
 el('b',{textContent:'Conclusión integradora'}),el('p',{textContent:r.conclusion}),
+el('b',{textContent:'6 · Ficha para tu diario nocturno'}),
+el('p',{textContent:es.ficha?('Fecha y hora: '+es.ficha.fechaHora+'\nFase lunar: '+es.ficha.faseLunar+'\nEmoción: '+es.ficha.emocion+'\nTonos de aura: '+es.ficha.aura+'\nSímbolos: '+(es.ficha.simbolos.join(', ')||'escena personal')+'\nLectura resumida: '+es.ficha.lecturaResumida+'\nAcción consciente: '+es.ficha.accion):''}),
 el('div',{className:'acts'},btn('Guardar en mi diario e historial',()=>{
 if(!Array.isArray(db.suenos))db.suenos=[];
-const reg={id:'sueno-'+Date.now().toString(36),fecha:today(),titulo:r.titulo,texto:suenoEstado.texto,emocion:suenoEstado.emocion,repetido:suenoEstado.repetido,contexto:suenoEstado.contexto,simbolos:r.principales.map(f=>f[0])};
+const es2=r.estructura||{};
+const reg={id:'sueno-'+Date.now().toString(36),fecha:today(),titulo:r.titulo,texto:suenoEstado.texto,emocion:suenoEstado.emocion,emociones:r.emociones,repetido:suenoEstado.repetido,contexto:suenoEstado.contexto,simbolos:(r.lex||[]).map(e=>e[1]),umbral:es2.umbral,arcano:es2.arcano,ficha:es2.ficha};
 db.suenos.push(reg);
-db.diario.push({id:reg.id,desc:'Sueño: '+r.titulo,tipo:'Sueño',fecha:reg.fecha,notas:suenoEstado.texto+'\n'+r.sintesis+'\n'+r.conclusion});
+db.diario.push({id:reg.id,desc:'Sueño: '+r.titulo,tipo:'Sueño',fecha:reg.fecha,notas:suenoEstado.texto+'\n'+(es2.ficha?('Ficha nocturna — '+es2.ficha.fechaHora+' · '+es2.ficha.faseLunar+' · Emoción: '+es2.ficha.emocion+' · Aura: '+es2.ficha.aura+'\nSímbolos: '+es2.ficha.simbolos.join(', ')+'\n'+es2.ficha.lecturaResumida+'\nAcción consciente: '+es2.ficha.accion):r.sintesis+'\n'+r.conclusion)});
 save();alert('Guardado en tu diario y en el historial de sueños.');render()},'pri'))))}
 const hist=Array.isArray(db.suenos)?[...db.suenos].reverse().slice(0,10):[];
-out.push(card(h3('Historial de sueños'),hist.length?el('p',{textContent:hist.map(x=>String(x.fecha||'').split('-').reverse().join('/')+' · '+x.titulo).join('\n')}):el('p',{textContent:'Tus sueños interpretados y guardados aparecerán aquí.'})));
+const recHist=recurrenciasSueno([],[]);
+out.push(card(h3('Historial de sueños'),hist.length?el('p',{textContent:hist.map(x=>String(x.fecha||'').split('-').reverse().join('/')+' · '+x.titulo+(x.umbral?' · '+x.umbral:'')).join('\n')}):el('p',{textContent:'Tus sueños interpretados y guardados aparecerán aquí.'}),
+hist.length?el('p',{textContent:'Recurrencias detectadas: '+((recHist.topSim.length||recHist.topEmo.length)?[...recHist.topSim,...recHist.topEmo].join(' · '):'aún ningún símbolo o emoción se repite dos veces; sigo vigilando tu tejido onírico.')}):''));
 const catsG=['Todas',...new Set(GRIMORIO_SUENOS.map(g=>g[2]))];
 const buscaG=el('input',{value:grimorioEstado.busca,placeholder:'Buscar símbolo: serpiente, agua, puerta…',oninput:()=>{grimorioEstado.busca=buscaG.value;render()}});
 const listaG=GRIMORIO_SUENOS.filter(g=>(grimorioEstado.cat==='Todas'||g[2]===grimorioEstado.cat)&&(!grimorioEstado.busca||normSueno(g[1]+' '+g[0]+' '+g[3]).includes(normSueno(grimorioEstado.busca))));
