@@ -904,15 +904,245 @@ out.push(card(el('b',{textContent:'Historial de lecturas'}),
 hist.length?'\n'+hist.map(x=>String(x.fecha||'').split('-').reverse().join('/')+' · '+x.desc.replace('Lectura: ','')).join('\n'):'\nTus lecturas guardadas aparecerán aquí y en tu Diario.'));
 return out}
 
+// ===== Pócimas: inventario de la usuaria + biblioteca del inventario maestro =====
+const ESTANTES=['Despensa Viva','Alquimia Lenta','Cuarentena y Destierro'];
+const CATS_POCIMA=['Pócima / macerado','Líquido sagrado / base','Hierba / flor / corteza','Especia / raíz / semilla','Resina / sal / tierra','Cristal / mineral','Naturaleza','Utensilio','Otro'];
+const ESTADOS_POCIMA=['Disponible','Madurando / reposo','Queda poco','Se acabó','En cuarentena'];
+const VIAS_POCIMA=['Externa / ritual','Interna','Ambas (con precaución)'];
+let filtroPocima={estante:'',categoria:'',q:''},qBiblio='';
+const pocimas=()=>{if(!Array.isArray(db.pocimas))db.pocimas=[];return db.pocimas};
+const avisoCaducidad=r=>{if(!r.caducidad)return '';const d=diasHasta(r.caducidad);return d<0?'⚠️ CADUCÓ hace '+(-d)+(d===-1?' día':' días')+' ('+r.caducidad+')':d===0?'⚠️ Caduca HOY ('+r.caducidad+')':d<=30?'⚠️ Caduca en '+d+(d===1?' día':' días')+' ('+r.caducidad+')':'Caducidad: '+r.caducidad};
+function pocimaForm(r={}){
+let foto=r.foto||'';
+const nombre=el('input',{value:r.nombre||'',placeholder:'Ej. Óleo de artemisa',maxLength:80,required:true});
+const categoria=el('select',{},...CATS_POCIMA.map(x=>new Option(x,x)));categoria.value=r.categoria||CATS_POCIMA[0];
+const estante=el('select',{},...ESTANTES.map(x=>new Option(x,x)));estante.value=r.estante||ESTANTES[0];
+const proposito=el('input',{value:r.proposito||'',placeholder:'¿Para qué es?',maxLength:120});
+const fecha=el('input',{type:'date',value:r.fecha||today(),required:true});
+const faseTxt=el('p',{className:'msg'});
+const updFase=()=>{const m=moon(fecha.value||today());faseTxt.textContent='Fase lunar automática: '+m[0]+' '+m[1]};fecha.onchange=updFase;updFase();
+const cantidad=el('input',{value:r.cantidad||'',placeholder:'Ej. 250 ml, 1 frasco, 50 g',maxLength:60});
+const estado=el('select',{},...ESTADOS_POCIMA.map(x=>new Option(x,x)));estado.value=r.estado||'Disponible';
+const base=el('input',{value:r.base||'',placeholder:'Ej. Alcohol de caña 70°, aceite de oliva, agua de luna',maxLength:80});
+const via=el('select',{},...VIAS_POCIMA.map(x=>new Option(x,x)));via.value=r.via||VIAS_POCIMA[0];
+const caducidad=el('input',{type:'date',value:r.caducidad||''});
+const notas=el('textarea',{value:r.notas||'',rows:3,placeholder:'Preparación, cuidados, para quién…'});
+const fotoInput=el('input',{type:'file',accept:'image/*'});
+const fotoPrev=el('div',{});
+const pintaFoto=()=>{fotoPrev.replaceChildren(...(foto?[el('img',{className:'altarFoto',src:foto,alt:'Foto del elemento'}),btn('Quitar foto',()=>{foto='';pintaFoto()})]:[]))};
+fotoInput.onchange=()=>{const f=fotoInput.files&&fotoInput.files[0];if(!f)return;const img=new Image();img.onload=()=>{const esc=Math.min(1,600/Math.max(img.width,img.height));const cv=el('canvas');cv.width=Math.round(img.width*esc);cv.height=Math.round(img.height*esc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);foto=cv.toDataURL('image/jpeg',0.7);URL.revokeObjectURL(img.src);pintaFoto()};img.src=URL.createObjectURL(f)};
+pintaFoto();
+const aviso=el('p',{className:'msg',textContent:'⚠️ Seguridad: etiqueta todo con nombre, fecha, fase lunar, base, propósito, vía y caducidad. Lo de Cuarentena y Destierro va separado, con utensilios exclusivos, y nunca se ingiere. Ante la duda, vía externa.'});
+const fm=el('form',{onsubmit:e=>{e.preventDefault();
+const m=moon(fecha.value);
+const n={...r,id:r.id||Date.now().toString(36),nombre:nombre.value.trim(),categoria:categoria.value,estante:estante.value,proposito:proposito.value.trim(),fecha:fecha.value,fase:m[1],cantidad:cantidad.value.trim(),estado:estado.value,base:base.value.trim(),via:via.value,caducidad:caducidad.value,notas:notas.value.trim(),foto};
+const arr=pocimas(),i=arr.findIndex(x=>x.id===n.id);i<0?arr.push(n):arr[i]=n;save();$('#d').close();render()}},
+h3(r.id?'Editar elemento':'🧪 Nuevo elemento'),
+el('label',{},'Nombre',nombre),
+el('label',{},'Categoría',categoria),
+el('label',{},'Estante',estante),
+el('label',{},'Propósito',proposito),
+el('label',{},'Fecha de preparación / ingreso',fecha),faseTxt,
+el('label',{},'Cantidad',cantidad),
+el('label',{},'Estado',estado),
+el('label',{},'Base / vehículo',base),
+el('label',{},'Vía de aplicación',via),
+el('label',{},'Caducidad estimada',caducidad),
+el('label',{},'Notas',notas),
+el('label',{},'Foto (opcional)',fotoInput),fotoPrev,aviso,
+el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),btn('Cancelar',()=>$('#d').close())));
+$('#d').replaceChildren(fm);$('#d').showModal()}
+const BIBLIO_POCIMAS=[
+['🗄️ Los tres estantes (regla de oro)',[
+'Despensa Viva (rotación lunar): frescos y de uso frecuente, máximo un ciclo de 28 días. Caldos, cítricos, raíces frescas, leches rituales, infusiones e hidrolatos sin alcohol. Ventilación y revisión visual cada quincena.',
+'Alquimia Lenta (maduración y reposo): maceraciones, tinturas hidroalcohólicas, vinagres medicinales y oleatos de 28 a 360 días. Lejos de la luz directa, temperatura templada y estable.',
+'Cuarentena y Destierro (corte y aislamiento): segregado, con cerrojo o cortina. Descarga abrasiva, tóxicos, aguas de purga, tierras de encrucijada o camposanto. ⚠️ Sus utensilios son exclusivos y jamás tocan los otros estantes.']],
+['💧 Líquidos sagrados y bases',[
+'Agua de Luna Llena: potenciación, intuición y bendición. Usar en menos de 7 días o fijar con alcohol al 20%.',
+'Agua de Luna Nueva: comienzos, siembra y sigilo. Guardar en cristal oscuro.',
+'Agua de Eclipse: rupturas y giros de destino. ⚠️ No ingerir.',
+'Agua de Tormenta: destrabe y protección veloz. Filtrar con tela.',
+'Agua de Mar: purificación fuerte. ⚠️ Solo externa; corroe metales.',
+'Agua de Río o Manantial: movimiento y desbloqueo. Hervir si se va a ingerir.',
+'Agua de Rosas: atracción afectiva y armonía. Hidrolato puro, sin perfumes sintéticos.',
+'Agua de Azahar: calma y claridad. Refrigerar una vez abierta.',
+'Vinagre de Manzana Orgánico: extracción de minerales, vitalidad. Con madre intacta.',
+'Vinagre de los Cuatro Ladrones: escudo y corte. ⚠️ No aplicar puro en mucosas.',
+'Vinagre Blanco Destilado: destierro y limpieza de suelos. ⚠️ Solo externo.',
+'Alcohol de Caña 96° / Vodka: extrae resinas y conserva. ⚠️ El de 96° se diluye si se ingiere.',
+'Vino Tinto: ofrenda a ancestros y pactos. Cuidar que no se avinagre.',
+'Vino Blanco: clarividencia y ofrendas. Refrigerar tras abrir.',
+'Aceite de Oliva Extra Virgen: unción y protección; resiste la rancidez.',
+'Aceite de Almendras Dulces: ternura y belleza. ⚠️ Alérgeno de frutos secos.',
+'Aceite de Jojoba: ungüentos y sellado. ⚠️ No ingerir.',
+'Aceite de Coco Neutro: barrera y nutrición. Solidifica bajo 24 °C; baño maría suave.',
+'Aceite de Ricino: arrastre y destierro dérmico. ⚠️ Purgante violento: no ingerir jamás.',
+'Miel Pura de Abeja: endulzamiento y prosperidad. Cristaliza sola; no calentar a fuego vivo.',
+'Melaza: anclaje y fertilidad. Evitar que le entre agua (hongos).']],
+['🌿 Herbario · Protección, escudo y limpieza',[
+'Ruda: escudo contra mal de ojo y envidias. ⚠️ Abortiva y fotosensibilizante al sol.',
+'Romero: clarificación y purificación. Moderar en hipertensión severa.',
+'Salvia Blanca y Común: barrido del espacio. Ventilar al fumar; no abusar en infusión.',
+'Albahaca Morada y Verde: escudo familiar y armonía. Apta en cocina y baños.',
+'Ajenjo: ruptura de ataduras. ⚠️ Neurotóxico (tuyona); uso interno restringido.',
+'Hinojo: defensa contra calumnias. Seguro en dosis usuales.',
+'Eucalipto: despeje y ventilación. ⚠️ Su aceite esencial nunca se ingiere.',
+'Ortiga Mayor: devuelve la hostilidad. ⚠️ Guantes: pica y da urticaria.',
+'Espinas (rosa, nopal): valla perimetral. ⚠️ Riesgo de punción e infección.',
+'Saúco Negro: protección del hogar. ⚠️ Tallos, hojas y frutos inmaduros son tóxicos.',
+'Gordolobo: luz y resguardo en caminos. Colar con gasa (pelillos irritantes).']],
+['💗 Herbario · Amor, pasión y armonía',[
+'Pétalos de Rosa: roja pasión, rosa ternura, blanca devoción. Solo orgánicos, sin pesticidas.',
+'Hibisco (Jamaica): pasión y vitalidad. Tiñe fluidos y telas.',
+'Jazmín: amor espiritual y magnetismo onírico. Oral solo en flores para té.',
+'Vainilla (vaina): dulzura y complicidad. El extracto artificial no sirve igual.',
+'Damiana: libido y euforia. ⚠️ Evitar con insuficiencia hepática.',
+'Cardamomo: encendido y magnetismo. Moler justo antes de usar.',
+'Lavanda: paz y serenidad. ⚠️ Aceite concentrado seda profundamente.',
+'Pasiflora: calma tras discordias. ⚠️ No combinar oral con psicotrópicos.']],
+['💰 Herbario · Abundancia, dinero y poder',[
+'Laurel: triunfo y peticiones concedidas. Hojas enteras; retirar antes de servir.',
+'Menta y Hierbabuena: entrada rápida de dinero. ⚠️ Aceite lejos de los ojos.',
+'Manzanilla: fortuna constante. ⚠️ Alergia posible a asteráceas.',
+'Diente de León: apertura de caminos. Raíz amarga; aumenta la micción.',
+'Perejil: ventas rápidas. ⚠️ Semillas en dosis masivas son tóxicas; hojas seguras.',
+'Alfalfa: que nunca falte en la alacena. Descartar si hay humedad o moho.',
+'Cola de Caballo: consolidar ahorros. ⚠️ Oral máximo 14 días seguidos.']],
+['👁️ Herbario · Videncia, sueños y sabiduría',[
+'Artemisa: sueño lúcido e intuición. ⚠️ Prohibida en embarazo; humo denso.',
+'Anís Estrella: intuición y visiones claras. ⚠️ El japonés es tóxico; validar especie china.',
+'Verbena: pactos y clarividencia. Respetar dosis (náuseas).',
+'Loto Azul: meditación y tránsito astral. ⚠️ No combinar con mucho alcohol.',
+'Mirto: ancestros y secretos antiguos. Inciensos y maceraciones.',
+'Valeriana: trance y sueño profundo. Olor fuerte; atrae gatos.',
+'Uña de Gato: anclaje y resistencia psíquica. ⚠️ Contraindicada en autoinmunes.']],
+['🌶️ Especias, raíces y despensa viva',[
+'Canela: prosperidad veloz y calor. ⚠️ Su aceite quema la piel.',
+'Clavo de Olor: silencia habladurías. Cantidades discretas.',
+'Pimientas: ruptura y activación urgente. ⚠️ Lejos de ojos; no inhalar el polvo.',
+'Nuez Moscada: suerte en litigios y negocios. ⚠️ Tóxica en dosis altas; solo una pizca.',
+'Jengibre: acelera cualquier trabajo. Fresco da vida; seco, fuego.',
+'Ajo: exorcismo doméstico; pieles en luna menguante. Humo acre.',
+'Cebolla: absorbe densidades bajo la cama. ⚠️ Desechar al día siguiente; nunca consumirla expuesta.',
+'Cúrcuma: consagración solar y éxito. Tiñe madera y telas.',
+'Azafrán: iluminación y riqueza. Guardar bajo llave.',
+'Mostaza: negra discordia, amarilla confusión de agresores. ⚠️ No en mucosas ni ojos.',
+'Sésamo (ajonjolí): abre puertas trancadas. Conservar seco.',
+'Raíz de Lirio (orris): ancla fragancias y voluntad amorosa. ⚠️ Mascarilla si hay asma.',
+'Raíz de Mandrágora: guardián del hogar. ⚠️ VENENOSA: solo externa o talismánica.',
+'Limón y Lima: corte y despojo. Desechar tras el trabajo.',
+'Naranja Agria: limpieza de umbrales. ⚠️ No apta para consumo crudo.',
+'Manzana Roja: ofrenda y salud. Entera, con semillas, para sellar afecto.',
+'Granada: fertilidad y sabiduría oculta. Su jugo mancha.',
+'Café Negro: vigilia psíquica y ofrenda activa. Grano recién tostado.',
+'Azúcar: endulza temperamentos. Tarro hermético contra plagas.',
+'Leche Entera: ofrenda nutricia lunar. Uso inmediato.',
+'Caldos Salados: enraizamiento tras trabajo denso. Frescos, el mismo día.']],
+['🪨 Resinas, sales, tierras y pigmentos',[
+'Sal Marina Gruesa: sella portales y traza el círculo.',
+'Sal Negra (de bruja): sal con cenizas, carbón y pimienta; muralla de repulsión.',
+'Sal Rosa del Himalaya: purifica suave; baños de apertura afectiva.',
+'Incienso Olíbano: resina solar que eleva el recinto.',
+'Mirra: sella y aquieta; naturaleza lunar y saturnina.',
+'Copal: blanco depura y clarifica; negro abre canales terrestres.',
+'Sangre de Drago: detiene daños y multiplica la fuerza de las hierbas.',
+'Benjuí: limpia densidades y convoca prosperidad comercial.',
+'Bálsamo del Perú: unción, sanación y consuelo.',
+'Carbón Vegetal y Cenizas: base de la sal negra y sellos de invisibilidad.',
+'Cascarilla (huevo consagrado): marcas de paz y escudos en puertas.',
+'Tierra de Cementerio: ⚠️ uso avanzado, solo Cuarentena; con permiso, pago y respeto.',
+'Tierra de Encrucijada: ⚠️ uso avanzado, solo Cuarentena; abre caminos cerrados.',
+'Tierra de Hormiguero: ⚠️ uso avanzado; acelera trámites y desmorona pasividad.',
+'Aceites Esenciales Puros: ⚠️ jamás sin diluir en aceite portador.',
+'Tinta de Sangre de Drago: peticiones, sigilos y pactos solemnes.',
+'Tinta China Pura: mandalas y transcripción en el grimorio.',
+'Cera de Abeja y Campeche: sellar botellas y velas vírgenes.',
+'Papel Pergamino o Algodón Puro: soporte sin químicos industriales.']],
+['🍃 Naturaleza: recolección ética',[
+'Plumas caídas: dispersan el humo (Aire). ⚠️ Nunca arrancarlas ni comerciar especies protegidas; solo lo que el suelo entrega.',
+'Conchas y caracoles: Agua y matriz lunar. Solo vacíos; nunca sacrificar al habitante.',
+'Piedras de río lisas: aplacan la ira y acumulan frío.',
+'Ramas y maderas caídas: roble, sauce, manzano, espino. Si cortas verde, pide permiso y deja ofrenda (agua, grano o tabaco).']],
+['💎 Cristales con advertencia toxicológica',[
+'⚠️ Método directo (sumergir): solo piedras no porosas, insolubles y sin metales pesados: cuarzo cristal, cuarzo rosa, amatista.',
+'⚠️ Método indirecto o cámara doble (frasco sellado dentro del agua): OBLIGATORIO en malaquita, ojo de tigre, obsidiana con inclusiones, lapislázuli, pirita y turmalina no pulida (metales pesados, sulfuros o sales solubles).',
+'Cuarzo Cristal: claridad universal; directo si está pulido y limpio.',
+'Amatista: serenidad; se recomienda indirecto.',
+'Cuarzo Rosa: ternura; directo breve tras higienizar.',
+'Citrino Natural: prosperidad; indirecto si no es seguro que sea natural.',
+'Obsidiana Negra: ⚠️ siempre indirecto (microfracturas y minerales pesados).',
+'Turmalina Negra: escudo y enraizamiento. ⚠️ Siempre indirecto: desprende partículas.']],
+['🍳 Utensilios de la cocina mágica',[
+'Caldero de hierro fundido: fuego directo, ceras y decocciones. Curar con aceite contra la herrumbre.',
+'Mortero: piedra volcánica para fibras duras; mármol para resinas y polvos finos.',
+'Cuchara de madera consagrada: horario para atraer y concentrar; antihorario para desterrar y liberar.',
+'Frascos de vidrio: ámbar protege de la luz, azul cobalto para elixires lunares, transparente para cargar al sol o la luna.',
+'Goteros y atomizadores de vidrio: microgotas para auras y estancias.',
+'Cuchillo de mango blanco (bolline): segar hierbas, tallar velas, recortar pergamino. Jamás sangre.',
+'Velas: cera de abeja devoción; negra absorbe, blanca purifica, roja vigor, verde crecimiento, morada transmutación.',
+'Cintas e hilos de algodón: atar ramilletes, sellar botellas, magia de nudos.',
+'Grimorio de cocina: proporciones exactas, horas de recolección, éxitos y fallas.']],
+['🏷️ Etiquetado y seguridad',[
+'Etiqueta obligatoria en todo envase: nombre, fecha de preparación, fase lunar, base/vehículo, propósito, vía (interna o externa/ritual) y caducidad estimada.',
+'⚠️ Herramientas de Cuarentena marcadas con pintura roja y guardadas aparte. Nunca la licuadora ni la cacerola de la comida diaria para resinas, ajenjo o parafina de expulsión.',
+'Neutralizadores a mano: bicarbonato para ácidos y vinagres concentrados.',
+'Sal gruesa y arena seca para fuegos de aceite o alcohol. ⚠️ Agua sobre aceite caliente causa deflagración.',
+'Vinagre de limpieza para salpicaduras alcalinas.',
+'Carbón activado en polvo para derrames tóxicos en superficies.',
+'⚠️ Nunca ingieras hierbas, aceites esenciales ni minerales sin asesoría profesional; ante la duda, vía externa y estante de Cuarentena.']]];
+function pocimasView(){
+const arr=pocimas();
+const porVencer=arr.filter(r=>r.caducidad&&diasHasta(r.caducidad)<=30).sort((a,b)=>a.caducidad.localeCompare(b.caducidad));
+const conteo=ESTANTES.map(e=>e+': '+arr.filter(r=>r.estante===e).length).join(' · ');
+const out=[card(el('b',{textContent:'🧪 Pócimas · tu inventario'}),
+'\n'+conteo+(arr.length?'':'\nAún no registras nada. Agrega tu primera pócima, hierba o frasco.'),
+el('div',{className:'acts'},btn('＋ Agregar elemento',()=>pocimaForm(),'pri')))];
+if(porVencer.length)out.push(card(el('b',{textContent:'⚠️ Caducidad cercana o vencida'}),
+'\n'+porVencer.map(r=>'• '+r.nombre+' — '+avisoCaducidad(r)).join('\n')));
+const selEst=el('select',{onchange:()=>{filtroPocima.estante=selEst.value;render()}},new Option('Todos los estantes',''),...ESTANTES.map(x=>new Option(x,x)));selEst.value=filtroPocima.estante;
+const selCat=el('select',{onchange:()=>{filtroPocima.categoria=selCat.value;render()}},new Option('Todas las categorías',''),...CATS_POCIMA.map(x=>new Option(x,x)));selCat.value=filtroPocima.categoria;
+const busc=el('input',{type:'search',placeholder:'Buscar por nombre, propósito, base…',value:filtroPocima.q,oninput:()=>{filtroPocima.q=busc.value;const pos=busc.selectionStart;render();const n=$('#buscaPocima');if(n){n.focus();n.setSelectionRange(pos,pos)}}});busc.id='buscaPocima';
+out.push(card(el('label',{},'Estante',selEst),el('label',{},'Categoría',selCat),el('label',{},'Buscar',busc)));
+const q=filtroPocima.q.trim().toLowerCase();
+const lista=arr.filter(r=>(!filtroPocima.estante||r.estante===filtroPocima.estante)&&(!filtroPocima.categoria||r.categoria===filtroPocima.categoria)&&(!q||[r.nombre,r.categoria,r.estante,r.proposito,r.base,r.notas].join(' ').toLowerCase().includes(q)))
+.slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
+if(arr.length&&!lista.length)out.push(card('Ningún elemento coincide con ese filtro.'));
+for(const r of lista){
+const lineas=[r.categoria+' · '+r.estante,
+r.proposito?'Propósito: '+r.proposito:'',
+'Fecha: '+(r.fecha||'')+(r.fase?' · '+r.fase:''),
+r.cantidad?'Cantidad: '+r.cantidad:'',
+'Estado: '+(r.estado||'Disponible'),
+r.base?'Base / vehículo: '+r.base:'',
+'Vía: '+(r.via||'Externa / ritual'),
+avisoCaducidad(r),
+r.estante==='Cuarentena y Destierro'?'⚠️ Cuarentena: separado, utensilios exclusivos, no ingerir.':'',
+r.via&&r.via.startsWith('Interna')?'⚠️ Vía interna: verifica seguridad y dosis antes de ingerir.':'',
+r.notas?'Notas: '+r.notas:''].filter(Boolean);
+out.push(card(el('b',{textContent:'🧪 '+r.nombre}),'\n'+lineas.join('\n'),
+...(r.foto?[el('img',{className:'altarFoto',src:r.foto,alt:'Foto de '+r.nombre})]:[]),
+el('div',{className:'acts'},btn('Editar',()=>pocimaForm(r)),btn('Borrar',()=>{if(confirm('¿Borrar este elemento de tu inventario?')){db.pocimas=pocimas().filter(x=>x.id!==r.id);save();render()}}))))}
+const buscB=el('input',{type:'search',placeholder:'Buscar en la biblioteca: ruda, sal negra, cuarzo…',value:qBiblio,oninput:()=>{qBiblio=buscB.value;const pos=buscB.selectionStart;render();const n=$('#buscaBiblio');if(n){n.focus();n.setSelectionRange(pos,pos)}}});buscB.id='buscaBiblio';
+out.push(card(h3('📚 Biblioteca del inventario maestro'),
+'Resumen fiel de tu Inventario Maestro de la Cocina de Pócimas y Botica Ancestral.',
+el('label',{},'Buscar en la biblioteca',buscB)));
+const qb=qBiblio.trim().toLowerCase();
+let hallados=0;
+for(const [titulo,items] of BIBLIO_POCIMAS){
+const vis=items.filter(t=>!qb||(titulo+' '+t).toLowerCase().includes(qb));
+if(!vis.length)continue;hallados+=vis.length;
+out.push(card(el('b',{textContent:titulo}),'\n'+vis.map(t=>'• '+t).join('\n')))}
+if(qb&&!hallados)out.push(card('Nada en la biblioteca coincide con “'+qBiblio+'”.'));
+return out}
 function render(){const _t=localStorage.getItem('grimorio_colores_appia')||db.tema||'';document.documentElement.dataset.t={'grimorio':'noche-oro','appia-claro':'amanecer-bruja','appia-oscuro':'vino-luna','blue-klein':'obsidiana','rosa':'amanecer-bruja','bosque':'bosque-mistico','pergamino':'amanecer-bruja','':'noche-oro'}[_t]||_t;$('#h').textContent=db.nombre?'Grimorio de '+db.nombre:'Mi Grimorio';
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Cargando…')));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
 if(activada===null){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Verificando tu activación…')));return}
 if(!activada){$('#nav').replaceChildren();$('#m').replaceChildren(...activacionView());return}
-const tabs=[['inicio','Inicio','🧙‍♀️'],['calendario','Calendario','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🔱'],['trabajos','Mis trabajos','🪄'],['aquelarre','Mi aquelarre','👑'],['lecturas','Lecturas','🧿'],['ajustes','Mi espacio','⚙️']];
+const tabs=[['inicio','Inicio','🧙‍♀️'],['calendario','Calendario','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🔱'],['trabajos','Mis trabajos','🪄'],['aquelarre','Mi aquelarre','👑'],['lecturas','Lecturas','🧿'],['pocimas','Pócimas','🧪'],['ajustes','Mi espacio','⚙️']];
 $('#nav').replaceChildren(...tabs.map(([k,t,i])=>{const b=btn('',()=>{if(k==='ajustes')return settings();view=k;render()});b.append(el('span',{textContent:i}),t);b.setAttribute('aria-current',k===view);return b}));
-$('#m').replaceChildren(...(view==='inicio'?inicioView():view==='calendario'?calendarioView():view==='deidad'?deidadView():view==='trabajos'?trabajosView():view==='aquelarre'?aquelarreView():view==='lecturas'?lecturasView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
+$('#m').replaceChildren(...(view==='inicio'?inicioView():view==='calendario'?calendarioView():view==='deidad'?deidadView():view==='trabajos'?trabajosView():view==='aquelarre'?aquelarreView():view==='lecturas'?lecturasView():view==='pocimas'?pocimasView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser&&activada)pushCloud()});
 render();
