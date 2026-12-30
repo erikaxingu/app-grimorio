@@ -1,5 +1,5 @@
 <!doctype html><html lang="es-MX" data-t="mistico-imperial"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Grimorio"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1D0F2B"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="icon" type="image/png" sizes="192x192" href="icono-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icono-app.png"><meta name="description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:title" content="Mi Grimorio"><meta property="og:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:type" content="website"><meta property="og:url" content="https://app-grimorio.pages.dev/"><meta property="og:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mi Grimorio — libro de grimorio con luna dorada"><meta property="og:site_name" content="Mi Grimorio"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mi Grimorio"><meta name="twitter:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta name="twitter:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><title>Mi Grimorio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&display=swap" rel="stylesheet"><!-- Sin red, la fuente cae a Georgia/serif (--hfont): la app sigue usable offline. -->
 <style>
 :root{--bg:#1D0F2B;--card:#2C1A40;--ink:#FBF3FF;--mut:#D9B5D8;--ac:#D8B98A;--ac2:#7A3E6D;--tinta1:#EBCFEF;--tinta2:#9A4B91;--tinta3:#4A2560;--oro:#D8B98A;--font:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--hfont:'Cinzel Decorative',Cinzel,Georgia,serif;color-scheme:dark}
 [data-t=mistico-imperial]{--bg:#1D0F2B;--card:#2C1A40;--ink:#FBF3FF;--mut:#D9B5D8;--ac:#D8B98A;--ac2:#7A3E6D;--tinta1:#EBCFEF;--tinta2:#9A4B91;--tinta3:#4A2560;--oro:#D8B98A;color-scheme:dark}
@@ -320,6 +320,201 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* ===== Adaptador Capacitor ($0) — inerte en web =====
+   Solo actúa si window.Capacitor?.isNativePlatform(). En la web publicada
+   no cambia nada: pagos Mercado Pago $299/$49/$499 y flujo actual intactos.
+   Plugins esperados en el shell nativo (gratuitos, oficiales salvo IAP):
+   @capacitor/preferences, @capacitor/local-notifications, @capacitor/app,
+   @capacitor/browser y, solo iOS, un plugin de compras (ver GrimorioIAP).
+   PushNotifications queda PREPARADO pero INACTIVO: sin credenciales
+   APNs/FCM no se registra nada (las diarias van por LocalNotifications). */
+(function(){
+const C=window.Capacitor||null;
+const esNativo=()=>{try{return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch{return false}};
+const plataforma=()=>{try{return (C&&C.getPlatform&&C.getPlatform())||'web'}catch{return 'web'}};
+const plugin=n=>{try{return (C&&C.Plugins&&C.Plugins[n])||(C&&C.registerPlugin?C.registerPlugin(n):null)}catch{return null}};
+const pluginInstalado=n=>!!(C&&C.Plugins&&C.Plugins[n]);
+window.GrimorioNative={esNativo,plataforma,plugin,pluginInstalado};
+
+/* --- Almacenamiento: localStorage síncrono (flujo actual) + espejo
+   asíncrono en Capacitor Preferences si nativo. Nunca bloquea ni
+   cambia el flujo síncrono; si Preferences falla, localStorage manda. --- */
+const CLAVES=['grimorio_v1','grimorio_colores_appia','grimorio_notif_dispositivo','grimorio_respaldo_pendiente'];
+const metaDe=k=>k+'_actualizado_en';
+const ahoraISO=()=>new Date().toISOString();
+function leerLocal(k){try{return localStorage.getItem(k)}catch{return null}}
+function escribirLocal(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}
+function espejar(k,v,sello){
+  if(!esNativo())return;
+  const P=plugin('Preferences');if(!P)return;
+  try{
+    const ops=[v===null?P.remove({key:k}):P.set({key:k,value:v})];
+    if(sello)ops.push(P.set({key:metaDe(k),value:sello}));
+    Promise.allSettled(ops).catch(()=>{});
+  }catch{}
+}
+const GrimorioStorage={
+  /* set síncrono en localStorage + espejo async en Preferences (nativo).
+     opts.sellar=true marca updated_at local = ahora (edición de la usuaria).
+     opts.sello=ISO fija el sello (p. ej. el updated_at que vino de la nube). */
+  set(k,v,opts){
+    opts=opts||{};
+    escribirLocal(k,v);
+    let sello=opts.sello||null;
+    if(opts.sellar){sello=ahoraISO();escribirLocal(metaDe(k),sello)}
+    else if(sello)escribirLocal(metaDe(k),sello);
+    espejar(k,v,sello||leerLocal(metaDe(k)));
+    return sello;
+  },
+  get(k){return leerLocal(k)},
+  remove(k){escribirLocal(k,null);escribirLocal(metaDe(k),null);espejar(k,null,null);
+    if(esNativo()){const P=plugin('Preferences');if(P)try{P.remove({key:metaDe(k)}).catch(()=>{})}catch{}}},
+  selloLocal(k){return leerLocal(metaDe(k||'grimorio_v1'))},
+  sellarDb(){const sello=ahoraISO();escribirLocal(metaDe('grimorio_v1'),sello);return sello},
+  /* Al arrancar nativo: si Preferences guarda una db más reciente que
+     localStorage (o localStorage está vacío), se entrega a aplicarDb().
+     Si local es más reciente, se re-espeja a Preferences (autocura).
+     Tema y bandera de notificaciones se restauran igual por sello. */
+  async alArrancar(aplicarDb){
+    if(!esNativo())return;
+    const P=plugin('Preferences');if(!P)return;
+    try{
+      for(const k of ['grimorio_colores_appia','grimorio_notif_dispositivo']){
+        const [pv,ps]=await Promise.all([P.get({key:k}),P.get({key:metaDe(k)})]);
+        const ls=leerLocal(metaDe(k));
+        if(pv&&pv.value&&(!leerLocal(k)||(ps&&ps.value&&(!ls||ps.value>ls)))){
+          escribirLocal(k,pv.value);if(ps&&ps.value)escribirLocal(metaDe(k),ps.value);
+          if(k==='grimorio_colores_appia'){window.__temaSesion=pv.value;
+            try{document.documentElement.dataset.t=pv.value}catch{}}
+        }
+      }
+      const [pv,ps]=await Promise.all([P.get({key:'grimorio_v1'}),P.get({key:metaDe('grimorio_v1')})]);
+      const local=leerLocal('grimorio_v1'),ls=leerLocal(metaDe('grimorio_v1'));
+      const selloPrefs=ps&&ps.value;
+      if(pv&&pv.value&&(!local||(selloPrefs&&(!ls||selloPrefs>ls)))){
+        escribirLocal('grimorio_v1',pv.value);
+        if(selloPrefs)escribirLocal(metaDe('grimorio_v1'),selloPrefs);
+        try{aplicarDb(JSON.parse(pv.value))}catch{}
+      }else if(local){
+        espejar('grimorio_v1',local,ls);
+      }
+    }catch(e){console.warn('Preferences al arrancar:',e&&e.message||e)}
+  },
+  limpiarTodo(){CLAVES.forEach(k=>GrimorioStorage.remove(k));
+    try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>escribirLocal(k,null))}catch{}}
+};
+window.GrimorioStorage=GrimorioStorage;
+
+/* --- Cola persistente de respaldo pendiente (offline / fallo de push) --- */
+const KCOLA='grimorio_respaldo_pendiente';
+window.GrimorioCola={
+  marcar(){const v=JSON.stringify({pendiente:true,updated_at:GrimorioStorage.selloLocal(),desde:ahoraISO()});
+    escribirLocal(KCOLA,v);espejar(KCOLA,v,null)},
+  limpiar(){escribirLocal(KCOLA,null);espejar(KCOLA,null,null)},
+  pendiente(){try{const v=JSON.parse(leerLocal(KCOLA)||'null');return !!(v&&v.pendiente)}catch{return false}}
+};
+window.addEventListener('offline',()=>{
+  try{if(typeof sessionUser!=='undefined'&&sessionUser&&typeof setSync==='function')
+    setSync('⚠️ Sin conexión. Tus datos se guardan en este dispositivo y se respaldarán al volver internet.')}catch{}
+});
+window.addEventListener('online',()=>{
+  /* Reintento automático del respaldo pendiente al recuperar conexión. */
+  if(window.GrimorioCola.pendiente()&&typeof window.pushCloud==='function'){
+    try{window.pushCloud()}catch{}
+  }
+});
+
+/* --- Compras Apple (sandbox, aisladas): solo nativo iOS, nunca en web.
+   Product ids PROPUESTOS (crear en App Store Connect, grupo de suscripción
+   "Mi Grimorio"; validar el modelo activación+mensualidad antes de activar):
+   activación = no consumible, mensual/anual = autorrenovables.
+   Sin plugin de compras instalado devuelve ok:false honesto: NO concede
+   acceso desde el cliente. Antes de producción falta validación de recibo
+   en servidor (Supabase) que active la cuenta; probar con cuenta sandbox. --- */
+const PRODUCTOS_IAP=[
+  {id:'com.appia.migrimorio.activacion',tipo:'activacion',nombre:'Activación de Mi Grimorio'},
+  {id:'com.appia.migrimorio.mensual',tipo:'mensual',nombre:'Mi Grimorio mensual'},
+  {id:'com.appia.migrimorio.anual',tipo:'anual',nombre:'Mi Grimorio anual'}];
+function pluginIAP(){
+  if(window.CdvPurchase)return{nombre:'CdvPurchase',api:window.CdvPurchase};
+  for(const n of ['NativePurchases','InAppPurchase','InAppPurchase2'])
+    if(pluginInstalado(n))return{nombre:n,api:plugin(n)};
+  return null;
+}
+window.GrimorioIAP={
+  productos:PRODUCTOS_IAP,
+  disponible(){return esNativo()&&plataforma()==='ios'&&!!pluginIAP()},
+  async comprar(id){
+    if(!esNativo()||plataforma()!=='ios')return{ok:false,motivo:'Las compras dentro de la app solo existen en la app de iOS.'};
+    const p=pluginIAP();
+    if(!p)return{ok:false,motivo:'La compra dentro de la app aún está en preparación (sandbox). Si ya tienes una cuenta con acceso, entra con ella.'};
+    try{
+      if(p.nombre==='CdvPurchase'){const prod=p.api.get(id);if(!prod)throw new Error('producto no cargado');
+        await p.api.order(prod);return{ok:true,pendienteValidacion:true}}
+      if(p.api.purchaseProduct){await p.api.purchaseProduct({productIdentifier:id});
+        return{ok:true,pendienteValidacion:true}}
+      if(p.api.buy){await p.api.buy(id);return{ok:true,pendienteValidacion:true}}
+      return{ok:false,motivo:'Plugin de compras sin método conocido: revisar integración sandbox.'};
+    }catch(e){return{ok:false,motivo:'No se completó la compra: '+((e&&e.message)||e)}}
+  },
+  async restaurar(){
+    if(!esNativo()||plataforma()!=='ios')return{ok:false,motivo:'Restaurar compras solo existe en la app de iOS.'};
+    const p=pluginIAP();
+    if(!p)return{ok:false,motivo:'Restaurar compras aún está en preparación (sandbox).'};
+    try{
+      if(p.nombre==='CdvPurchase'){await p.api.restorePurchases();return{ok:true,pendienteValidacion:true}}
+      if(p.api.restorePurchases){await p.api.restorePurchases();return{ok:true,pendienteValidacion:true}}
+      return{ok:false,motivo:'Plugin de compras sin restaurar conocido: revisar integración sandbox.'};
+    }catch(e){return{ok:false,motivo:'No se pudieron restaurar: '+((e&&e.message)||e)}}
+  }
+};
+
+/* --- Push nativo: PREPARADO pero INACTIVO sin credenciales APNs/FCM.
+   No se llama register() hasta definir window.__GRIMORIO_PUSH_CREDENCIALES__
+   en el shell y conectar el envío en servidor. --- */
+window.GrimorioPushNativo={
+  preparado:true,activo:false,
+  async registrar(){
+    if(!esNativo())return{activo:false,motivo:'web: se usa Web Push existente'};
+    if(!window.__GRIMORIO_PUSH_CREDENCIALES__)
+      return{activo:false,motivo:'sin credenciales APNs/FCM: registro inactivo, diarias por notificaciones locales'};
+    const P=plugin('PushNotifications');if(!P)return{activo:false,motivo:'plugin PushNotifications no instalado'};
+    const perm=await P.requestPermissions();
+    if(perm.receive!=='granted')return{activo:false,motivo:'permiso no concedido'};
+    await P.register();return{activo:true};
+  }
+};
+
+/* --- Shell nativo: botón atrás Android, enlaces externos, deep links --- */
+if(esNativo()){
+  const App=plugin('App');
+  if(App&&App.addListener){
+    try{App.addListener('backButton',()=>{
+      const d=document.querySelector('#d');
+      if(d&&d.open){d.close();return}
+      try{
+        if(typeof view!=='undefined'&&view!=='inicio'){view='inicio';render();window.scrollTo({top:0});return}
+      }catch{}
+      try{App.exitApp()}catch{}
+    })}catch{}
+    try{App.addListener('appUrlOpen',e=>{
+      try{const sec=new URL(e.url).searchParams.get('seccion');
+        if(sec&&window.__abrirSeccion)window.__abrirSeccion(sec)}catch{}
+    })}catch{}
+  }
+  document.addEventListener('click',e=>{
+    const a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+    if(!a)return;
+    let u;try{u=new URL(a.href,location.href)}catch{return}
+    if(!/^https?:$/.test(u.protocol))return;
+    if(u.origin===location.origin&&a.target!=='_blank')return;
+    const B=plugin('Browser');
+    if(B&&B.open){e.preventDefault();try{B.open({url:u.href}).catch(()=>{})}catch{}}
+  },true);
+}
+})();
+</script>
+<script>
 const $=s=>document.querySelector(s),KEY='grimorio_v1';
 const TEMAS_BRUJA=['mistico-imperial','bruja-nocturna','rosa-alquimia','bosque-sagrado','lunar'];
 const MAPA_TEMAS={'bruja-cosmica':'mistico-imperial','bruja-botanica':'bosque-sagrado','bruja-ancestral':'bruja-nocturna','bruja-astral':'lunar','bruja-encantadora':'rosa-alquimia','bruja-alquimista':'bruja-nocturna','noche-oro':'mistico-imperial','grimorio':'mistico-imperial','appia':'bosque-sagrado','bosque-mistico':'bosque-sagrado','bosque':'bosque-sagrado','vino-luna':'bruja-nocturna','appia-oscuro':'bruja-nocturna','obsidiana':'lunar','blue-klein':'lunar','amanecer-bruja':'rosa-alquimia','appia-claro':'rosa-alquimia','rosa':'rosa-alquimia','pergamino':'bruja-nocturna','':'mistico-imperial'};
@@ -533,38 +728,66 @@ saberes:[['Colores de velas','Blanca: claridad y calma\nRosa: cariño\nVerde: cr
 let db,locked=false,view='inicio';
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
 try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):starter();if(!valid(db))throw 0}catch{db=starter();locked=true;alert('No se pudieron leer tus datos. No se guardará nada para no sobrescribirlos.')}
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo.')}}
-function save(){if(locked)return;saveLocal();scheduleSync()}
+/* Nativo: si Capacitor Preferences trae una db más reciente, se adopta sin
+   perder la local (solo gana el sello updated_at más nuevo). En web, no-op. */
+if(window.GrimorioStorage)GrimorioStorage.alArrancar(payload=>{if(valid(payload)){db=payload;locked=false;saveLocal();if(typeof render==='function')render()}});
+function saveLocal(sello){try{window.GrimorioStorage?GrimorioStorage.set(KEY,JSON.stringify(db),sello?{sello}:{}) :localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo.')}}
+function save(){if(locked)return;if(window.GrimorioStorage)GrimorioStorage.sellarDb();saveLocal();scheduleSync()}
 function setSync(t){const e=$('#syncEstado');if(!e)return;const key=Object.keys(EMAP).find(x=>t.startsWith(x));if(key)e.replaceChildren(ico(EMAP[key]),t.slice(key.length).replace(/^\s+/,''));else e.textContent=t}
-function scheduleSync(){if(!sessionUser||!sb||!activada||accesoVencido())return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
+function scheduleSync(){if(!sessionUser||!sb||!activada||accesoVencido())return;
+if(navigator.onLine===false){if(window.GrimorioCola)GrimorioCola.marcar();setSync('⚠️ Sin conexión. Tu respaldo quedó pendiente y se enviará al volver internet.');return}
+clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
 async function pushCloud(){
 if(!sessionUser||!sb||locked||!activada||accesoVencido())return;
+if(navigator.onLine===false){if(window.GrimorioCola)GrimorioCola.marcar();setSync('⚠️ Sin conexión. Tu respaldo quedó pendiente y se enviará al volver internet.');return}
 if(syncing){syncQueued=true;return}
 syncing=true;
+const selloEnviado=(window.GrimorioStorage&&GrimorioStorage.selloLocal())||new Date().toISOString();
 try{
-const {error}=await sb.from('grimorio_backups').upsert({user_id:sessionUser.id,payload:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+const {error}=await sb.from('grimorio_backups').upsert({user_id:sessionUser.id,payload:db,updated_at:selloEnviado},{onConflict:'user_id'});
 if(error)throw error;
+/* Cola limpia solo si no hubo ediciones más nuevas durante el envío. */
+const selloActual=window.GrimorioStorage&&GrimorioStorage.selloLocal();
+if(window.GrimorioCola){if(!selloActual||selloActual<=selloEnviado)GrimorioCola.limpiar();else GrimorioCola.marcar()}
 setSync('☁️ Respaldo automático activo · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));
-}catch(err){console.warn('Respaldo automático:',err?.message||err);setSync('⚠️ No se pudo respaldar en la nube; tus datos siguen en este navegador.')}
+}catch(err){console.warn('Respaldo automático:',err?.message||err);if(window.GrimorioCola)GrimorioCola.marcar();setSync('⚠️ No se pudo respaldar en la nube; quedó pendiente y se reintentará. Tus datos siguen en este dispositivo.')}
 syncing=false;
 if(syncQueued){syncQueued=false;scheduleSync()}
 }
 async function pullCloud(){
 if(!sessionUser||!sb||!activada||accesoVencido())return;
 try{
-const {data,error}=await sb.from('grimorio_backups').select('payload').eq('user_id',sessionUser.id).maybeSingle();
+const {data,error}=await sb.from('grimorio_backups').select('payload,updated_at').eq('user_id',sessionUser.id).maybeSingle();
 if(error)throw error;
-if(data&&valid(data.payload)){db=data.payload;locked=false;saveLocal();setSync('☁️ Respaldo automático activo')}
+/* No pisar ediciones locales pendientes más nuevas que la nube: se suben. */
+const selloLocal=window.GrimorioStorage&&GrimorioStorage.selloLocal();
+if(data&&valid(data.payload)&&data.updated_at&&selloLocal&&Date.parse(selloLocal)>Date.parse(data.updated_at)&&window.GrimorioCola&&GrimorioCola.pendiente()){await pushCloud();return}
+if(data&&valid(data.payload)){db=data.payload;locked=false;saveLocal(data.updated_at||null);if(window.GrimorioCola)GrimorioCola.limpiar();setSync('☁️ Respaldo automático activo')}
 else if(!locked){await pushCloud()}
 else setSync('☁️ Respaldo automático activo');
 }catch(err){console.warn('Descarga de respaldo:',err?.message||err);setSync('⚠️ No se pudo bajar tu respaldo; se muestran los datos de este navegador.')}
 }
 function el(t,p={},...k){const{ textContent:tc,...rest}=p;const e=Object.assign(document.createElement(t),rest);if(typeof tc==='string'){const key=Object.keys(EMAP).find(x=>tc.startsWith(x));if(key)e.append(ico(EMAP[key]),tc.slice(key.length).replace(/^\s+/,''));else e.textContent=tc}e.append(...k);return e}
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
-const pagoActivacion=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi activación $299 · primer mes gratis',target:'_blank',rel:'noopener',href:'https://mpago.la/22RkFQm'});
-const pagoMensualidad=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi mensualidad $49 · desde el mes 2',target:'_blank',rel:'noopener',href:'https://mpago.la/2Biy3eg'});
-const pagoAnualidad=()=>el('div',{className:'pagoDestacado'},el('span',{className:'etiqueta',textContent:'⭐ MÁS CONVENIENTE'}),el('a',{className:'btn pri pagoAnual',textContent:'💳 Pagar anualidad solo $499 · inscripción gratis',target:'_blank',rel:'noopener',href:'https://mpago.la/28BUg4V'}),el('span',{className:'pagoAhorro',textContent:'Precio normal $838 · ¡Ahorras $339!'}));
-const pedirCodigoWhatsApp=()=>{const correo=(sessionUser&&sessionUser.email)?sessionUser.email:'';const texto='Hola Erika, ya pagué Mi Grimorio. Mi correo es: '+correo;return el('a',{className:'btn',textContent:'💬 Ya pagué, pedir mi código',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(texto)});};
+const esNativoApp=()=>!!(window.GrimorioNative&&GrimorioNative.esNativo());
+/* Política de tiendas: en nativo NO se muestran enlaces de pago externos
+   (Mercado Pago/WhatsApp de pago). En web quedan exactamente como están. */
+const pagoActivacion=()=>esNativoApp()?'':el('a',{className:'btn pri',textContent:'💳 Pagar mi activación $299 · primer mes gratis',target:'_blank',rel:'noopener',href:'https://mpago.la/22RkFQm'});
+const pagoMensualidad=()=>esNativoApp()?'':el('a',{className:'btn pri',textContent:'💳 Pagar mi mensualidad $49 · desde el mes 2',target:'_blank',rel:'noopener',href:'https://mpago.la/2Biy3eg'});
+const pagoAnualidad=()=>esNativoApp()?'':el('div',{className:'pagoDestacado'},el('span',{className:'etiqueta',textContent:'⭐ MÁS CONVENIENTE'}),el('a',{className:'btn pri pagoAnual',textContent:'💳 Pagar anualidad solo $499 · inscripción gratis',target:'_blank',rel:'noopener',href:'https://mpago.la/28BUg4V'}),el('span',{className:'pagoAhorro',textContent:'Precio normal $838 · ¡Ahorras $339!'}));
+const pedirCodigoWhatsApp=()=>{if(esNativoApp())return '';const correo=(sessionUser&&sessionUser.email)?sessionUser.email:'';const texto='Hola Erika, ya pagué Mi Grimorio. Mi correo es: '+correo;return el('a',{className:'btn',textContent:'💬 Ya pagué, pedir mi código',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(texto)});};
+/* Bloque nativo: acceso con cuenta existente + compra en la app (IAP
+   sandbox pendiente de activar; los botones responden con honestidad). */
+function bloqueIAP(){
+const msg=el('p',{className:'msg',role:'status'});
+const actuar=async(fn)=>{msg.textContent='Un momento…';const r=await fn();
+msg.textContent=r.ok?'Compra recibida. Tu acceso se confirmará al validarla.':r.motivo};
+return el('div',{},
+el('p',{textContent:'Si ya tienes una cuenta con acceso activo, entra con tu correo y contraseña y tu grimorio se abrirá aquí.'}),
+el('div',{className:'acts'},
+btn('Comprar dentro de la app',()=>actuar(()=>window.GrimorioIAP.comprar('com.appia.migrimorio.anual')),'pri'),
+btn('Restaurar compras',()=>actuar(()=>window.GrimorioIAP.restaurar()))),
+msg)}
 const card=(...k)=>el('div',{className:'card'},...k),h3=t=>el('h3',{textContent:t});
 const iso=d=>d.toLocaleDateString('sv'),today=()=>iso(new Date());
 let cm=today().slice(0,7),sel=today();
@@ -582,13 +805,53 @@ function item(k,r){const lines=S[k][2].filter(([f])=>f!=='desc'&&r[f]).map(([f,l
 const tel=(r.tel||'').replace(/\D/g,'');
 return card(el('b',{textContent:r.desc}),'\n'+lines.join('\n'),el('div',{className:'acts'},tel?el('a',{className:'btn',textContent:'WhatsApp',target:'_blank',rel:'noopener',href:'https://wa.me/'+(tel.length===10?'52':'')+tel+'?text='+encodeURIComponent('Hola '+r.desc+', te confirmo tu consulta del '+r.fecha+(r.hora?' a las '+r.hora:'')+'.')}):'',btn('Editar',()=>form(k,r)),btn('Borrar',()=>{if(confirm('¿Borrar este registro?')){db[k]=db[k].filter(x=>x!==r);save();render()}})))}
 const NOMBRES_UNIVERSO=[["Nergal", "Señor de lo subterráneo, la guerra y el sol abrasador."], ["Lilith", "Figura nocturna ancestral vinculada a la autonomía y los vientos oscuros."], ["Lilitu", "Eco acadio del espíritu nocturno y el aliento de la noche."], ["Nyx", "Noche primordial; origen, silencio y autoridad sin adornos."], ["Hécate", "Guardiana de las encrucijadas, llaves, antorchas y tránsitos."], ["Perséfone", "Reina de las raíces y del retorno entre estaciones."], ["Morana", "Invierno, cierre de ciclos y depuración severa."], ["Noctua", "Vigilia nocturna y mirada en la penumbra."], ["Umbra", "Sombra protectora, resguardo y frontera invisible."], ["Vespera", "Ocaso, lucero vespertino y tránsito entre reinos."], ["Lamia", "Sombra antigua de memoria y filo."], ["Empusa", "Presencia de umbral y metamorfosis."], ["Moirai", "Hilo del destino y medida inevitable."], ["Átropo", "La que corta el hilo; cierre definitivo."], ["Cloto", "La que hila; inicio de tramas y linajes."], ["Laquesis", "La que mide; sorteo y proporción del destino."], ["Nyxia", "Derivado nocturno; discreción y poder latente."], ["Tenebris", "Profundidad oscura y resguardo."], ["Acheron", "Río del tránsito y la memoria."], ["Estigia", "Juramento sagrado e inquebrantable."], ["Casandra", "Voz profética que ve antes que el resto."], ["Sibila", "Oráculo de trance y palabra cifrada."], ["Pitia", "Canal del vaticinio y el vapor sagrado."], ["Morfeo", "Arquitectura de los sueños y formas oníricas."], ["Hipnos", "Quietud profunda y umbral del descanso."], ["Oniros", "Mensajero de visiones nocturnas."], ["Artemisa", "Caza interior, independencia y lucidez salvaje."], ["Selene", "Luz reflejada y marea cíclica."], ["Cinzia", "Epíteto lunar y de cumbre."], ["Febe", "Resplandor profético y claridad."], ["Sofía", "Sabiduría discernidora y gnosis."], ["Mnemosine", "Memoria ancestral y archivo vivo."], ["Aletheia", "Desocultamiento y verdad desnuda."], ["Nefele", "Nube, velo y revelación velada."], ["Iris", "Puente entre planos y mensaje."], ["Eos", "Alba que anuncia el cambio de guardia."], ["Aurora", "Primer destello tras la vigilia."], ["Lua", "Raíz de luna y ciclo íntimo."], ["Maha", "Grandeza y amplitud espiritual."], ["Vidente", "Quien sostiene la mirada más allá del velo."], ["Belladona", "Belleza que entraña peligro y umbral."], ["Mandrágora", "Raíz antropomórfica, custodia y pacto."], ["Artemisia", "Hierba de umbrales, sueños y protección."], ["Datura", "Trance severo y desdoblamiento."], ["Mirra", "Resina de duelo, consagración y quietud."], ["Olibanum", "Incienso solar y elevación del rezo."], ["Copal", "Savia sagrada de enlace y limpieza."], ["Ajenjo", "Amargor que despeja ilusiones y ataduras."], ["Ruda", "Corte de envidia y defensa verde."], ["Laurel", "Victoria, corona y memoria oracular."], ["Cicuta", "Cierre silencioso y rigor."], ["Acónito", "Defensa extrema y lobo guardián."], ["Dafne", "Metamorfosis y consagración."], ["Jacinto", "Lamento transmutado en flor."], ["Narciso", "Espejo, contemplación y abismo."], ["Loto", "Pureza emergiendo del lodo."], ["Vetiver", "Raíz de anclaje y tierra profunda."], ["Patchouli", "Suelo oscuro, fertilidad y densa presencia."], ["Ámbar", "Resina fósil que conserva la memoria."], ["Benjuí", "Bálsamo de resguardo y concordia."], ["Obsidiana", "Vidrio volcánico; espejo sin indulgencia."], ["Azabache", "Luto, absorción y escudo antiguo."], ["Cinabrio", "Piedra del mercurio y la transmutación."], ["Galena", "Mena de plomo; peso y contención."], ["Pirita", "Fuego aparente y prueba de valor."], ["Rubí", "Sangre mineral, vigor y soberanía."], ["Zafiro", "Ley, lucidez y bóveda."], ["Esmeralda", "Memoria verde y renovación."], ["Ópalo", "Refracción cambiante y presagio."], ["Turmalina", "Polaridad, descarga y muro."], ["Amatista", "Templanza y vigilia sobria."], ["Cuarzo", "Conducto y amplificación."], ["Bismuto", "Geometría escalonada y alquimia moderna."], ["Electrum", "Aleación de oro y plata; umbral solar-lunar."], ["Azufre", "Principio ígneo y combustión del alma."], ["Mercurio", "Mediador móvil y disolvente."], ["Sal", "Cristalización, pacto y conservación."], ["Ceniza", "Lo que queda tras la prueba."]];
+/* Borrado de cuenta: doble confirmación. Borra las filas propias que RLS
+   permite (grimorio_backups, grimorio_push_subs, aquelarre_miembros),
+   limpia el dispositivo y cierra sesión.
+   OJO honesto: borrar auth.users NO es posible desde el cliente con la
+   anon key; requiere la función security definer propuesta en
+   borrado-cuenta.sql (RPC borrar_mi_cuenta_grimorio, SIN ejecutar aún).
+   Si esa RPC ya existe en Supabase se usa y el borrado es completo;
+   si no, la UI dice exactamente qué quedó pendiente. */
+async function borrarCuenta(){
+if(!sessionUser){alert('Inicia sesión para eliminar tu cuenta.');return}
+if(!confirm('¿Eliminar tu cuenta de Mi Grimorio? Se borrarán tu respaldo en la nube, tus notificaciones, tu lugar en tus aquelarres y los datos de este dispositivo. Esto no se puede deshacer.'))return;
+const escrito=prompt('Confirmación final: escribe ELIMINAR para borrar tu cuenta.');
+if(escrito!=='ELIMINAR'){alert('No se eliminó nada.');return}
+const uid=sessionUser.id;let completo=false;const fallos=[];
+if(sb){
+  try{const {error}=await sb.rpc('borrar_mi_cuenta_grimorio');
+    if(!error)completo=true;
+    else if(!/function|schema cache|not find|does not exist/i.test(String(error.message||error)))
+      fallos.push('función de borrado del servidor: '+error.message);
+  }catch(e){fallos.push('función de borrado del servidor')}
+  if(!completo){
+    for(const tabla of ['grimorio_backups','grimorio_push_subs','aquelarre_miembros']){
+      try{const {data:antes}=await sb.from(tabla).select('user_id').eq('user_id',uid).limit(1);
+        const {error,count}=await sb.from(tabla).delete({count:'exact'}).eq('user_id',uid);
+        if(error)fallos.push(tabla+': '+error.message);
+        else if(antes&&antes.length&&!count)fallos.push(tabla+': el servidor no permitió borrarla (RLS)')}catch(e){fallos.push(tabla)}
+    }
+  }
+}else fallos.push('sin conexión con el servidor');
+/* Cancelar notificaciones locales nativas y limpiar el dispositivo. */
+try{const LN=window.GrimorioNative&&GrimorioNative.plugin('LocalNotifications');
+  if(LN&&LN.cancel)await LN.cancel({notifications:[{id:8001},{id:8002}]})}catch{}
+try{if(window.GrimorioStorage)GrimorioStorage.limpiarTodo()}catch{}
+db=starter();locked=false;pulledFor=null;activada=null;venceEn=null;
+try{if(sb)await sb.auth.signOut()}catch{}
+try{$('#d').close()}catch{}
+alert(completo
+  ?'Tu cuenta y tus datos fueron eliminados. Gracias por haber estado en Mi Grimorio.'
+  :'Se borraron tus datos de este dispositivo, se cerró tu sesión'+(fallos.length?' y se intentó borrar tu información en la nube, pero esto no se pudo completar: '+fallos.join(' · ')+'.':' y tu información en la nube.')+' Tu correo de acceso aún existe en el servidor: su eliminación definitiva se activará con la función de borrado del servidor; mientras tanto no podrás entrar a tu grimorio porque tus datos ya no están.');
+render()}
 function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),signoSel=el('select',{},new Option('Elige tu signo',''),...SIGNOS.map(x=>new Option(x[0]+' · '+x[1],x[0]))),nac=el('input',{type:'date',value:db.nacimiento||''}),theme=el('select',{},...[['mistico-imperial','Místico Imperial'],['bruja-nocturna','Bruja Nocturna'],['rosa-alquimia','Rosa Alquimia'],['bosque-sagrado','Bosque Sagrado'],['lunar','Lunar']].map(([v,t])=>new Option(t,v))),sur=el('select',{},new Option('Norte (México)',''),new Option('Sur','1'));theme.value=temaValido(db.tema||window.__temaSesion);sur.value=db.sur?'1':'';signoSel.value=db.signo||'';const sigUniverso=el('p',{className:'muted',textContent:''});const btnUniverso=btn('✨ Deja que el Universo elija tu nombre',()=>{const [n,m]=NOMBRES_UNIVERSO[Math.floor(Math.random()*NOMBRES_UNIVERSO.length)];name.value=n;sigUniverso.textContent=n+' — '+m;name.focus()});const bloqueNombre=el('div',{});const pintarNombre=()=>{if(db.nombre){const encontrado=NOMBRES_UNIVERSO.find(x=>x[0]===db.nombre);bloqueNombre.replaceChildren(el('p',{},el('b',{textContent:'Tu nombre fijo: '+db.nombre})),encontrado?el('p',{className:'muted',textContent:encontrado[0]+' — '+encontrado[1]}):'',btn('Eliminar y volver a elegir',()=>{db.nombre='';name.value='';sigUniverso.textContent='';save();render();pintarNombre();name.focus()}))}else{bloqueNombre.replaceChildren(el('label',{},'Tu nombre de bruja',name),btnUniverso,sigUniverso,el('p',{className:'muted',textContent:'Elige tu nombre y toca Guardar para dejarlo fijo.'}))}};pintarNombre();
 const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
 const diasVenc=diasParaVencer();
-const bloqueAcceso=(activada&&diasVenc!==null&&diasVenc>365)?[el('p',{textContent:'👑 Tu acceso está activo'})]:(activada&&diasVenc!==null)?[el('p',{textContent:(diasVenc<0?'Tu acceso venció el ':'Tu acceso vence el ')+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad())]:[el('p',{textContent:'Activación de Mi Grimorio: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad())];
-$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Historial de cartas del día',()=>abrirHistorialCartas()),btn('Agregar a pantalla de inicio',()=>{try{$('#d').close()}catch{};window.__invitarInstalar&&window.__invitarInstalar(true)}),btn('Mis notificaciones',()=>{window.__abrirNotificaciones&&window.__abrirNotificaciones()}),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
+const bloqueAcceso=esNativoApp()?((activada&&diasVenc!==null&&diasVenc>365)?[el('p',{textContent:'👑 Tu acceso está activo'})]:[el('p',{textContent:'Tu acceso se gestiona con tu cuenta o con la compra dentro de la app.'}),bloqueIAP()]):(activada&&diasVenc!==null&&diasVenc>365)?[el('p',{textContent:'👑 Tu acceso está activo'})]:(activada&&diasVenc!==null)?[el('p',{textContent:(diasVenc<0?'Tu acceso venció el ':'Tu acceso vence el ')+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad())]:[el('p',{textContent:'Activación de Mi Grimorio: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad())];
+$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Historial de cartas del día',()=>abrirHistorialCartas()),...(esNativoApp()?[]:[btn('Agregar a pantalla de inicio',()=>{try{$('#d').close()}catch{};window.__invitarInstalar&&window.__invitarInstalar(true)})]),btn('Mis notificaciones',()=>{window.__abrirNotificaciones&&window.__abrirNotificaciones()}),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
 btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'mi-grimorio-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
-el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;window.__temaSesion=theme.value;try{localStorage.setItem('grimorio_colores_appia',theme.value)}catch{}db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
+el('p',{className:'muted',textContent:'Zona de peligro: eliminar tu cuenta borra tu respaldo, tus notificaciones y tu lugar en tus aquelarres, y limpia este dispositivo.'}),el('div',{className:'acts'},btn('Eliminar mi cuenta',()=>borrarCuenta())),el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;window.__temaSesion=theme.value;try{window.GrimorioStorage?GrimorioStorage.set('grimorio_colores_appia',theme.value,{sellar:true}):localStorage.setItem('grimorio_colores_appia',theme.value)}catch{}db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
 
 // ===== Carta del Día automática: ciclo de 78 sin repetición, por usuaria =====
 const hashSemillaCarta=str=>{let h=2166136261;for(const c of String(str)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -840,10 +1103,99 @@ apertura:['Hoy tu energía pide paso firme, no prisa','El día se abre con una s
 enfoque:['enfócate en una sola prioridad y protégela','cuida tu dinero sin miedo, revisa antes de gastar','una conversación honesta puede destrabar mucho','tu cuerpo pide pausa, agua y aire','ordena un rincón y verás cómo se ordena tu cabeza','di que no a lo que te quite paz','aprovecha para crear, escribir o mover el cuerpo','escucha a alguien cercano sin interrumpir'],
 consejo:['no firmes ni prometas desde el cansancio','agradece en voz alta tres cosas concretas','enciende una vela unos minutos y respira','escribe lo que sueñas antes de que se borre','busca luz de sol aunque sea un ratito','suelta una expectativa que ya no te sirve','confía en tu primera impresión, pero verifica datos','haz un gesto amable sin esperar respuesta'],
 cierre:['La noche te devuelve claridad.','Tu magia hoy es constancia.','Lo que siembres hoy florece a tu ritmo.','Descansa: también es ritual.','Tu corazón sabe el siguiente paso.','Cierra el día con gratitud.','La señal se repite si la escuchas.','Mañana verás el avance.']};
+/* ===== Consejo diario: motor de interpretación programado (sin IA) =====
+   Integra signo/elemento, número personal, camino de vida, número
+   universal de la fecha, fase lunar real calculada y carta natal si
+   existe. Determinista: misma persona + misma fecha = mismo consejo;
+   cambia cada día y entre personas. Si falta un dato, se omite. */
+const SIGNO_ENERGIA={
+'Aries':{esencia:'impulso, coraje y arranque',fortaleza:'decidir sin rodeos y abrir camino',sombra:'la prisa que convierte energía en choque',accion:'elige una sola batalla pequeña y termínala hoy'},
+'Tauro':{esencia:'constancia, cuerpo y disfrute sereno',fortaleza:'sostener lo que vale y construir con paciencia',sombra:'aferrarte a lo conocido aunque ya no nutra',accion:'cuida un recurso concreto: tu dinero, tu comida o tu descanso'},
+'Géminis':{esencia:'curiosidad, palabra y movimiento mental',fortaleza:'conectar ideas y personas con ligereza',sombra:'dispersarte en mil estímulos sin cerrar ninguno',accion:'escribe la idea que más se repite y dale un siguiente paso'},
+'Cáncer':{esencia:'memoria, hogar y protección emocional',fortaleza:'cuidar lo íntimo y leer lo que no se dice',sombra:'cerrarte en el caparazón cuando necesitas apoyo',accion:'haz un gesto de cuidado en tu casa o hacia ti misma'},
+'Leo':{esencia:'expresión, corazón y presencia',fortaleza:'crear con generosidad y ocupar tu lugar',sombra:'buscar aplauso donde necesitas verdad',accion:'muestra algo tuyo, aunque sea a una sola persona'},
+'Virgo':{esencia:'precisión, servicio y mejora continua',fortaleza:'ordenar el caos en pasos útiles',sombra:'la autocrítica que nunca declara nada suficiente',accion:'ordena un rincón pequeño y declara el trabajo terminado'},
+'Libra':{esencia:'armonía, vínculo y sentido estético',fortaleza:'negociar con elegancia y ver ambos lados',sombra:'postergar tu decisión para no incomodar',accion:'di tu preferencia en voz alta en una decisión menor'},
+'Escorpio':{esencia:'profundidad, intensidad y transformación',fortaleza:'mirar lo oculto y renacer de lo difícil',sombra:'guardar todo hasta que la presión decide por ti',accion:'nombra por escrito lo que llevas callando'},
+'Sagitario':{esencia:'horizonte, verdad y aventura',fortaleza:'apuntar lejos y contagiar sentido',sombra:'prometer el viaje entero sin revisar el primer paso',accion:'anota tu meta grande y el paso de esta semana'},
+'Capricornio':{esencia:'disciplina, estabilidad y construcción a largo plazo',fortaleza:'sostener el rumbo con paciencia y convertir esfuerzo en estructura',sombra:'cargar todo sola y medir tu valor solo por resultados',accion:'protege una prioridad concreta y avanza un paso verificable'},
+'Acuario':{esencia:'visión, comunidad y originalidad',fortaleza:'imaginar futuros y reunir personas distintas',sombra:'alejarte a la idea cuando el vínculo pide presencia',accion:'comparte tu idea con alguien y escucha su respuesta'},
+'Piscis':{esencia:'sensibilidad, imaginación y compasión',fortaleza:'sentir lo sutil y crear desde lo invisible',sombra:'disolver tus límites en el ánimo de otros',accion:'regálate diez minutos de música, agua o silencio sin pantallas'}};
+const ELEMENTO_ENERGIA={
+'Fuego':{ritmo:'rápido y expresivo',necesita:'movimiento y un motivo que encienda',exceso:'reaccionar antes de escuchar',equilibra:'la pausa breve antes de responder'},
+'Tierra':{ritmo:'lento, firme y acumulativo',necesita:'resultados tangibles y rutinas que sostengan',exceso:'rigidez y miedo a soltar el plan',equilibra:'un cambio pequeño y deliberado'},
+'Aire':{ritmo:'ágil, mental y social',necesita:'conversación, ideas y aire nuevo',exceso:'pensar todo sin aterrizar nada',equilibra:'escribir la decisión y ponerle fecha'},
+'Agua':{ritmo:'profundo, cíclico y emocional',necesita:'sentir antes de decidir y espacios de recogimiento',exceso:'absorber emociones ajenas como propias',equilibra:'nombrar qué es tuyo y qué no'}};
+const NUM_ENERGIA={
+1:{tema:'iniciativa, autonomía y comienzo',impulso:'empezar por decisión propia',sombra:'imponer tu ritmo o aislarte para no pedir ayuda',accion:'da el primer paso sin esperar permiso'},
+2:{tema:'paciencia, escucha y vínculo',impulso:'acordar y esperar el momento justo',sombra:'callar tu necesidad para mantener la paz',accion:'escucha completo y luego di tu parte'},
+3:{tema:'expresión, alegría y creatividad',impulso:'crear, comunicar y jugar',sombra:'dispersarte o buscar aprobación constante',accion:'expresa una idea en voz alta o por escrito'},
+4:{tema:'orden, raíz y constancia',impulso:'estructurar y cumplir lo prometido',sombra:'rigidez y exceso de control',accion:'ordena una tarea en pasos y cumple el primero'},
+5:{tema:'libertad, transformación y movimiento',impulso:'cambiar de ruta y probar lo nuevo',sombra:'huir de lo incómodo disfrazándolo de libertad',accion:'introduce un cambio pequeño y consciente en tu rutina'},
+6:{tema:'cuidado, hogar y responsabilidad amorosa',impulso:'armonizar y sostener a los tuyos',sombra:'cargar responsabilidades que no te tocan',accion:'cuida algo concreto sin olvidarte de ti'},
+7:{tema:'introspección, estudio y verdad interior',impulso:'retirarte a comprender',sombra:'aislarte o desconfiar de todo',accion:'reserva un rato de silencio y anota una conclusión'},
+8:{tema:'abundancia, poder personal y resultados',impulso:'negociar, cobrar y decidir con firmeza',sombra:'medir todo en ganancia o forzar el resultado',accion:'revisa un número real: una cuenta, un precio o un cobro'},
+9:{tema:'cierre, compasión y sabiduría',impulso:'soltar con gratitud y mirar el conjunto',sombra:'quedarte en lo que ya terminó',accion:'cierra un pendiente pequeño y agradece lo aprendido'},
+11:{tema:'intuición alta e inspiración',impulso:'escuchar la señal sutil y compartirla',sombra:'ansiedad por sentir demasiado a la vez',accion:'anota tu primera impresión y verifícala con un dato'},
+22:{tema:'construir en grande con pies en la tierra',impulso:'convertir una visión en estructura',sombra:'exigirte la obra completa en un día',accion:'divide tu proyecto grande en el paso de hoy'},
+33:{tema:'servicio, amor y guía',impulso:'acompañar y enseñar desde la experiencia',sombra:'salvar a otros descuidándote',accion:'ayuda en algo concreto y ponle horario de término'}};
+function natalParaConsejo(){
+ try{const g=db.cartaNatal;if(!g)return null;
+  const r=g.resultado&&Array.isArray(g.resultado.planetas)?g.resultado:calcularNatal(g);
+  if(!r||!Array.isArray(r.planetas)||!r.planetas.length)return null;
+  const busca=n=>{const p=r.planetas.find(x=>x.nombre===n);return p&&p.signo?p.signo:null};
+  const asc=r.asc!=null&&isFinite(r.asc)?SIGNOS[Math.floor(((r.asc%360)+360)%360/30)][0]:null;
+  const dom=Array.isArray(r.dominantes)&&r.dominantes[0]?r.dominantes[0]:null;
+  const sol=busca('Sol'),luna=busca('Luna');
+  if(!sol&&!luna&&!asc&&!dom)return null;
+  return {sol,luna,asc,dom}}catch(e){return null}}
+function consejoDia(extra){
+ const o=extra||{},fecha=o.fecha||today();
+ const signoNombre=o.signo!==undefined?o.signo:(db.signo||null);
+ const signo=SIGNOS.find(x=>x[0]===signoNombre)||null;
+ const se=signo?SIGNO_ENERGIA[signo[0]]:null,ee=signo?ELEMENTO_ENERGIA[signo[2]]:null;
+ const personal=o.personal!==undefined?o.personal:numeroPersonalDia();
+ const camino=o.camino!==undefined?o.camino:caminoVida();
+ const universal=o.universal!==undefined?o.universal:reducir(sumaDigitos(fecha));
+ const np=NUM_ENERGIA[personal]||null,nc=camino?NUM_ENERGIA[camino]:null,nu=NUM_ENERGIA[universal]||null;
+ const fase=o.fase||moon(fecha)[1],fe=(typeof CIELO_FASES!=='undefined'&&CIELO_FASES[fase])||null;
+ const natal=o.natal!==undefined?o.natal:natalParaConsejo();
+ const semilla=hashStr(fecha+'|consejo|'+(signoNombre||'')+'|'+personal+'|'+(camino||'')+'|'+universal+'|'+fase);
+ const variante=semilla%4;
+ /* Interpretación central: cruza las fuentes disponibles. */
+ const piezas=[];
+ if(se)piezas.push('tu '+signo[0]+' de '+signo[2]+' aporta '+se.esencia+', con un ritmo '+ee.ritmo);
+ if(np)piezas.push('el número personal '+personal+' de hoy empuja hacia '+np.tema);
+ if(nc)piezas.push('tu camino de vida '+camino+' recuerda que tu aprendizaje de fondo es '+nc.tema);
+ if(nu)piezas.push('la fecha vibra en '+universal+' ('+nu.tema+'), el clima colectivo del día');
+ if(fe)piezas.push('el ciclo de '+fase.toLowerCase()+' marca una energía '+fe.energia.replace(/\.$/,'').toLowerCase());
+ if(natal){const npz=[];if(natal.luna)npz.push('Luna en '+natal.luna);if(natal.asc)npz.push('Ascendente '+natal.asc);if(natal.dom&&natal.dom!==signoNombre)npz.push('signo dominante '+natal.dom);
+  if(npz.length)piezas.push('tu carta natal suma '+npz.join(', ')+', el matiz propio con el que vives todo lo anterior')}
+ const union=a=>a.length<2?(a[0]||''):a.slice(0,-1).join('; ')+' y '+a[a.length-1];
+ let central;
+ if(!piezas.length)central='Hoy el consejo nace del ciclo lunar: el ciclo de '+fase.toLowerCase()+' invita a observar antes de decidir.';
+ else if(variante===0)central='Hoy se cruzan varias fuerzas: '+union(piezas)+'. La lectura del día es usar tu fortaleza natural —'+(se?se.fortaleza:(np?np.impulso:'observar con calma'))+'— sin perder de vista '+(nc?nc.tema:'lo que el día pide')+'.';
+ else if(variante===1)central='La energía de hoy se construye así: '+union(piezas)+'. No es un día de una sola nota: lo que te sostiene es '+(se?se.fortaleza:'tu criterio')+', y lo que te mueve es '+(np?np.impulso:'el ciclo lunar')+'.';
+ else if(variante===2)central='Si miras tus números y tu cielo juntos, el mensaje es claro: '+union(piezas)+'. Tu ventaja hoy está en '+(se?se.fortaleza:(nu?nu.impulso:'la paciencia'))+'.';
+ else central='Hoy tu configuración pide integración: '+union(piezas)+'. La clave no es elegir una fuerza sobre otra, sino ordenarlas: primero '+(np?np.impulso:'observar'),', con el estilo '+(se?se.esencia.split(',')[0]:'propio')+' que te caracteriza.';
+ /* Recomendación práctica según la combinación dominante. */
+ let recomendacion;
+ if(se&&np)recomendacion='Aprovecha el día combinando ambas cosas: '+np.impulso+', pero hazlo desde tu elemento '+signo[2]+', porque tu elemento necesita '+ee.necesita+'. '+(fe?'La luna favorece: '+fe.favorece:'');
+ else if(np)recomendacion='Aprovecha el día para '+np.impulso+'. '+(fe?'La luna favorece: '+fe.favorece:'');
+ else if(se)recomendacion='Aprovecha tu fortaleza de '+signo[0]+': '+se.fortaleza+'. '+(fe?'La luna favorece: '+fe.favorece:'');
+ else recomendacion=fe?('La luna favorece: '+fe.favorece):'Observa el día con calma y elige una sola prioridad.';
+ /* Qué evitar: sombra del signo/número y aviso lunar, sin inventar. */
+ const sombras=[];if(se)sombras.push(se.sombra);if(np)sombras.push(np.sombra);if(ee&&variante%2===0)sombras.push('el exceso de '+signo[2]+': '+ee.exceso);
+ let evitar='Vigila '+union(sombras.slice(0,2))+'.'+(fe?' Con esta luna conviene evitar: '+fe.evita:'');
+ if(!sombras.length)evitar=fe?('Con esta luna conviene evitar: '+fe.evita):'Evita decidir desde el cansancio.';
+ /* Acción concreta pequeña, derivada de la fuente más específica. */
+ const accion=(np?np.accion:(se?se.accion:(fe?fe.recomendacion:'escribe una intención y un paso mínimo para honrarla')));
+ const accionTxt=accion.charAt(0).toUpperCase()+accion.slice(1).replace(/\.+$/,'')+'.'+(nc?' Hazlo recordando tu camino '+camino+': '+nc.tema+'.':'');
+ return 'Consejo de hoy — Interpretación central: '+central+' Recomendación práctica: '+recomendacion+' Qué evitar o vigilar: '+evitar+' Acción concreta: '+accionTxt}
 function horoscopoDia(){if(!db.signo)return '';const h=hashStr(today()+'|'+db.signo);
-const pick=(a,salt)=>a[(h>>salt)%a.length];
+const pick=(a,salt)=>a[((h>>>salt)%a.length+a.length)%a.length];
 const signo=SIGNOS.find(x=>x[0]===db.signo);
-return pick(HORO.apertura,0)+', '+db.signo+(signo?' ('+signo[2]+')':'')+': '+pick(HORO.enfoque,3)+'. Consejo: '+pick(HORO.consejo,6)+'. '+pick(HORO.cierre,9)}
+return pick(HORO.apertura,0)+', '+db.signo+(signo?' ('+signo[2]+')':'')+': '+pick(HORO.enfoque,3)+'.\n'+consejoDia()}
 const NUMERO={1:'inicio, liderazgo y autonomía',2:'paciencia, vínculo y escucha',3:'expresión, alegría y creatividad',4:'orden, raíz y constancia',5:'cambio, libertad y movimiento',6:'cuidado, hogar y responsabilidad amorosa',7:'introspección, estudio y espiritualidad',8:'abundancia, poder personal y resultados',9:'cierre, compasión y sabiduría',11:'intuición alta e inspiración',22:'construir en grande con pies en la tierra',33:'servicio, amor y guía'};
 function reducir(n){while(n>9&&![11,22,33].includes(n))n=String(n).split('').reduce((a,c)=>a+ +c,0);return n}
 const sumaDigitos=s=>String(s).replace(/\D/g,'').split('').reduce((a,c)=>a+ +c,0);
@@ -1258,15 +1610,17 @@ const experiencia=sec('Experiencia personalizada','Cada usuaria viste su grimori
 ...temas.map(([t,d,colores])=>{const m=el('span',{className:'temaMuestras'});colores.forEach(c=>{const sw=el('span',{className:'sw'});sw.style.background=c;m.append(sw)});
 return el('div',{className:'landTema'},m,el('span',{className:'temaTextos'},el('b',{textContent:t}),el('span',{textContent:d})))}));
 const pasos=[['I','Crea tu cuenta','Regístrate con tu correo y entra a tu grimorio desde tu teléfono.'],
-['II','Activa tu acceso','Paga tu activación y pide tu código por WhatsApp. Las Brujas Erika o Melissa te confirman tu acceso.'],
+['II','Activa tu acceso',esNativoApp()?'Entra con tu cuenta si ya tienes acceso, o activa tu compra dentro de la app cuando esté disponible.':'Paga tu activación y pide tu código por WhatsApp. Las Brujas Erika o Melissa te confirman tu acceso.'],
 ['III','Explora tus universos','Tu carta del día te espera cada mañana. Lee, registra, ritualiza y vuelve cuando quieras: todo queda guardado en tu cuenta.']];
 const como=sec('Cómo funciona','',...pasos.map(([n,t,d])=>el('div',{className:'landPaso'},el('span',{className:'landPasoNum',textContent:n}),el('div',{},el('b',{textContent:t}),el('p',{textContent:d})))));
-const precio=sec('Precio y acceso','',
+const precio=esNativoApp()?sec('Precio y acceso','',
+el('div',{className:'card landPrecio'},bloqueIAP()))
+:sec('Precio y acceso','',
 el('div',{className:'card landPrecio'},
 el('p',{textContent:'Activación de Mi Grimorio: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis.'}),
 el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad(),pedirCodigoWhatsApp()),
 el('p',{className:'landNota',textContent:'Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso y te dan tu código de activación.'})));
-const faqs=[['¿Funciona en mi teléfono?','Sí. Mi Grimorio está pensado para el teléfono: entra desde tu navegador y puedes ponerlo en tu pantalla de inicio para abrirlo como una aplicación.'],
+const faqs=[['¿Funciona en mi teléfono?',esNativoApp()?'Sí. Esta es la app de Mi Grimorio: entra con tu cuenta y tu práctica queda guardada.':'Sí. Mi Grimorio está pensado para el teléfono: entra desde tu navegador y puedes ponerlo en tu pantalla de inicio para abrirlo como una aplicación.'],
 ['¿Cómo accedo y me registro?','Crea tu cuenta con tu correo y una contraseña. Al entrar, la aplicación te pedirá tu código de activación, que recibes tras pagar.'],
 ['¿Mi información es privada?','Tu grimorio es tuyo: tus registros viven en tu cuenta y solo tú entras con tu correo y contraseña.'],
 ['¿Se respalda lo que guardo?','Sí. Tu información se respalda automáticamente en la nube en tu cuenta, para que no pierdas tu práctica si cambias de teléfono.'],
@@ -1302,6 +1656,7 @@ submit.disabled=false;
 }},h3(authMode==='login'?'Iniciar sesión':'Crear cuenta nueva'),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
 el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Al entrar te pedirá tu código de activación.'}),msg);
+if(!sb)msg.textContent='⚠️ Sin conexión: no se pudo cargar el inicio de sesión. Revisa tu internet y recarga; tus datos guardados en este dispositivo no se pierden.';
 const acceso=el('div',{className:'card auth'},fm);acceso.id='acceso';
 return [landingView(),acceso];
 }
@@ -1329,6 +1684,7 @@ function avisoVencimientoCard(){
 const d=diasParaVencer();
 if(d===null||d<0||d>5)return null;
 const cuando=d===0?'hoy':d===1?'mañana':'en '+d+' días';
+if(esNativoApp())return card(el('b',{textContent:'⚠️ Tu acceso vence '+cuando}),'\nTu grimorio vence el '+fechaVencimiento()+'. Renueva tu acceso dentro de la app para no perder tu contenido guardado.',bloqueIAP());
 return card(el('b',{textContent:'⚠️ Tu acceso vence '+cuando}),'\nTu grimorio vence el '+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis.',el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad()));
 }
 async function verificarVencimiento(){
@@ -1353,6 +1709,11 @@ return activada;
 }
 function pausaView(){
 const msg=el('p',{className:'msg',role:'status'});
+if(esNativoApp())return [el('div',{className:'card auth'},
+h3('⏸️ Tu grimorio está en pausa'),
+el('p',{textContent:'Tu acceso venció el '+fechaVencimiento()+'. Renueva dentro de la app o entra con una cuenta que tenga acceso activo; tu contenido sigue guardado.'}),
+bloqueIAP(),
+el('div',{className:'acts'},btn('Ya renové, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&!accesoVencido()&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg)];
 return [el('div',{className:'card auth'},
 h3('⏸️ Tu grimorio está en pausa'),
 el('p',{textContent:'Tu acceso venció el '+fechaVencimiento()+'. Renueva tu mensualidad de $49 o elige la anualidad de $499 con inscripción gratis y sigue usando tu grimorio con todo tu contenido guardado.'}),
@@ -1362,6 +1723,11 @@ el('div',{className:'acts'},pedirCodigoWhatsApp()),
 el('div',{className:'acts'},btn('Ya pagué, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&!accesoVencido()&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg)];
 }
 function activacionView(){
+if(esNativoApp()){const msgN=el('p',{className:'msg',role:'status',textContent:activacionError});
+return [el('div',{className:'card auth'},h3('🌙 Activa tu grimorio'),
+el('p',{textContent:'Tu cuenta aún no tiene acceso activo. Si ya tienes acceso con otra cuenta, cierra sesión y entra con ella; tu grimorio se abrirá aquí.'}),
+bloqueIAP(),
+el('div',{className:'acts'},btn('Ya tengo acceso, verificar',async()=>{msgN.textContent='Verificando…';await verificarActivacion();if(activada&&!accesoVencido()&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msgN)]}
 const codigo=el('input',{type:'text',placeholder:'Tu código de activación',required:true,autocomplete:'off',autocapitalize:'characters',spellcheck:false});
 const msg=el('p',{className:'msg',role:'status',textContent:activacionError});
 const submit=el('button',{className:'pri',type:'submit',textContent:'Activar Mi Grimorio'});
@@ -4332,7 +4698,7 @@ $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser&&activada&&!accesoVencido())pushCloud()});
 render();
 (async()=>{
-if(!sb){authChecked=true;render();return}
+if(!sb){authChecked=true;setSync('⚠️ Sin conexión: no se pudo cargar el servicio de cuentas. Revisa tu internet y recarga la página.');render();return}
 const {data:{session}}=await sb.auth.getSession();
 await enterSession(session?.user||null);
 sb.auth.onAuthStateChange(async(_e,s)=>{await enterSession(s?.user||null)});
@@ -4344,7 +4710,7 @@ const TEMAS=[['mistico-imperial','Místico Imperial','Ciruela, morado profundo y
 ['rosa-alquimia','Rosa Alquimia','Malva, rosa empolvado y champagne',['#26121F','#5C244D','#A04478','#C77DAD','#E3B7A0']],
 ['bosque-sagrado','Bosque Sagrado','Verde profundo y oro antiguo',['#0C1A14','#14301F','#2F5D3A','#4E7A4A','#C6A15B']],
 ['lunar','Lunar','Azul medianoche, plata y lavanda',['#0D1428','#263B69','#5269A0','#8B93C9','#C9CEDD']]];
-const aplicar=(t,guardar)=>{t=temaValido(t);window.__temaSesion=t;document.documentElement.dataset.t=t;try{localStorage.setItem(K,t)}catch{}
+const aplicar=(t,guardar)=>{t=temaValido(t);window.__temaSesion=t;document.documentElement.dataset.t=t;try{window.GrimorioStorage?GrimorioStorage.set(K,t,{sellar:true}):localStorage.setItem(K,t)}catch{}
 if(guardar){try{if(typeof db!=='undefined'&&db){db.tema=t;save()}}catch{}}};
 let guardado=null;try{guardado=localStorage.getItem(K)}catch{}
 aplicar(guardado||window.__temaSesion);
@@ -4372,6 +4738,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.open)d.close()});
 })();
 </script><script>
 (()=>{const btn=document.querySelector('#instalarBtn');
+/* Nativo: sin invitación a instalar y sin service worker. */
+if(window.GrimorioNative&&GrimorioNative.esNativo()){if(btn)btn.hidden=true;window.__invitarInstalar=()=>{};return}
 const K='grimorio_instalar_dispositivo';
 const instalada=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch{return null}};
@@ -4435,13 +4803,47 @@ const instalada=()=>window.matchMedia('(display-mode: standalone)').matches||win
 const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const soportado=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
 const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch{return null}};
-const guardar=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch{}};
+const guardar=v=>{try{window.GrimorioStorage?GrimorioStorage.set(K,JSON.stringify(v),{sellar:true}):localStorage.setItem(K,JSON.stringify(v))}catch{}};
 const prefs=()=>{const d=(typeof db!=='undefined'&&db.notificaciones)||{};
  return {horoscopo:d.horoscopo!==false,carta:d.carta!==false,
  horaHoroscopo:/^\d{2}:\d{2}$/.test(d.horaHoroscopo||'')?d.horaHoroscopo:'08:00',
  horaCarta:/^\d{2}:\d{2}$/.test(d.horaCarta||'')?d.horaCarta:'08:05',
  tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Mexico_City'}};
 const guardarPrefs=p=>{if(typeof db!=='undefined'){db.notificaciones=p;try{save()}catch{}}};
+/* --- Nativo: LocalNotifications diarias (gratis, sin APNs/FCM), mismos
+   textos exactos que el Web Push (sw.js TEXTOS_PUSH), deep link a sección.
+   Horas según preferencias (defecto horóscopo 08:00, carta 08:05). --- */
+const nativo=()=>!!(window.GrimorioNative&&GrimorioNative.esNativo());
+const TEXTOS_NATIVOS={
+ horoscopo:{id:8001,titulo:'Tu cielo tiene un mensaje para ti',cuerpo:'Tu horóscopo de hoy está listo. Descubre qué energías acompañan tu signo'},
+ carta:{id:8002,titulo:'Tu carta del día te espera',cuerpo:'El tarot tiene un mensaje para ti. Descubre qué carta acompaña tu jornada'}};
+const pluginLocal=()=>window.GrimorioNative?GrimorioNative.plugin('LocalNotifications'):null;
+async function programarNativas(pedirPermiso){
+ const LN=pluginLocal();if(!LN)return 'no-soportado';
+ try{
+  let perm=await LN.checkPermissions();
+  if(perm.display!=='granted'&&pedirPermiso)perm=await LN.requestPermissions();
+  if(perm.display!=='granted')return 'denegado';
+  const p=prefs();
+  try{await LN.cancel({notifications:[{id:8001},{id:8002}]})}catch{}
+  const lista=[];
+  const agregar=(tipo,hora)=>{const [h,m]=hora.split(':').map(Number);
+    lista.push({id:TEXTOS_NATIVOS[tipo].id,title:TEXTOS_NATIVOS[tipo].titulo,
+      body:TEXTOS_NATIVOS[tipo].cuerpo,
+      schedule:{on:{hour:h,minute:m},repeats:true,allowWhileIdle:true},
+      extra:{seccion:tipo}})};
+  if(p.horoscopo)agregar('horoscopo',p.horaHoroscopo);
+  if(p.carta)agregar('carta',p.horaCarta);
+  if(lista.length)await LN.schedule({notifications:lista});
+  guardar({activadas:true,fecha:Date.now()});
+  return 'ok';
+ }catch(e){console.warn('Notificaciones locales:',e&&e.message||e);return 'error'}
+}
+async function cancelarNativas(){
+ const LN=pluginLocal();
+ if(LN)try{await LN.cancel({notifications:[{id:8001},{id:8002}]})}catch{}
+ guardar({activadas:false,fecha:Date.now()});
+}
 const b64aBytes=b64=>{const pad='='.repeat((4-b64.length%4)%4);
  const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));
  return Uint8Array.from(raw,c=>c.charCodeAt(0))};
@@ -4463,6 +4865,7 @@ async function guardarSuscripcion(sub){if(!sub||typeof sb==='undefined'||!sb||ty
  const {error}=await sb.from('grimorio_push_subs').upsert(fila,{onConflict:'endpoint'});
  return {error:error?error.message:null}}
 async function activar(){
+ if(nativo())return programarNativas(true);
  if(esIOS()&&!instalada()){window.__invitarInstalar&&window.__invitarInstalar(true);return 'ios-sin-instalar'}
  if(!soportado())return 'no-soportado';
  if(VAPID_PUBLICA.startsWith('PEGAR_'))return 'sin-vapid';
@@ -4475,14 +4878,14 @@ async function activar(){
  const {error}=await guardarSuscripcion(sub);
  guardar({activadas:true,fecha:Date.now()});
  return error?'error-guardar':'ok'}
-async function desactivar(){const sub=await suscripcionActual();
+async function desactivar(){if(nativo()){await cancelarNativas();return}const sub=await suscripcionActual();
  if(sub){if(typeof sb!=='undefined'&&sb){try{await sb.from('grimorio_push_subs').delete().eq('endpoint',sub.endpoint)}catch{}}
   try{await sub.unsubscribe()}catch{}}
  guardar({activadas:false,fecha:Date.now()})}
 function quitar(){const x=document.querySelector('.invitNotif');if(x)x.remove()}
 function invitar(){if(document.querySelector('.invitNotif'))return;
  if(typeof sessionUser==='undefined'||!sessionUser)return;
- if(soportado()&&Notification.permission==='granted')return;
+ if(!nativo()&&soportado()&&Notification.permission==='granted')return;
  const est=leer();if(est&&est.pospuesto&&Date.now()-est.pospuesto<14*24*60*60*1000)return;
  if(est&&est.activadas)return;
  const caja=document.createElement('div');caja.className='invitInstalar invitNotif';
@@ -4493,7 +4896,9 @@ function invitar(){if(document.querySelector('.invitNotif'))return;
  const cuerpo=document.createElement('div');
  const h=document.createElement('h3');h.textContent='Tu Grimorio tiene algo que revelarte cada día';
  const p=document.createElement('p');
- p.textContent=(esIOS()&&!instalada())
+ p.textContent=nativo()
+  ?'Activa tus notificaciones y recibe tu horóscopo y carta diaria directamente en tu teléfono'
+  :(esIOS()&&!instalada())
   ?'En iPhone primero agrega Mi Grimorio a tu pantalla de inicio (iOS 16.4 o posterior); después podrás activar tus notificaciones diarias.'
   :'Activa tus notificaciones y recibe tu horóscopo y carta diaria directamente en tu teléfono';
  const acts=document.createElement('div');acts.className='acts';
@@ -4504,7 +4909,8 @@ function invitar(){if(document.querySelector('.invitNotif'))return;
   else if(r==='sin-vapid')alert('El envío de notificaciones aún se está configurando en el servidor. Tu preferencia quedó lista para cuando se active.');
   else if(r==='denegado')alert('Permiso no concedido. Puedes activarlo después en Mis notificaciones, dentro de Mi espacio.');
   else if(r==='no-soportado')alert('Este navegador no admite notificaciones push. Prueba desde la app agregada a tu pantalla de inicio.');
-  else if(r==='error-guardar')alert('Se concedió el permiso, pero no se pudo guardar la suscripción. Inténtalo de nuevo en Mis notificaciones.')};
+  else if(r==='error-guardar')alert('Se concedió el permiso, pero no se pudo guardar la suscripción. Inténtalo de nuevo en Mis notificaciones.');
+  else if(r==='error')alert('No se pudieron programar las notificaciones. Inténtalo de nuevo en Mis notificaciones, dentro de Mi espacio.')};
  const no=document.createElement('button');no.type='button';no.textContent='Ahora no';
  no.onclick=()=>{guardar({pospuesto:Date.now()});quitar()};
  acts.append(si,no);cuerpo.append(h,p,acts);caja.append(mini,cuerpo);
@@ -4513,7 +4919,9 @@ async function abrirPreferencias(){const d=document.querySelector('#d');if(!d)re
  const p=prefs();
  const h=document.createElement('h3');h.textContent='Mis notificaciones';
  const intro=document.createElement('p');
- intro.textContent=(esIOS()&&!instalada())
+ intro.textContent=nativo()
+  ?'Recibe cada día tu horóscopo y tu carta del día, aunque la app esté cerrada. Se programan en este teléfono, sin servidor.'
+  :(esIOS()&&!instalada())
   ?'En iPhone las notificaciones funcionan con Mi Grimorio agregada a tu pantalla de inicio (iOS 16.4 o posterior). Agrégala primero y vuelve aquí para activarlas.'
   :'Recibe cada día tu horóscopo y tu carta del día, aunque la app esté cerrada. Cada dispositivo gestiona su propia suscripción.';
  const mkFila=(etiqueta,control)=>{const f=document.createElement('div');f.className='notifFila';
@@ -4523,8 +4931,10 @@ async function abrirPreferencias(){const d=document.querySelector('#d');if(!d)re
  const horaH=document.createElement('input');horaH.type='time';horaH.value=p.horaHoroscopo;
  const horaC=document.createElement('input');horaC.type='time';horaC.value=p.horaCarta;
  const estado=document.createElement('p');
- const sub=await suscripcionActual();
- estado.textContent=!soportado()?'Este navegador no admite notificaciones push.'
+ const sub=nativo()?null:await suscripcionActual();
+ estado.textContent=nativo()
+  ?((leer()&&leer().activadas)?'Notificaciones activas en este teléfono.':'Notificaciones aún no activas en este teléfono.')
+  :!soportado()?'Este navegador no admite notificaciones push.'
   :sub?'Notificaciones activas en este dispositivo.'
   :(soportado()&&Notification.permission==='denied')
    ?'El permiso está bloqueado en este dispositivo; actívalo en los ajustes del navegador o del teléfono.'
@@ -4532,7 +4942,7 @@ async function abrirPreferencias(){const d=document.querySelector('#d');if(!d)re
  const msg=document.createElement('p');
  const acts=document.createElement('div');acts.className='acts';
  const btnActivar=document.createElement('button');btnActivar.type='button';btnActivar.className='pri';
- btnActivar.textContent=sub?'Actualizar este dispositivo':'Activar notificaciones';
+ btnActivar.textContent=(sub||(nativo()&&leer()&&leer().activadas))?'Actualizar este dispositivo':'Activar notificaciones';
  btnActivar.onclick=async()=>{guardarPrefs({horoscopo:chkH.checked,carta:chkC.checked,
    horaHoroscopo:horaH.value||'08:00',horaCarta:horaC.value||'08:05',tz:p.tz});
   const r=await activar();
@@ -4546,7 +4956,10 @@ async function abrirPreferencias(){const d=document.querySelector('#d');if(!d)re
  btnGuardar.textContent='Guardar preferencias';
  btnGuardar.onclick=async()=>{const np={horoscopo:chkH.checked,carta:chkC.checked,
    horaHoroscopo:horaH.value||'08:00',horaCarta:horaC.value||'08:05',tz:p.tz};
-  guardarPrefs(np);const s2=await suscripcionActual();
+  guardarPrefs(np);
+  if(nativo()){const r=(leer()&&leer().activadas)?await programarNativas(false):'ok';
+   msg.textContent=r==='ok'?'Preferencias guardadas.':'Preferencias guardadas; activa las notificaciones para recibirlas.';return}
+  const s2=await suscripcionActual();
   if(s2){const {error}=await guardarSuscripcion(s2);
    msg.textContent=error?'Preferencias guardadas en tu cuenta; no se pudo actualizar el dispositivo.':'Preferencias guardadas.'}
   else msg.textContent='Preferencias guardadas. Activa las notificaciones en este dispositivo para recibirlas.'};
@@ -4572,8 +4985,16 @@ function irASeccion(sec){const id=sec==='carta'?'seccionCartaDia':sec==='horosco
    setTimeout(()=>el.classList.remove('destacadaPush'),2600);return}
   if(++intentos<20)setTimeout(buscar,400)};
  buscar()}
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+window.__abrirSeccion=irASeccion;
+if(!nativo()&&'serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
  if(e.data&&e.data.tipo==='abrir-seccion')irASeccion(e.data.seccion)});
+/* Nativo: toque en la notificación local abre su sección; si ya estaban
+   activadas, se reprograman al abrir (cubre cambios de hora/preferencias). */
+if(nativo()){const LN=pluginLocal();
+ if(LN&&LN.addListener)try{LN.addListener('localNotificationActionPerformed',e=>{
+   const sec=e&&e.notification&&e.notification.extra&&e.notification.extra.seccion;
+   if(sec)irASeccion(sec)})}catch{}
+ if(leer()&&leer().activadas)programarNativas(false).catch(()=>{})}
 try{const sec=new URLSearchParams(location.search).get('seccion');
  if(sec)setTimeout(()=>irASeccion(sec),600)}catch{}
 // Invitación tras cargar, solo con sesión (la suscripción se asocia a la usuaria).
