@@ -1,0 +1,13 @@
+name = "mi-grimorio-push"
+main = "index.js"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[vars]
+SUPABASE_URL = "https://zyqpdvktmkwxwnrlsdkz.supabase.co"
+APP_URL = "https://app-grimorio.pages.dev"
+VAPID_PUBLIC_KEY = "BPXcViW3zkoXDWnGRPtBtyGe42OsuAOPUKvcNSWIjyb9Job7F1pvyyXF2NCVjHPFdBt43fC1VzYrEOur6OdaU8c"
+VAPID_SUBJECT = "mailto:notificaciones@app-grimorio.pages.dev"
+
+[triggers]
+crons = ["*/5 * * * *"]
