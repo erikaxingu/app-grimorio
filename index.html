@@ -33,7 +33,7 @@ const SUPABASE_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
 const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null;
-let activada=null,activacionPara=null,activacionError='';
+let activada=null,activacionPara=null,activacionError='',venceEn=null;
 function sbError(err){
 const m=String(err?.message||err||'').toLowerCase();
 if(m.includes('email rate limit')||m.includes('rate limit')||m.includes('too many requests')||m.includes('over_email_send_rate_limit'))return 'Se alcanzó el límite de correos por ahora. Espera unos minutos o entra con tu cuenta si ya la creaste.';
@@ -66,9 +66,9 @@ try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):starter();if(!valid(db)
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo.')}}
 function save(){if(locked)return;saveLocal();scheduleSync()}
 function setSync(t){const e=$('#syncEstado');if(e)e.textContent=t}
-function scheduleSync(){if(!sessionUser||!sb||!activada)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
+function scheduleSync(){if(!sessionUser||!sb||!activada||accesoVencido())return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
 async function pushCloud(){
-if(!sessionUser||!sb||locked||!activada)return;
+if(!sessionUser||!sb||locked||!activada||accesoVencido())return;
 if(syncing){syncQueued=true;return}
 syncing=true;
 try{
@@ -80,7 +80,7 @@ syncing=false;
 if(syncQueued){syncQueued=false;scheduleSync()}
 }
 async function pullCloud(){
-if(!sessionUser||!sb||!activada)return;
+if(!sessionUser||!sb||!activada||accesoVencido())return;
 try{
 const {data,error}=await sb.from('grimorio_backups').select('payload').eq('user_id',sessionUser.id).maybeSingle();
 if(error)throw error;
@@ -296,8 +296,8 @@ guiaTarotCard(),
 card(el('b',{textContent:'📖 Tus saberes'}),'\nTus notas guardadas, como siempre.'),
 btn('Agregar',()=>form('saberes',{}),'pri'),
 ...[...db.saberes].reverse().map(r=>item('saberes',r))]}
-function inicioView(){ensureDia();const m=moon(today());
-return [card(el('div',{className:'big',textContent:m[0]}),'Luna de hoy · '+m[1]+': '+m[2].toLowerCase()+'\nPróximo sabbat: '+nextSabbat()),diaCard(),historialCard()]}
+function inicioView(){ensureDia();const m=moon(today());const aviso=avisoVencimientoCard();
+return [...(aviso?[aviso]:[]),card(el('div',{className:'big',textContent:m[0]}),'Luna de hoy · '+m[1]+': '+m[2].toLowerCase()+'\nPróximo sabbat: '+nextSabbat()),diaCard(),historialCard()]}
 function calendarioView(){ensureDia();const m=moon(today());
 const [y,mo]=cm.split('-').map(Number),first=(new Date(y,mo-1,1).getDay()+6)%7,len=new Date(y,mo,0).getDate();
 const move=k=>{cm=iso(new Date(y,mo-1+k,1)).slice(0,7);sel=cm+'-01';render()};
@@ -596,14 +596,55 @@ if(Array.isArray(data))return data.length>0&&esActivada(data[0]);
 if(data&&typeof data==='object')return data.activada===true||data.activa===true||data.ok===true||data.mi_activacion_grimorio===true;
 return false;
 }
+function extraerVencimiento(data){
+if(!data)return null;
+if(Array.isArray(data))return data.length?extraerVencimiento(data[0]):null;
+if(typeof data==='object')return extraerVencimiento(data.vence_en??data.mi_vencimiento_grimorio??data.vencimiento??null);
+const d=new Date(data);return isNaN(d)?null:d;
+}
+function diasParaVencer(){
+if(!venceEn)return null;
+const hoy=new Date();hoy.setHours(0,0,0,0);
+const vence=new Date(venceEn);vence.setHours(0,0,0,0);
+return Math.round((vence-hoy)/864e5);
+}
+function accesoVencido(){const d=diasParaVencer();return d!==null&&d<0}
+const fechaVencimiento=()=>venceEn?venceEn.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'';
+function avisoVencimientoCard(){
+const d=diasParaVencer();
+if(d===null||d<0||d>5)return null;
+const cuando=d===0?'hoy':d===1?'mañana':'en '+d+' días';
+return card(el('b',{textContent:'⚠️ Tu acceso vence '+cuando}),'\nTu Grimorio vence el '+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis.',el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad()));
+}
+async function verificarVencimiento(){
+venceEn=null;
+if(!sessionUser||!sb||!activada)return null;
+try{
+const {data,error}=await sb.rpc('mi_vencimiento_grimorio');
+if(error)throw error;
+venceEn=extraerVencimiento(data);
+}catch(err){console.warn('Vencimiento:',err?.message||err);venceEn=null}
+return venceEn;
+}
 async function verificarActivacion(){
-if(!sessionUser||!sb){activada=false;return false}
+if(!sessionUser||!sb){activada=false;venceEn=null;return false}
 try{
 const {data,error}=await sb.rpc('mi_activacion_grimorio');
 if(error)throw error;
 activada=esActivada(data);activacionError='';
-}catch(err){console.warn('Activación:',err?.message||err);activada=false;activacionError=/rate limit/i.test(String(err?.message||err))?sbError(err):'No se pudo verificar tu activación. Revisa tu conexión e inténtalo de nuevo.'}
+if(activada)await verificarVencimiento();else venceEn=null;
+}catch(err){console.warn('Activación:',err?.message||err);activada=false;venceEn=null;activacionError=/rate limit/i.test(String(err?.message||err))?sbError(err):'No se pudo verificar tu activación. Revisa tu conexión e inténtalo de nuevo.'}
 return activada;
+}
+function pausaView(){
+const msg=el('p',{className:'msg',role:'status'});
+return [el('div',{className:'card auth'},
+h3('⏸️ Tu Grimorio está en pausa'),
+el('p',{textContent:'Tu acceso venció el '+fechaVencimiento()+'. Renueva tu mensualidad de $49 o elige la anualidad de $499 con inscripción gratis y sigue usando tu Grimorio con todo tu contenido guardado.'}),
+el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad()),
+el('p',{textContent:'¿Ya pagaste? Avísanos por WhatsApp y Las Brujas Erika o Melissa te confirman tu acceso 🧙‍♀️'}),
+el('div',{className:'acts'},pedirCodigoWhatsApp()),
+el('div',{className:'acts'},btn('Ya pagué, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&!accesoVencido()&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg)];
 }
 function activacionView(){
 const codigo=el('input',{type:'text',placeholder:'Tu código de activación',required:true,autocomplete:'off',autocapitalize:'characters',spellcheck:false});
@@ -622,7 +663,7 @@ if(data===false||(data&&typeof data==='object'&&data.ok===false))throw new Error
 await verificarActivacion();
 if(activada){
 msg.textContent='¡Activado! Bienvenida a tu Grimorio 🌙';
-if(pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}
+if(!accesoVencido()&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}
 render();return;
 }
 msg.textContent=activacionError||'El código se canjeó, pero tu activación aún no aparece. Espera unos segundos y toca “Ya activé, verificar”.';
@@ -636,14 +677,14 @@ el('p',{textContent:'¿Ya pagaste? Pide tu código de activación por WhatsApp a
 el('div',{className:'acts'},pedirCodigoWhatsApp()),
 el('p',{textContent:'Las Brujas Erika o Melissa te confirman tu acceso 🧙‍♀️'}),
 el('label',{},'Código de activación',codigo),
-el('div',{className:'acts'},submit,btn('Ya activé, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg);
+el('div',{className:'acts'},submit,btn('Ya activé, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&!accesoVencido()&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg);
 return [el('div',{className:'card auth'},fm)];
 }
 async function enterSession(user){
 sessionUser=user;authChecked=true;
-if(!user){pulledFor=null;activada=null;activacionPara=null;activacionError='';setSync('');render();return}
-if(activacionPara!==user.id){activacionPara=user.id;activada=null;activacionError='';render();await verificarActivacion()}
-if(activada&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
+if(!user){pulledFor=null;activada=null;activacionPara=null;activacionError='';venceEn=null;setSync('');render();return}
+if(activacionPara!==user.id){activacionPara=user.id;activada=null;activacionError='';venceEn=null;render();await verificarActivacion()}
+if(activada&&!accesoVencido()&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
 render();
 }
 // ===== Lecturas: tarot, runas e I Ching =====
@@ -1169,11 +1210,12 @@ if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{c
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
 if(activada===null){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Verificando tu activación…')));return}
 if(!activada){$('#nav').replaceChildren();$('#m').replaceChildren(...activacionView());return}
+if(accesoVencido()){$('#nav').replaceChildren();$('#m').replaceChildren(...pausaView());return}
 const tabs=[['inicio','Inicio','🧙‍♀️'],['calendario','Calendario','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🔱'],['trabajos','Mis trabajos','🪄'],['aquelarre','Mi aquelarre','👑'],['lecturas','Lecturas','🧿'],['pocimas','Pócimas','🧪'],['ajustes','Mi espacio','⚙️']];
 $('#nav').replaceChildren(...tabs.map(([k,t,i])=>{const b=btn('',()=>{if(k==='ajustes')return settings();view=k;render()});b.append(el('span',{textContent:i}),t);b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?inicioView():view==='calendario'?calendarioView():view==='deidad'?deidadView():view==='trabajos'?trabajosView():view==='aquelarre'?aquelarreView():view==='lecturas'?lecturasView():view==='pocimas'?pocimasView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser&&activada)pushCloud()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser&&activada&&!accesoVencido())pushCloud()});
 render();
 (async()=>{
 if(!sb){authChecked=true;render();return}
