@@ -316,8 +316,9 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .fichaHexMini{display:flex;flex-direction:column;gap:6px;align-items:center;margin:8px auto 4px}
 .fichaArcano h4{color:var(--ac);font-family:var(--hfont);margin:16px 0 4px;font-size:16px}
 .fichaArcano p{margin:0 0 8px;line-height:1.62}
+.legalLinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}.legalLinks button{font-size:14px;padding:8px 12px}.legalTxt h4{font-family:var(--hfont);color:var(--ac);margin:16px 0 4px;font-size:16px}.legalTxt p{line-height:1.62;margin:6px 0}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
-<footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
+<footer><div class="legalLinks"><button type="button" onclick="abrirLegal('privacidad')">Aviso de Privacidad</button><button type="button" onclick="abrirLegal('terminos')">Términos</button></div>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ===== Adaptador Capacitor ($0) — inerte en web =====
@@ -1574,6 +1575,31 @@ el('div',{className:'acts'},
 btn('Editar',()=>trabajoForm(r)),btn('Borrar',()=>{if(confirm('¿Borrar este trabajo?')){db.trabajos=trabajos().filter(x=>x.id!==r.id);save();render()}}))))}
 return out}
 function irAcceso(modo){authMode=modo;render();setTimeout(()=>{const a=document.getElementById('acceso');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+
+function abrirLegal(tipo){
+const wa='https://wa.me/529995379406';
+const sec=(t,txt)=>[el('h4',{textContent:t}),el('p',{textContent:txt})];
+const privacidad=[h3('Aviso de Privacidad'),
+...sec('Responsable','AppIA es responsable del tratamiento de tus datos personales en Mi Grimorio. Contacto por WhatsApp: 999 537 9406.'),
+...sec('Datos que tratamos','Tu correo y contraseña de acceso, tu nombre o nombre de bruja si lo guardas, tu fecha, hora y lugar de nacimiento si los registras para tu carta natal y tu horóscopo, y el contenido que tú creas en la app: diario, lecturas, sueños, rituales, velas, trabajos, pócimas y tu aquelarre. Los pagos se procesan en Mercado Pago; Mi Grimorio no guarda los datos de tu tarjeta.'),
+...sec('Para qué los usamos','Para darte acceso a tu cuenta, activar y renovar tu suscripción, respaldar tu grimorio en la nube para que lo recuperes si cambias de teléfono, calcular tu carta del día, tu horóscopo y tu carta natal, y enviarte las notificaciones que tú actives.'),
+...sec('No vendemos tus datos','No vendemos ni rentamos tus datos personales. Solo se comparten con los servicios necesarios para operar la app: el respaldo en la nube de tu cuenta y Mercado Pago para procesar tu pago.'),
+...sec('Tus derechos ARCO','Puedes pedir acceso, rectificación, cancelación u oposición sobre tus datos, y revocar tu consentimiento, escribiendo por WhatsApp al 999 537 9406 desde el correo de tu cuenta.'),
+...sec('Eliminar tu cuenta','Puedes eliminar tu cuenta desde Mi espacio dentro de la app; eso borra tu respaldo, tus notificaciones y tu lugar en tus aquelarres. También puedes pedirlo por WhatsApp al 999 537 9406.'),
+...sec('Cambios','Si este aviso cambia, lo publicaremos aquí mismo en Mi Grimorio.')];
+const terminos=[h3('Términos de uso'),
+...sec('El servicio','Mi Grimorio es una app de AppIA con módulos de tarot, runas, I Ching, carta natal, sueños, velas, calendario lunar, diario y aquelarre. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'),
+...sec('Precios y vigencia','Activación $299 MXN con el primer mes gratis y después $49 MXN al mes, o anualidad de $499 MXN con inscripción gratis. Tu acceso dura el periodo pagado; si vence, puedes renovar para recuperarlo. Paga con el mismo correo de tu cuenta para que tu acceso se active solo.'),
+...sec('Lecturas simbólicas','Las lecturas e interpretaciones son simbólicas y de reflexión personal y entretenimiento. No predicen el futuro con certeza y no sustituyen consejo médico, psicológico, legal ni financiero profesional. Las decisiones que tomes son tuyas.'),
+...sec('Uso seguro','Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas o pócimas sin asesoría profesional.'),
+...sec('Tu contenido','Lo que escribes y guardas en tu grimorio es tuyo. Eres responsable de mantener segura tu contraseña y de lo que compartas en tu aquelarre.'),
+...sec('Contacto','Dudas sobre tu cuenta, tu pago o estos términos: WhatsApp 999 537 9406.')];
+const d=$('#d');
+d.replaceChildren(el('div',{className:'legalTxt'},...(tipo==='terminos'?terminos:privacidad),
+el('div',{className:'acts'},btn(tipo==='terminos'?'Ver Aviso de Privacidad':'Ver Términos',()=>abrirLegal(tipo==='terminos'?'privacidad':'terminos')),
+el('a',{className:'btn',target:'_blank',rel:'noopener',href:wa,textContent:'WhatsApp 999 537 9406'}),
+btn('Cerrar',()=>d.close(),'pri'))));
+if(!d.open)d.showModal();d.scrollTop=0}
 function landingView(){
 const sec=(tit,sub,...hijos)=>el('section',{className:'landSec'},el('h2',{className:'landSecTit',textContent:tit}),sub?el('p',{className:'landSecSub',textContent:sub}):'',...hijos);
 const hero=el('section',{className:'landHero'},
@@ -1635,7 +1661,8 @@ const faq=sec('Preguntas frecuentes','',el('div',{className:'landFaq'},...faqs.m
 const cierre=el('section',{className:'landCierre'},
 el('div',{className:'landLibro'},libroPortada()),
 el('p',{className:'landCierreTit',textContent:'Tu universo te espera'}),
-btn('Entrar a Mi Grimorio',()=>irAcceso('login'),'pri landCta'));
+btn('Entrar a Mi Grimorio',()=>irAcceso('login'),'pri landCta'),
+el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))));
 return el('div',{className:'landing'},hero,universos,todo,experiencia,como,precio,faq,cierre)}
 function authView(){
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
@@ -1660,7 +1687,7 @@ if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmar
 submit.disabled=false;
 }},h3(authMode==='login'?'Iniciar sesión':'Crear cuenta nueva'),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
-el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Paga con el mismo correo y tu acceso se activa solo.'}),msg);
+el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Paga con el mismo correo y tu acceso se activa solo.'}),el('p',{className:'msg',textContent:'Al continuar aceptas el Aviso de Privacidad y los Términos de Mi Grimorio.'}),el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))),msg);
 if(!sb)msg.textContent='⚠️ Sin conexión: no se pudo cargar el inicio de sesión. Revisa tu internet y recarga; tus datos guardados en este dispositivo no se pierden.';
 const acceso=el('div',{className:'card auth'},fm);acceso.id='acceso';
 return [landingView(),acceso];
