@@ -1,4 +1,4 @@
-<!doctype html><html lang="es-MX" data-t="mistico-imperial"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Grimorio"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1D0F2B"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="icon" type="image/png" sizes="192x192" href="icono-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icono-app.png"><meta name="description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:title" content="Mi Grimorio"><meta property="og:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:type" content="website"><meta property="og:url" content="https://app-grimorio.pages.dev/"><meta property="og:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mi Grimorio — libro de grimorio con luna dorada"><meta property="og:site_name" content="Mi Grimorio"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mi Grimorio"><meta name="twitter:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta name="twitter:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><title>Mi Grimorio</title>
+<!doctype html><html lang="es-MX" data-t="mistico-imperial"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Grimorio"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1D0F2B"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="icon" type="image/png" sizes="192x192" href="icono-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icono-app.png"><meta name="description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:title" content="Mi Grimorio"><meta property="og:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:type" content="website"><meta property="og:url" content="https://app-grimorio.pages.dev/"><meta property="og:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mi Grimorio — libro de grimorio con luna dorada"><meta property="og:site_name" content="Mi Grimorio"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mi Grimorio"><meta name="twitter:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta name="twitter:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><title>Mi Grimorio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1D0F2B;--card:#2C1A40;--ink:#FBF3FF;--mut:#D9B5D8;--ac:#D8B98A;--ac2:#7A3E6D;--tinta1:#EBCFEF;--tinta2:#9A4B91;--tinta3:#4A2560;--oro:#D8B98A;--font:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--hfont:'Cinzel Decorative',Cinzel,Georgia,serif;color-scheme:dark}
@@ -293,6 +293,17 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .landCierre .landLibro{width:min(220px,60vw)}
 .landCierreTit{font-family:var(--hfont);font-size:clamp(26px,7vw,36px);margin:10px 0 2px}
 @media(max-width:380px){.landGrid{gap:8px}.landCard{padding:14px 9px}}
+
+.invitInstalar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:80;max-width:520px;margin:auto;display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--linea,#D8B98A);border-radius:20px;background:linear-gradient(150deg,var(--card),var(--bg));box-shadow:0 18px 50px rgba(0,0,0,.55);animation:subeInvit .45s ease}
+@keyframes subeInvit{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.invitInstalar .libroMini{width:64px;flex:0 0 64px}.invitInstalar .libroMini svg{width:100%;height:auto;display:block}
+.invitInstalar h3{margin:0 0 4px;font-size:19px}.invitInstalar p{margin:0 0 10px;font-size:14px;line-height:1.45}
+.invitInstalar .acts{margin:0}.pasosInstalar{display:grid;gap:12px;margin:14px 0}
+.pasoInstalar{display:flex;gap:12px;align-items:center;text-align:left}
+.pasoInstalar .num{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--linea,#D8B98A);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--oro,#D8B98A);font-family:Georgia,serif}
+.pasoInstalar svg{width:30px;height:30px;flex:0 0 30px}
+@media(max-width:420px){.invitInstalar{align-items:flex-start}.invitInstalar .libroMini{width:50px;flex-basis:50px}}
+@media(prefers-reduced-motion:reduce){.invitInstalar{animation:none}}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -561,7 +572,7 @@ function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),si
 const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
 const diasVenc=diasParaVencer();
 const bloqueAcceso=(activada&&diasVenc!==null&&diasVenc>365)?[el('p',{textContent:'👑 Tu acceso está activo'})]:(activada&&diasVenc!==null)?[el('p',{textContent:(diasVenc<0?'Tu acceso venció el ':'Tu acceso vence el ')+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad())]:[el('p',{textContent:'Activación de Mi Grimorio: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad())];
-$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Historial de cartas del día',()=>abrirHistorialCartas()),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
+$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Historial de cartas del día',()=>abrirHistorialCartas()),btn('Agregar a pantalla de inicio',()=>{try{$('#d').close()}catch{};window.__invitarInstalar&&window.__invitarInstalar(true)}),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
 btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'mi-grimorio-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
 el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;window.__temaSesion=theme.value;try{localStorage.setItem('grimorio_colores_appia',theme.value)}catch{}db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
 
@@ -2976,34 +2987,57 @@ d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.clientX<r.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.open)d.close()});
 })();
 </script><script>
-(()=>{const btn=document.querySelector('#instalarBtn');if(!btn)return;
-const K='grimorio_instalar_visto';
+(()=>{const btn=document.querySelector('#instalarBtn');
+const K='grimorio_instalar_dispositivo';
 const instalada=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-const visto=()=>{try{return !!localStorage.getItem(K)}catch{return false}};
-const marcar=()=>{try{localStorage.setItem(K,'1')}catch{}btn.hidden=true};
-// Manifest dinámico (blob) con icono generado, para que abra como app donde el navegador lo permita
-try{const icono='icono-app.png';
-const man={name:'Mi Grimorio',short_name:'Mi Grimorio',lang:'es-MX',start_url:location.pathname,scope:location.pathname.replace(/[^/]*$/,''),display:'standalone',orientation:'portrait',background_color:'#1c0c27',theme_color:'#171126',icons:[{src:'icono-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:icono,sizes:'512x512',type:'image/png',purpose:'any'}]};
-const link=document.createElement('link');link.rel='manifest';
-link.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
-document.head.append(link)}catch{}
-let diferido=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();diferido=e;if(!instalada()&&!visto())btn.hidden=false});
-window.addEventListener('appinstalled',marcar);
-if(!instalada()&&!visto())btn.hidden=false;
+const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch{return null}};
+const guardar=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch{}};
+let diferido=null,mostrada=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();diferido=e});
+window.addEventListener('appinstalled',()=>{guardar({instalada:true,fecha:Date.now()});quitar();if(btn)btn.hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const instrucciones=()=>{const d=document.querySelector('#d');if(!d)return;
-const h=document.createElement('h3');h.append(ico('instalar'),'Poner en pantalla de inicio');
-const p=document.createElement('p');
-p.textContent=esIOS()
-?'En tu iPhone: 1) Toca el botón Compartir (el cuadrito con la flecha hacia arriba) en la barra de Safari. 2) Desliza hacia abajo y toca “Agregar a pantalla de inicio”. 3) Toca “Agregar”. Mi Grimorio quedará como app en tu pantalla. Si no ves la opción, abre esta página en Safari.'
-:/android/i.test(navigator.userAgent)
-?'En tu Android: 1) Toca el menú ⋮ de Chrome. 2) Toca “Instalar app” o “Agregar a pantalla de inicio”. 3) Confirma con “Instalar” o “Agregar”. Mi Grimorio quedará como app en tu pantalla.'
-:'En tu navegador: busca el icono de instalar en la barra de direcciones o en el menú, y elige “Instalar Mi Grimorio” o “Agregar a pantalla de inicio”.';
+const esAndroid=()=>/android/i.test(navigator.userAgent);
+const quitar=()=>{const x=document.querySelector('.invitInstalar');if(x)x.remove()};
+const icoCompartir='<svg viewBox="0 0 48 48" fill="none" stroke="#D8B98A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6v22M16 13l8-8 8 8"/><path d="M12 22v18a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V22"/></svg>';
+const icoMas='<svg viewBox="0 0 48 48" fill="none" stroke="#D8B98A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="7"/><path d="M24 17v14M17 24h14"/></svg>';
+const icoOk='<svg viewBox="0 0 48 48" fill="none" stroke="#D8B98A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M16 24l6 6 11-12"/></svg>';
+const icoMenu='<svg viewBox="0 0 48 48" fill="#D8B98A" aria-hidden="true"><circle cx="24" cy="10" r="3.4"/><circle cx="24" cy="24" r="3.4"/><circle cx="24" cy="38" r="3.4"/></svg>';
+function instrucciones(){const d=document.querySelector('#d');if(!d)return;
+const h=document.createElement('h3');h.append(ico('instalar'),'Lleva tu Grimorio contigo');
+const pasos=document.createElement('div');pasos.className='pasosInstalar';
+const lista=esIOS()?[['Toca el botón Compartir de Safari, el cuadrito con la flecha hacia arriba.',icoCompartir],['Desliza y selecciona «Agregar a pantalla de inicio».',icoMas],['Confirma tocando «Agregar». Mi Grimorio quedará en tu pantalla como una app.',icoOk]]
+:esAndroid()?[['Toca el menú ⋮ de Chrome, arriba a la derecha.',icoMenu],['Selecciona «Instalar app» o «Agregar a pantalla de inicio».',icoMas],['Confirma con «Instalar» o «Agregar».',icoOk]]
+:[['Busca el icono de instalar en la barra de direcciones o en el menú de tu navegador.',icoMas],['Elige «Instalar Mi Grimorio» o «Agregar a pantalla de inicio».',icoOk]];
+lista.forEach(([t,svg],i)=>{const f=document.createElement('div');f.className='pasoInstalar';
+const n=document.createElement('span');n.className='num';n.textContent=String(i+1);
+const im=document.createElement('span');im.innerHTML=svg;const tx=document.createElement('span');tx.textContent=t;
+f.append(n,im,tx);pasos.append(f)});
+const nota=document.createElement('p');
+nota.textContent=esIOS()?'En iPhone la instalación se confirma desde Safari; si abriste el enlace en otra app, ábrelo en Safari primero.':'Tu cuenta y tus datos se conservan: al abrirla desde tu pantalla solo inicia sesión con tu misma cuenta.';
 const cerrar=document.createElement('button');cerrar.type='button';cerrar.className='pri';cerrar.textContent='Entendido';cerrar.onclick=()=>d.close();
-d.replaceChildren(h,p,cerrar);d.showModal()};
-btn.onclick=async()=>{marcar();
-if(diferido){const e=diferido;diferido=null;try{e.prompt();await e.userChoice}catch{instrucciones()}return}
-instrucciones()};
+d.replaceChildren(h,pasos,nota,cerrar);d.showModal()}
+async function agregar(){quitar();
+if(diferido){const e=diferido;diferido=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){guardar({instalada:true,fecha:Date.now()});return}guardar({pospuesto:Date.now()});return}catch{}}
+instrucciones()}
+function invitar(forzar){if(instalada())return;if(document.querySelector('.invitInstalar'))return;
+const est=leer();if(!forzar&&est){if(est.instalada)return;
+if(est.pospuesto&&Date.now()-est.pospuesto<14*24*60*60*1000)return}
+mostrada=true;
+const caja=document.createElement('div');caja.className='invitInstalar';caja.setAttribute('role','dialog');caja.setAttribute('aria-label','Agregar Mi Grimorio a la pantalla de inicio');
+const mini=document.createElement('div');mini.className='libroMini';
+try{mini.append(libroPortada())}catch{const im=document.createElement('img');im.src='icono-app.png';im.alt='Mi Grimorio';im.style.width='100%';mini.append(im)}
+const cuerpo=document.createElement('div');
+const h=document.createElement('h3');h.textContent='Lleva tu Grimorio contigo';
+const p=document.createElement('p');p.textContent='Agrega Mi Grimorio a la pantalla de inicio y accede a tu universo mágico directamente desde tu teléfono';
+const acts=document.createElement('div');acts.className='acts';
+const si=document.createElement('button');si.type='button';si.className='pri';si.textContent='Agregar a mi inicio';si.onclick=agregar;
+const no=document.createElement('button');no.type='button';no.textContent='Ahora no';
+no.onclick=()=>{guardar({pospuesto:Date.now()});quitar()};
+acts.append(si,no);cuerpo.append(h,p,acts);caja.append(mini,cuerpo);document.body.append(caja)}
+window.__invitarInstalar=invitar;
+if(btn){btn.hidden=true;btn.onclick=()=>invitar(true)}
+const arrancar=()=>{if(instalada())return;setTimeout(()=>invitar(false),1400)};
+if(document.readyState==='complete')arrancar();else window.addEventListener('load',arrancar);
 })();
 </script></body></html>
