@@ -9,7 +9,7 @@
 [data-t=obsidiana]{--bg:#141318;--card:#22212a;--ink:#fbfafd;--mut:#d0cbde;--ac:#d2c1ec;color-scheme:dark}
 [data-t=amanecer-bruja]{--bg:#f7eee8;--card:#fffaf5;--ink:#38222f;--mut:#684757;--ac:#7d3f5d;color-scheme:light}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 82%,var(--pist,#839958)));color:var(--ink);font:400 17px/1.68 var(--font);letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-header{font:700 24px/1.25 var(--hfont);letter-spacing:.01em;color:var(--ac);text-align:center;padding:calc(14px + env(safe-area-inset-top,0px)) 12px 4px}header .logoCab{display:block;width:min(150px,44vw);height:auto;margin:0 auto 2px;background:#F7F4D5;border-radius:18px;padding:8px 14px}header .nombreCab{display:block;font-size:16px;color:var(--ink)}
+header{font:700 24px/1.25 var(--hfont);letter-spacing:.01em;color:var(--ac);text-align:center;padding:calc(14px + env(safe-area-inset-top,0px)) 12px 4px}header .logoCab{display:block;width:min(150px,44vw);height:auto;margin:0 auto 2px;background:#F7F4D5;border-radius:18px;padding:8px 14px}header .nombreCab{display:block;font-size:16px;color:var(--ink);text-align:center;margin:0 auto}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}main,nav,footer{max-width:560px;margin:auto}main{padding:0 12px}
 button,.btn,input,select,textarea{font:inherit;font-size:17px;line-height:1.4;color:var(--ink);background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:14px;padding:10px 12px}
 nav button{font-size:14px;font-weight:650;line-height:1.3;padding:9px 2px}nav span{display:block;font-size:22px}.pri,nav [aria-current=true]{background:var(--ac);color:#F4FDCE;font-weight:700}
@@ -98,7 +98,6 @@ const pagoMensualidad=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi
 const pagoAnualidad=()=>el('div',{className:'pagoDestacado'},el('span',{className:'etiqueta',textContent:'⭐ MÁS CONVENIENTE'}),el('a',{className:'btn pri pagoAnual',textContent:'💳 Pagar anualidad solo $499 · inscripción gratis',target:'_blank',rel:'noopener',href:'https://mpago.la/28BUg4V'}),el('span',{className:'pagoAhorro',textContent:'Precio normal $838 · ¡Ahorras $339!'}));
 const pedirCodigoWhatsApp=()=>{const correo=(sessionUser&&sessionUser.email)?sessionUser.email:'';const texto='Hola Erika, ya pagué GrimorIA. Mi correo es: '+correo;return el('a',{className:'btn',textContent:'💬 Ya pagué, pedir mi código',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(texto)});};
 const card=(...k)=>el('div',{className:'card'},...k),h3=t=>el('h3',{textContent:t});
-const creditoAppia=()=>el('div',{className:'creditoAppia'},el('img',{src:'logo-appia.png',alt:'AppIA'}),el('div',{},el('b',{textContent:'Hecho por AppIA'}),el('span',{textContent:'Tu vida, tus reglas. Tus apps, tu comunidad'})));
 const iso=d=>d.toLocaleDateString('sv'),today=()=>iso(new Date());
 let cm=today().slice(0,7),sel=today();
 const PH=[['🌑','Luna nueva','Sembrar intenciones'],['🌒','Creciente','Dar el primer paso'],['🌓','Cuarto creciente','Decidir y actuar'],['🌔','Gibosa creciente','Afinar detalles'],['🌕','Luna llena','Celebrar y agradecer'],['🌖','Gibosa menguante','Compartir lo aprendido'],['🌗','Cuarto menguante','Soltar'],['🌘','Menguante','Descansar y limpiar']];
@@ -119,7 +118,7 @@ function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),si
 const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
 const diasVenc=diasParaVencer();
 const bloqueAcceso=(activada&&diasVenc!==null&&diasVenc>365)?[el('p',{textContent:'👑 Tu acceso está activo'})]:(activada&&diasVenc!==null)?[el('p',{textContent:(diasVenc<0?'Tu acceso venció el ':'Tu acceso vence el ')+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad())]:[el('p',{textContent:'Activación de GrimorIA: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad())];
-$('#d').replaceChildren(h3('Mi espacio'),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),creditoAppia(),
+$('#d').replaceChildren(h3('Mi espacio'),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
 btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'grimoria-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
 el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;window.__temaSesion=theme.value;try{localStorage.setItem('grimorio_colores_appia',theme.value)}catch{}db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
 
@@ -594,7 +593,7 @@ submit.disabled=false;
 }},h3(authMode==='login'?'🔐 Iniciar sesión':'🔐 Crear cuenta nueva'),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
 el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'GrimorIA cuesta $299 de activación e incluye tu primer mes gratis; a partir del mes 2 pagas $49 mensuales. O elige la anualidad de $499 con inscripción gratis. Al entrar te pedirá tu código de activación.'}),msg);
-return [el('div',{className:'card auth'},fm),traeGrimorio(),creditoAppia()];
+return [el('div',{className:'card auth'},fm),traeGrimorio()];
 }
 function esActivada(data){
 if(data===true)return true;
@@ -684,7 +683,7 @@ el('div',{className:'acts'},pedirCodigoWhatsApp()),
 el('p',{textContent:'Las Brujas Erika o Melissa te confirman tu acceso 🧙‍♀️'}),
 el('label',{},'Código de activación',codigo),
 el('div',{className:'acts'},submit,btn('Ya activé, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&!accesoVencido()&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg);
-return [el('div',{className:'card auth'},fm),creditoAppia()];
+return [el('div',{className:'card auth'},fm)];
 }
 async function enterSession(user){
 sessionUser=user;authChecked=true;
@@ -1210,7 +1209,7 @@ if(!vis.length)continue;hallados+=vis.length;
 out.push(card(el('b',{textContent:titulo}),'\n'+vis.map(t=>'• '+t).join('\n')))}
 if(qb&&!hallados)out.push(card('Nada en la biblioteca coincide con “'+qBiblio+'”.'));
 return out}
-function render(){document.documentElement.dataset.t=window.__temaSesion||'appia';$('#h').replaceChildren(el('img',{className:'logoCab',src:'logo-grimoria.png',alt:'GrimorIA'}),el('span',{className:'nombreCab',textContent:db.nombre?'GrimorIA de '+db.nombre:'Tu comunidad brujil, con clase'}));
+function render(){document.documentElement.dataset.t=window.__temaSesion||'appia';$('#h').replaceChildren(el('img',{className:'logoCab',src:'logo-grimoria.png',alt:'GrimorIA'}),el('span',{className:'nombreCab',textContent:'Tu comunidad brujil, con clase'}));
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Cargando…')));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
