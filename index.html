@@ -4693,7 +4693,6 @@ const LEXICO_SUENOS=[
 ['celular|telefono|movil|llamada|mensaje de texto|whatsapp','El teléfono','Objetos cotidianos','comunicación y vínculo a distancia: quién te busca, quién no responde y qué noticia esperas o temes','ansiedad por un mensaje, una respuesta o una conversación pendiente','el mensajero moderno que nunca duerme','extensión interpretativa: el teléfono ocupa el lugar de la carta y el mensajero en el simbolismo actual','teléfono roto, perdido o sin señal: corte de comunicación o miedo a quedar incomunicada','¿Qué mensaje esperas o temes recibir?'],
 ['jefe|jefa|trabajo|despido|despidieron|oficina|empleo|renuncia','El trabajo y la autoridad','Situaciones','autoridad, sustento y reconocimiento: tu lugar, tu valor y quién decide sobre tu esfuerzo','presión laboral, miedo a perder sustento o deseo de reconocimiento y cambio','el juez y el proveedor','extensión interpretativa: el trabajo es el campo donde se prueba tu valor ante otros','despido o humillación en el sueño: temor a perder lugar o imagen profesional','¿Qué reconocimiento o qué límite necesitas en tu trabajo?'],
 ['bicicleta|bici|moto|motocicleta','La bicicleta','Caminos y viajes','avance con tu propio impulso: equilibrio, ritmo personal y autonomía sin motor ajeno','tu energía y tu equilibrio para sostener un ritmo','el vehículo ligero del camino propio','extensión interpretativa: avanzar pedaleando es sostener tu rumbo con tu fuerza','caerse de la bicicleta: perder equilibrio en un proyecto que depende de ti','¿Qué proyecto avanza solo si tú pedaleas?'],
-['se caen las unas|caen las unas|unas que se caen|las unas|mis unas|unas largas|unas pintadas|unas rotas|unas postizas|con unas$','Las uñas que se caen','Partes del cuerpo','pérdida de defensa y de garra: las uñas protegen, agarran y presentan tu imagen; al caerse hablan de sentirte expuesta, sin agarre o sin la coraza con la que te muestras','miedo a quedar expuesta, a perder atractivo, fuerza o control sobre cómo te ven; también una defensa que ya no necesitas sostener','la garra como arma íntima y la mano que se aferra a la vida','extensión interpretativa: en clave de bruja, la uña es escudo pequeño y firma personal; su caída pide revisar qué protección estás soltando','si duelen o sangran, la exposición se vive como herida; si caen sin dolor, es desprendimiento y renovación','¿Qué defensa o qué imagen tuya se está desprendiendo, y ante quién temes quedar expuesta?'],
 ['pelo|cabello|calva|calvicie|canas|peluca|trenza|se me cae el pelo|caida del cabello','El cabello','Partes del cuerpo','identidad, fuerza, imagen y presentación: el cabello es corona y firma; si se cae, habla de pérdida de fuerza, de atractivo o de control sobre tu imagen, y de una etapa que se desprende','preocupación por la edad, la mirada ajena o un cambio de identidad en curso','la melena como poder y la tonsura como renuncia','extensión interpretativa: cortar o perder cabello marca en muchas tradiciones un duelo o un voto de cambio','cabello enredado o sucio puede ser descuido de ti misma o una imagen que ya no te representa','¿Qué parte de tu imagen o de tu fuerza sientes que se está desprendiendo?'],
 ['mi ex|un ex|una ex|expareja|exnovio|exnovia|ex novio|ex novia|antiguo novio|antigua novia','La expareja','Personas','un vínculo pasado que regresa como patrón: asunto no cerrado, comparación con tu presente, deseo, culpa o la lección que esa relación dejó; no anuncia que vuelva','tu patrón relacional: lo que repites, lo que extrañas y lo que ya no quieres repetir','el amante pasado como espejo y como puerta que se cierra','extensión interpretativa: el ex en sueños es memoria afectiva que pide cierre o reconocimiento, no señal de destino','si regresa y te hace daño en el sueño, puede ser temor a repetir la historia; si hay paz, integración','¿Qué te viene a mostrar esa persona de ti: lo que extrañas, lo que temes repetir o lo que ya cerraste?'],
 ['carro|coche|automovil|vehiculo|camioneta|manejar|conducir|choque de carro|frenos','El carro','Caminos y viajes','dirección, autonomía y control de tu rumbo: el carro es cómo avanzas, a qué ritmo y quién lleva el volante de tu vida','sensación de control o de ir de pasajera en decisiones que te afectan','el vehículo como cuerpo que te lleva por el camino','extensión interpretativa: el carro moderno ocupa el lugar del caballo y el carruaje en el simbolismo del viaje','choque, frenos que fallan o carro sin gasolina hablan de ritmo forzado, peligro percibido o agotamiento','¿Quién maneja tu vida hoy y a qué velocidad vas?'],
@@ -4894,7 +4893,7 @@ let tono=/huye|huia|escapa|se aleja|se escond/.test(t)?'evasión':'revelación';
 if(/ataca|muerde|persigue|persiguen|amenaza|terror|embiste/.test(t))tono='amenaza';
 else if(/abraza|protege|cuida|guia/.test(t)||(emociones.includes('calma')&&personas.length))tono='protección';
 else if(/transform|muda|mariposa|nace|embarazo|muerte|morir/.test(t))tono='transformación';
-else if(/se caen|se cae|pierde|perdi|rompe|dientes|unas|pelo|cabello/.test(t))tono='pérdida y desprendimiento';
+else if(/se caen|se cae|pierde|perdi|rompe|dientes|pelo|cabello/.test(t))tono='pérdida y desprendimiento';
 else if(/busca|buscaba/.test(t))tono='búsqueda';
 else if(/encuentra|regresa|vuelve|llega|aparece/.test(t))tono='encuentro';
 const principalesMapa=principales.slice(0,3);
@@ -4915,7 +4914,7 @@ const arcanosCanon=[[/sacerdotisa|secreto|velo|buho|búho|cuervo/,'II · La Sace
 [/diablo|demonio|cadenas|tentacion|tentación|apego|obsesion|obsesión|serpiente.*(ataca|muerde)|intrusion|intrusión|asfixia/,'XV · El Diablo','ataques astrales, obsesiones o apegos tóxicos'],
 [/torre|derrumbe|colapso|huracan|huracán|incendio|terremoto/,'XVI · La Torre','ruptura súbita de ilusiones y catarsis'],
 [/estrella|visita|abuela|abuelo|ancestro|calma|paz|agua clara/,'XVII · La Estrella','sanación, esperanza y guías'],
-[/luna|eclipse|espejo|agua turbia|niebla|sombra|pesadilla|persegu|persigu|unas|dientes|cabello|pelo|desnud|examen|agua|boda|mi ex|expareja|sangre|carro|coche/,'XVIII · La Luna','ilusión, sombra y clarividencia en bruto'],
+[/luna|eclipse|espejo|agua turbia|niebla|sombra|pesadilla|persegu|persigu|dientes|cabello|pelo|desnud|examen|agua|boda|mi ex|expareja|sangre|carro|coche/,'XVIII · La Luna','ilusión, sombra y clarividencia en bruto'],
 [/embarazo|embarazada|bebe|dinero|volar|volando|vuelo|difunt|fallecid/,'XVII · La Estrella','sanación, esperanza y guías'],
 [/casa|secreto|buho|cuervo/,'II · La Sacerdotisa','oráculo e intuición profunda'],
 [/me caigo|caigo|caida|precipicio/,'XII · El Colgado','renuncia al control, parálisis o suspensión astral']];
@@ -5118,6 +5117,22 @@ const tokensBusca=t=>normSueno(t).split(/[^a-zñ]+/).filter(Boolean);
 const parafraseSueno=palabra=>{
 suenoEstado.texto='Soñé con '+palabra.toLowerCase()+'. Lo que pasaba era: ';
 suenoEstado.resultado=null;suenoEstado.guardado=false;render();scrollA('suenoTexto',true)};
+const fichaPalabraSueno=q=>{
+const frase=String(q||'').trim().toLowerCase().replace(/^(soñar|sone|soñe|soñé|que|se|me)\s+/gi,'').trim()||String(q||'').trim().toLowerCase();
+const e=simboloExtensionSueno(frase,normSueno(frase));
+const t=normSueno(frase);let extra='',preg=e[8];
+let lectura=e[3];
+if(/^(caen|cae|pierdo|perdi|se caen)/.test(t)||!t.includes(normSueno(e[1]))){
+ if(/caen|cae|pierd|desaparec/.test(t)){lectura='perder o ver caer «'+frase+'» habla de desprendimiento: miedo a quedarte sin lo que «'+frase+'» representa en tu vida —control, vínculo, recurso o imagen— y también de soltar lo que ya no se sostiene';preg='¿Qué representa «'+frase+'» para ti hoy y qué temes perder con ello?'}
+ else{lectura='«'+frase+'» es el centro de tu búsqueda: en tu noche concentra lo que hoy representa en tu vida —deseo, temor, vínculo o tarea— y aparece en primer plano para que lo mires sin distracción';preg='¿Qué representa «'+frase+'» para ti hoy: deseo, temor, vínculo o tarea pendiente?'}}
+const titulo=frase.charAt(0).toUpperCase()+frase.slice(1);
+if(/robot|maquina|computadora|celular|telefono|pantalla|tecnologia|inteligencia artificial/.test(t)){extra=' En clave onírica, lo mecánico o digital suele encarnar lo automático en ti: rutinas, respuestas aprendidas, trabajo sin alma o el temor de volverte función en vez de persona; si te obedece, habla de control recuperado, y si te persigue o te reemplaza, de una parte tuya que funciona sin sentir.';preg='¿Qué parte de tu vida está en piloto automático y qué te pide volver a sentir?'}
+else if(/paraguas|sombrilla|impermeable|techo|refugio|escudo|proteccion/.test(t)){extra=' Como imagen de resguardo, habla de cómo te proteges de lo que cae encima —emociones, juicios, problemas ajenos—: si te cubre, hay un recurso que funciona; si se rompe, se vuela o no alcanza, tu protección actual se quedó corta.';preg='¿De qué te estás protegiendo y tu resguardo alcanza?'}
+else if(/aeropuerto|avion|vuelo comercial|tren|autobus|camion|viaje|maleta|pasaporte|estacion|terminal/.test(t)){extra=' Los lugares y vehículos de tránsito hablan de una etapa entre dos vidas: despedida, espera, papeles, horarios y la decisión de abordar o quedarte; perder el transporte suele marcar miedo a que la oportunidad se vaya sin ti.';preg='¿Qué viaje —real o de vida— estás por abordar o temes perder?'}
+else if(/cumpleanos|fiesta|celebracion|pastel|velitas|aniversario|boda|graduacion/.test(t)){extra=' Las celebraciones marcan ciclos que se cierran y se reconocen: edad, logro, vínculo o identidad que cambia de etapa; si nadie llega o algo sale mal, habla del reconocimiento que esperas y no recibes.';preg='¿Qué ciclo se está cumpliendo en ti y quién quieres que lo reconozca?'}
+else if(/escalera|elevador|ascensor|subir|bajar|piso|nivel/.test(t)){extra=' Subir y bajar entre niveles habla de tu posición en la vida: ascenso, descenso, esfuerzo o atajo; si el mecanismo te mueve sin que camines, el cambio viene de fuera y tu tarea es decidir si te dejas llevar.';preg='¿Estás subiendo, bajando o dejando que algo te mueva de nivel?'}
+else if(/escuela|examen|trabajo|oficina|jefe|dinero|deuda|banco/.test(t)){extra=' Lo cotidiano y laboral en sueños suele ser resto diurno con carga: evaluación, presión, reconocimiento o recurso que sientes en juego.';preg='¿Qué presión despierta se disfrazó de esta imagen?'}
+return ['',titulo,'Extensión interpretativa',lectura+(extra?'.'+extra:''),e[7],preg,'extension',e[4],e[6]]};
 const puntuaBusqueda=(g,consulta)=>{
 const q=normSueno(consulta||'').trim();if(!q)return 1;
 const nombre=normSueno(g[1]),claves=normSueno(g[0].replace(/\|/g,' ')),cat=normSueno(g[2]),signif=normSueno(g[3]);
@@ -5153,18 +5168,18 @@ listaDiv.replaceChildren(...listaG.slice(0,80).map(g=>btn(g[1]+(g[6]==='extensio
 cuentaP.textContent=q?('Encontré '+listaG.length+(listaG.length===1?' símbolo':' símbolos')+' para «'+q+'». Toca uno o pulsa Buscar para abrir su significado.'):(listaG.length>80?'Mostrando 80 de '+listaG.length+': busca o elige categoría.':listaG.length+' símbolos en esta vista. Toca uno para ver su significado.');
 }else{
 listaDiv.replaceChildren(
-btn('Interpretar un sueño con «'+q+'»',()=>parafraseSueno(q),'pri'),
+btn('Ver el significado de «'+q+'»',()=>abrirSimbolo(fichaPalabraSueno(q)),'pri'),
+btn('Interpretar un sueño completo con «'+q+'»',()=>parafraseSueno(q)),
 btn('Ver todos los símbolos',()=>{grimorioEstado.busca='';grimorioEstado.cat='Todas';buscaG.value='';pintarCats();pintarLista()}));
-cuentaP.textContent='«'+q+'» no está como símbolo en el grimorio ni en la extensión interpretativa. No te dejo sin salida: interpreta tu sueño con esa palabra y la lectura se construye desde tu relato.'}};
+cuentaP.textContent='«'+q+'» no está en el grimorio, así que te lo leo como extensión interpretativa: pulsa «Ver el significado» o Buscar y se abre su lectura.'}};
 const pintarCats=()=>{catsDiv.replaceChildren(...catsG.map(c=>btn(c,()=>{grimorioEstado.cat=c;grimorioEstado.busca='';if(typeof buscaG!=='undefined')buscaG.value='';pintarCats();pintarLista()},grimorioEstado.cat===c?'pri':'')))};
 const buscarSimbolo=()=>{
 const q=buscaG.value.trim();
-if(!q){alert('Escribe el símbolo que buscas, por ejemplo: uñas.');buscaG.focus();return}
+if(!q){alert('Escribe la palabra que buscas, por ejemplo: serpiente.');buscaG.focus();return}
 grimorioEstado.busca=q;grimorioEstado.cat='Todas';pintarCats();pintarLista();
 const res=resultadosBusqueda();
-if(res.length)abrirSimbolo(res[0]);
-else scrollA('bibliotecaSuenos')};
-const buscaG=el('input',{value:grimorioEstado.busca,placeholder:'Buscar símbolo: uñas, serpiente, agua, puerta…','aria-label':'Buscar símbolo',oninput:()=>{grimorioEstado.busca=buscaG.value;if(buscaG.value.trim()&&grimorioEstado.cat!=='Todas'){grimorioEstado.cat='Todas';pintarCats()}pintarLista()},onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();buscarSimbolo()}}});
+abrirSimbolo(res.length?res[0]:fichaPalabraSueno(q))};
+const buscaG=el('input',{value:grimorioEstado.busca,placeholder:'Busca cualquier palabra: serpiente, agua, puerta…','aria-label':'Buscar símbolo',oninput:()=>{grimorioEstado.busca=buscaG.value;if(buscaG.value.trim()&&grimorioEstado.cat!=='Todas'){grimorioEstado.cat='Todas';pintarCats()}pintarLista()},onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();buscarSimbolo()}}});
 pintarCats();pintarLista();
 if(grimorioEstado.ficha)fichaDiv.append(fichaSimbolo(grimorioEstado.ficha));
 out.push(el('div',{className:'card',id:'bibliotecaSuenos'},h3('Gran Grimorio de los Sueños · '+GRIMORIO_SUENOS.length+' símbolos + extensión interpretativa'),
