@@ -292,6 +292,14 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .landCierre{text-align:center;margin:40px 0 6px}
 .landCierre .landLibro{width:min(220px,60vw)}
 .landCierreTit{font-family:var(--hfont);font-size:clamp(26px,7vw,36px);margin:10px 0 2px}
+.landVisitas{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:34px auto 6px;padding:0;text-align:center}
+.hojaCal{position:relative;width:138px;padding:30px 14px 18px;border:1px solid #C9A86A;border-radius:6px 6px 12px 12px;background:radial-gradient(90% 60% at 18% 8%,rgba(146,104,52,.20),transparent 55%),radial-gradient(80% 55% at 88% 92%,rgba(122,84,40,.18),transparent 55%),repeating-linear-gradient(0deg,rgba(122,84,40,.035) 0 1px,transparent 1px 5px),linear-gradient(160deg,#F6E9C8,#EBD9AC 58%,#DFC68F);box-shadow:inset 0 0 0 1px rgba(255,250,230,.55),inset 0 -14px 24px rgba(122,84,40,.16),0 16px 34px rgba(0,0,0,.42);color:#4A2F1B}
+.hojaCal:first-child{transform:rotate(-1.4deg)}
+.hojaCal:last-child{transform:rotate(1.1deg)}
+.hojaCal::before{content:'';position:absolute;top:9px;left:16px;right:16px;height:11px;background:radial-gradient(circle at 6px 5px,#6E4E2A 3.4px,rgba(255,250,230,.85) 4.2px,transparent 5px) repeat-x;background-size:25px 11px;opacity:.9}
+.hojaCal::after{content:'';position:absolute;left:14px;right:14px;top:25px;border-top:1px solid rgba(122,84,40,.45)}
+.hojaCalTit{display:block;font-family:var(--hfont);font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7A5428}
+.hojaCal strong{display:block;margin-top:4px;font-family:var(--hfont);font-size:clamp(36px,10vw,46px);font-weight:900;line-height:1.08;color:#3E2716;text-shadow:0 1px 0 rgba(255,250,230,.65)}
 @media(max-width:380px){.landGrid{gap:8px}.landCard{padding:14px 9px}}
 
 .invitInstalar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:80;max-width:520px;margin:auto;display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--linea,#D8B98A);border-radius:20px;background:linear-gradient(150deg,var(--card),var(--bg));box-shadow:0 18px 50px rgba(0,0,0,.55);animation:subeInvit .45s ease}
@@ -1626,7 +1634,7 @@ if(!d.open)d.showModal();d.scrollTop=0}
    personales (solo suma al contador del día). Silenciosa: nunca rompe la landing. */
 let visitaContada=false,visitasResumen=null,visitasCargando=null;
 function contarVisitaLanding(nodo){
-const pintar=d=>{if(nodo&&d)nodo.textContent='Visitas hoy '+Number(d.hoy||0).toLocaleString('es-MX')+' · Total '+Number(d.total||0).toLocaleString('es-MX')};
+const pintar=d=>{if(nodo&&d){nodo.innerHTML='<span class="hojaCal"><span class="hojaCalTit">👁 Visitas hoy</span><strong>'+Number(d.hoy||0).toLocaleString('es-MX')+'</strong></span><span class="hojaCal"><span class="hojaCalTit">Total</span><strong>'+Number(d.total||0).toLocaleString('es-MX')+'</strong></span>';nodo.hidden=false}};
 if(visitasResumen){pintar(visitasResumen);return}
 if(!sb)return;
 if(visitasCargando){visitasCargando.then(pintar);return}
@@ -1645,14 +1653,13 @@ return visitasResumen;
 visitasCargando.then(pintar)}
 function landingView(){
 const sec=(tit,sub,...hijos)=>el('section',{className:'landSec'},el('h2',{className:'landSecTit',textContent:tit}),sub?el('p',{className:'landSecSub',textContent:sub}):'',...hijos);
-const visitasNodo=el('p',{className:'landNota',textContent:''});visitasNodo.style.cssText='opacity:.75;font-size:13px;text-align:center;margin-top:10px';
 const hero=el('section',{className:'landHero'},
 el('p',{className:'landKicker',textContent:'Mi Grimorio'}),
 el('h1',{className:'landTitulo',textContent:'Un universo mágico que te pertenece'}),
 el('p',{className:'landSub',textContent:'16 módulos: tarot, runas, I Ching, tu carta natal, tus sueños, tus velas y tu aquelarre'}),
 el('div',{className:'landLibro'},libroPortada()),
 btn('Descubrir Mi Grimorio',()=>irAcceso('signup'),'pri landCta'),
-el('p',{className:'landNota',textContent:'¿Ya tienes cuenta? '},btn('Entrar',()=>irAcceso('login'))),visitasNodo);
+el('p',{className:'landNota',textContent:'¿Ya tienes cuenta? '},btn('Entrar',()=>irAcceso('login'))));
 const universos=sec('Los cinco universos','Cinco universos, 16 módulos. Cada uno guarda una parte de tu práctica.',
 ...UNIVERSOS.map(([num,nom,desc,emblema],i)=>el('div',{className:'landUniverso u'+(i+1)},
 el('span',{className:'universoEmblema'},ico(emblema)),
@@ -1702,11 +1709,13 @@ const faqs=[['¿Funciona en mi teléfono?',esNativoApp()?'Sí. Esta es la app de
 ['¿Cómo funcionan las lecturas?','Escribes tu pregunta concreta y las cartas responden a ella: cada carta en su posición y orientación, el hilo que las une, tensiones, escenarios, señales, consejo práctico y un veredicto directo.'],
 ['¿Las interpretaciones predicen el futuro?','No. Son herramientas simbólicas de reflexión, no predicciones infalibles ni sustitutos de decisiones médicas, legales o financieras.']];
 const resenas=seccionResenasLanding(sec);const faq=sec('Preguntas frecuentes','',el('div',{className:'landFaq'},...faqs.map(([q,a])=>el('details',{},el('summary',{textContent:q}),el('p',{textContent:a})))));
+const visitasNodo=el('p',{className:'landVisitas',hidden:true,'aria-label':'Contador de visitas'});
 const cierre=el('section',{className:'landCierre'},
 el('div',{className:'landLibro'},libroPortada()),
 el('p',{className:'landCierreTit',textContent:'Tu universo te espera'}),
 btn('Entrar a Mi Grimorio',()=>irAcceso('login'),'pri landCta'),
-el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))));
+el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))),
+visitasNodo);
 contarVisitaLanding(visitasNodo);
 return el('div',{className:'landing'},hero,universos,todo,experiencia,como,precio,resenas,faq,cierre)}
 function authView(){
