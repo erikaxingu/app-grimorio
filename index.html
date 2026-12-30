@@ -21,6 +21,7 @@ const SUPABASE_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
 const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null;
+let activada=null,activacionPara=null,activacionError='';
 const T=['desc','Título'],N=['notas','Notas','area'],F=['fecha','Fecha','date'];
 const S={grimorio:['Grimorio','📖',[T,['intencion','Intención',['Protección','Amor propio','Abundancia','Limpieza','Sanación emocional','Otra']],['luna','Fase lunar',['Cualquiera','Luna nueva','Creciente','Luna llena','Menguante']],['materiales','Materiales','area'],['notas','Pasos y resultado','area']]],
 altar:['Altar','🕯️',[['desc','Artículo'],['tipo','Tipo',['Vela','Hierba','Cristal','Incienso','Herramienta','Otro']],['hay','¿Cuánto hay?',['Suficiente','Queda poco','Se acabó']],N]],
@@ -39,9 +40,9 @@ try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):starter();if(!valid(db)
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo.')}}
 function save(){if(locked)return;saveLocal();scheduleSync()}
 function setSync(t){const e=$('#syncEstado');if(e)e.textContent=t}
-function scheduleSync(){if(!sessionUser||!sb)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
+function scheduleSync(){if(!sessionUser||!sb||!activada)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
 async function pushCloud(){
-if(!sessionUser||!sb||locked)return;
+if(!sessionUser||!sb||locked||!activada)return;
 if(syncing){syncQueued=true;return}
 syncing=true;
 try{
@@ -53,7 +54,7 @@ syncing=false;
 if(syncQueued){syncQueued=false;scheduleSync()}
 }
 async function pullCloud(){
-if(!sessionUser||!sb)return;
+if(!sessionUser||!sb||!activada)return;
 try{
 const {data,error}=await sb.from('grimorio_backups').select('payload').eq('user_id',sessionUser.id).maybeSingle();
 if(error)throw error;
@@ -534,24 +535,81 @@ if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmar
 submit.disabled=false;
 }},h3(authMode==='login'?'🔐 Iniciar sesión':'🔐 Crear cuenta nueva'),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
-el('div',{className:'acts'},submit,toggle),msg);
+el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Mi Grimorio cuesta $299 pago único. Al entrar te pedirá tu código de activación.'}),msg);
+return [el('div',{className:'card auth'},fm)];
+}
+function esActivada(data){
+if(data===true)return true;
+if(Array.isArray(data))return data.length>0&&esActivada(data[0]);
+if(data&&typeof data==='object')return data.activada===true||data.activa===true||data.ok===true||data.mi_activacion_grimorio===true;
+return false;
+}
+async function verificarActivacion(){
+if(!sessionUser||!sb){activada=false;return false}
+try{
+const {data,error}=await sb.rpc('mi_activacion_grimorio');
+if(error)throw error;
+activada=esActivada(data);activacionError='';
+}catch(err){console.warn('Activación:',err?.message||err);activada=false;activacionError='No se pudo verificar tu activación. Revisa tu conexión e inténtalo de nuevo.'}
+return activada;
+}
+function activacionView(){
+const codigo=el('input',{type:'text',placeholder:'Tu código de activación',required:true,autocomplete:'off',autocapitalize:'characters',spellcheck:false});
+const msg=el('p',{className:'msg',role:'status',textContent:activacionError});
+const submit=el('button',{className:'pri',type:'submit',textContent:'Activar mi Grimorio'});
+const fm=el('form',{onsubmit:async e=>{
+e.preventDefault();
+const cod=codigo.value.trim().toUpperCase();
+if(!cod){msg.textContent='Escribe tu código de activación.';return}
+if(!sb){msg.textContent='No se pudo cargar la activación. Revisa tu conexión y recarga la página.';return}
+submit.disabled=true;msg.textContent='Activando…';
+try{
+const {data,error}=await sb.rpc('canjear_codigo_grimorio',{p_codigo:cod});
+if(error)throw error;
+if(data===false||(data&&typeof data==='object'&&data.ok===false))throw new Error('codigo_invalido');
+await verificarActivacion();
+if(activada){
+msg.textContent='¡Activado! Bienvenida a tu Grimorio 🌙';
+if(pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}
+render();return;
+}
+msg.textContent=activacionError||'El código se canjeó, pero tu activación aún no aparece. Espera unos segundos y toca “Ya activé, verificar”.';
+}catch(err){
+const m=String(err?.message||err).toLowerCase();
+msg.textContent=m.includes('invalido')||m.includes('inválido')||m.includes('no existe')||m.includes('codigo_invalido')
+?'Ese código no es válido. Revísalo letra por letra e inténtalo de nuevo.'
+:m.includes('usado')||m.includes('canjeado')||m.includes('utilizado')
+?'Ese código ya fue usado. Cada código activa una sola cuenta; pide uno nuevo a quien te vendió la app.'
+:m.includes('fetch')||m.includes('network')||m.includes('conex')
+?'Sin conexión. Revisa tu internet e inténtalo de nuevo.'
+:'No se pudo activar con ese código. Revísalo e inténtalo de nuevo; si sigue fallando, escríbele a quien te vendió la app.';
+}
+submit.disabled=false;
+}},h3('🌙 Activa tu Grimorio'),
+el('p',{textContent:'Mi Grimorio cuesta $299 pago único, sin mensualidades. Incluye tu grimorio, rituales, diario, trabajos y tu aquelarre.'}),
+el('p',{textContent:'¿Ya pagaste? Pide tu código de activación por WhatsApp a quien te vendió la app y escríbelo aquí. Sin código no se puede entrar.'}),
+el('label',{},'Código de activación',codigo),
+el('div',{className:'acts'},submit,btn('Ya activé, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg);
 return [el('div',{className:'card auth'},fm)];
 }
 async function enterSession(user){
 sessionUser=user;authChecked=true;
-if(user&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
-if(!user){pulledFor=null;setSync('')}
+if(!user){pulledFor=null;activada=null;activacionPara=null;activacionError='';setSync('');render();return}
+if(activacionPara!==user.id){activacionPara=user.id;activada=null;activacionError='';render();await verificarActivacion()}
+if(activada&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
 render();
 }
 function render(){document.documentElement.dataset.t=localStorage.getItem('grimorio_colores_appia')||db.tema||'';$('#h').textContent=db.nombre?'Grimorio de '+db.nombre:'Mi Grimorio';
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Cargando…')));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
+if(activada===null){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Verificando tu activación…')));return}
+if(!activada){$('#nav').replaceChildren();$('#m').replaceChildren(...activacionView());return}
 const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🕯️'],['trabajos','Mis trabajos','🕯️'],['aquelarre','Mi aquelarre','👑'],['ajustes','Mi espacio','⚙️']];
 $('#nav').replaceChildren(...tabs.map(([k,t,i])=>{const b=btn('',()=>{if(k==='ajustes')return settings();view=k;render()});b.append(el('span',{textContent:i}),t);b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?home():view==='deidad'?deidadView():view==='trabajos'?trabajosView():view==='aquelarre'?aquelarreView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser&&activada)pushCloud()});
 render();
 (async()=>{
 if(!sb){authChecked=true;render();return}
