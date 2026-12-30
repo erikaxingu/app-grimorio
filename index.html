@@ -1622,15 +1622,37 @@ el('div',{className:'acts'},btn(tipo==='terminos'?'Ver Aviso de Privacidad':'Ver
 el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent('Hola, tengo una duda sobre Mi Grimorio.')}),
 btn('Cerrar',()=>d.close(),'pri'))));
 if(!d.open)d.showModal();d.scrollTop=0}
+/* Estadística diaria de visitas: 1 por sesión/día y navegador, sin datos
+   personales (solo suma al contador del día). Silenciosa: nunca rompe la landing. */
+let visitaContada=false,visitasResumen=null,visitasCargando=null;
+function contarVisitaLanding(nodo){
+const pintar=d=>{if(nodo&&d)nodo.textContent='Visitas hoy '+Number(d.hoy||0).toLocaleString('es-MX')+' · Total '+Number(d.total||0).toLocaleString('es-MX')};
+if(visitasResumen){pintar(visitasResumen);return}
+if(!sb)return;
+if(visitasCargando){visitasCargando.then(pintar);return}
+visitasCargando=(async()=>{
+try{
+const hoy=new Date(),clave='grimorio_visita_'+hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
+let ya=false;try{ya=!!sessionStorage.getItem(clave)}catch{}
+if(!ya&&!visitaContada){visitaContada=true;
+const {error}=await sb.rpc('grimorio_contar_visita');
+if(error)visitaContada=false;else try{sessionStorage.setItem(clave,'1')}catch{}}
+const {data,error}=await sb.rpc('grimorio_visitas_resumen');
+if(error)return null;
+visitasResumen=Array.isArray(data)?data[0]:data;
+return visitasResumen;
+}catch{return null}finally{visitasCargando=null}})();
+visitasCargando.then(pintar)}
 function landingView(){
 const sec=(tit,sub,...hijos)=>el('section',{className:'landSec'},el('h2',{className:'landSecTit',textContent:tit}),sub?el('p',{className:'landSecSub',textContent:sub}):'',...hijos);
+const visitasNodo=el('p',{className:'landNota',textContent:''});visitasNodo.style.cssText='opacity:.75;font-size:13px;text-align:center;margin-top:10px';
 const hero=el('section',{className:'landHero'},
 el('p',{className:'landKicker',textContent:'Mi Grimorio'}),
 el('h1',{className:'landTitulo',textContent:'Un universo mágico que te pertenece'}),
 el('p',{className:'landSub',textContent:'16 módulos: tarot, runas, I Ching, tu carta natal, tus sueños, tus velas y tu aquelarre'}),
 el('div',{className:'landLibro'},libroPortada()),
 btn('Descubrir Mi Grimorio',()=>irAcceso('signup'),'pri landCta'),
-el('p',{className:'landNota',textContent:'¿Ya tienes cuenta? '},btn('Entrar',()=>irAcceso('login'))));
+el('p',{className:'landNota',textContent:'¿Ya tienes cuenta? '},btn('Entrar',()=>irAcceso('login'))),visitasNodo);
 const universos=sec('Los cinco universos','Cinco universos, 16 módulos. Cada uno guarda una parte de tu práctica.',
 ...UNIVERSOS.map(([num,nom,desc,emblema],i)=>el('div',{className:'landUniverso u'+(i+1)},
 el('span',{className:'universoEmblema'},ico(emblema)),
@@ -1685,6 +1707,7 @@ el('div',{className:'landLibro'},libroPortada()),
 el('p',{className:'landCierreTit',textContent:'Tu universo te espera'}),
 btn('Entrar a Mi Grimorio',()=>irAcceso('login'),'pri landCta'),
 el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))));
+contarVisitaLanding(visitasNodo);
 return el('div',{className:'landing'},hero,universos,todo,experiencia,como,precio,resenas,faq,cierre)}
 function authView(){
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
