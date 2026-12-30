@@ -84,6 +84,7 @@ else setSync('☁️ Respaldo automático activo');
 }
 function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
+const pagoActivacion=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi activación $299',target:'_blank',rel:'noopener',href:'https://mpago.la/22RkFQm'});
 const card=(...k)=>el('div',{className:'card'},...k),h3=t=>el('h3',{textContent:t});
 const iso=d=>d.toLocaleDateString('sv'),today=()=>iso(new Date());
 let cm=today().slice(0,7),sel=today();
@@ -102,7 +103,7 @@ const tel=(r.tel||'').replace(/\D/g,'');
 return card(el('b',{textContent:r.desc}),'\n'+lines.join('\n'),el('div',{className:'acts'},tel?el('a',{className:'btn',textContent:'WhatsApp',target:'_blank',rel:'noopener',href:'https://wa.me/'+(tel.length===10?'52':'')+tel+'?text='+encodeURIComponent('Hola '+r.desc+', te confirmo tu consulta del '+r.fecha+(r.hora?' a las '+r.hora:'')+'.')}):'',btn('Editar',()=>form(k,r)),btn('Borrar',()=>{if(confirm('¿Borrar este registro?')){db[k]=db[k].filter(x=>x!==r);save();render()}})))}
 function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),signoSel=el('select',{},new Option('Elige tu signo',''),...SIGNOS.map(x=>new Option(x[0]+' · '+x[1],x[0]))),nac=el('input',{type:'date',value:db.nacimiento||''}),theme=el('select',{},...[['noche-oro','Noche y oro'],['vino-luna','Vino y luna'],['bosque-mistico','Bosque místico'],['obsidiana','Obsidiana'],['amanecer-bruja','Amanecer bruja']].map(([v,t])=>new Option(t,v))),sur=el('select',{},new Option('Norte (México)',''),new Option('Sur','1'));theme.value={'grimorio':'noche-oro','appia-claro':'amanecer-bruja','appia-oscuro':'vino-luna','blue-klein':'obsidiana','rosa':'amanecer-bruja','bosque':'bosque-mistico','pergamino':'amanecer-bruja','':'noche-oro'}[db.tema||'']||db.tema||'noche-oro';sur.value=db.sur?'1':'';signoSel.value=db.signo||'';
 const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
-$('#d').replaceChildren(h3('Mi espacio'),el('label',{},'Tu nombre de bruja',name),el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
+$('#d').replaceChildren(h3('Mi espacio'),el('p',{textContent:'Activación de Mi Grimorio: $299. Tras pagar, Erika te confirma tu acceso. La mensualidad de $49 se paga después.'}),el('div',{className:'acts'},pagoActivacion()),el('label',{},'Tu nombre de bruja',name),el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
 btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'mi-grimorio-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
 el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;try{localStorage.setItem('grimorio_colores_appia',theme.value)}catch{}db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
 
@@ -605,6 +606,8 @@ msg.textContent=activacionError||'El código se canjeó, pero tu activación aú
 submit.disabled=false;
 }},h3('🌙 Activa tu Grimorio'),
 el('p',{textContent:'Mi Grimorio cuesta $299 de activación (primer pago) + $49 mensuales. Incluye tu grimorio, lecturas, pócimas, rituales, diario, trabajos y tu aquelarre.'}),
+el('p',{textContent:'Paga tu activación de $299 con Mercado Pago. Tras pagar, Erika te confirma tu acceso y te da tu código de activación. La mensualidad de $49 se paga después.'}),
+el('div',{className:'acts'},pagoActivacion()),
 el('p',{textContent:'¿Ya pagaste? Pide tu código de activación por WhatsApp a quien te vendió la app y escríbelo aquí. Sin código no se puede entrar.'}),
 el('label',{},'Código de activación',codigo),
 el('div',{className:'acts'},submit,btn('Ya activé, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg);
