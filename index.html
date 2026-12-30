@@ -1602,29 +1602,154 @@ return puntaje>0?'Energía a favor: esta parte fluye; aprovéchala sin darla por
 puntaje<0?'Qué cuidar aquí: hay fricción o bloqueo en esta parte; no la fuerces, atiende primero lo que señala.':
 'Energía neutra: ni empuja ni frena; observa antes de decidir.'}
 const significadoCarta=c=>c.invertida?c.invertido:c.derecho;
-const puntajeCarta=c=>c.invertida?-c.si:c.si;
+const puntajeCarta=c=>!c.invertida?c.si:(c.nombre==='El Diablo'?1:(c.si<0?-1:-c.si));
+// ===== Interpretación profunda: cada lectura responde la pregunta concreta =====
+const normQ=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const TEMAS_Q=[
+{clave:'amor',palabras:['amor','pareja','novio','novia','esposo','esposa','ex','crush','relacion','vinculo','quiere','extrana','volver','infidel','celos','matrimonio','casar','enamor','siente por mi','me ama','dejamos','ruptura','separacion','soltera','conocer a alguien'],
+nombre:'el amor y los vínculos',foco:'lo que sientes, lo que la otra parte muestra con hechos y si el vínculo te nutre o te desgasta',
+senales:['si sus hechos coinciden con sus palabras durante dos semanas seguidas','si busca cercanía sin que tú empujes siempre','si al hablar del tema tu cuerpo se calma o se tensa'],
+accion:'una conversación clara y breve donde digas qué necesitas y escuches la respuesta completa, sin perseguir ni adivinar'},
+{clave:'dinero',palabras:['dinero','deuda','pago','pagar','cobrar','precio','venta','vender','comprar','inversion','invertir','ahorro','credito','prestamo','ingreso','sueldo','salario','gasto','factura','negocio','clientes','mercado pago'],
+nombre:'el dinero y tus recursos',foco:'de dónde entra, por dónde se fuga y qué decisión protege tu bolsillo sin frenar tu crecimiento',
+senales:['si el dinero entra con fecha y monto claros, no solo promesas','si aparecen gastos pequeños repetidos que nadie registró','si la oportunidad sigue viva cuando pides todo por escrito'],
+accion:'poner números reales en papel: cuánto entra, cuánto sale y qué pago se mueve primero esta semana'},
+{clave:'trabajo',palabras:['trabajo','empleo','jefe','jefa','oficina','empresa','puesto','ascenso','renunciar','despido','entrevista','proyecto laboral','socio','socia','equipo','cliente dificil','interdata'],
+nombre:'tu trabajo y tu camino profesional',foco:'tu lugar en ese entorno, quién decide de verdad y si ahí creces o solo resistes',
+senales:['si te dan respuesta con fecha, no solo «luego vemos»','si tu esfuerzo se reconoce en hechos: pago, crédito o espacio','si el cansancio baja cuando pones un límite concreto'],
+accion:'un paso visible y medible: enviar la propuesta, pedir la respuesta por escrito o agendar la conversación que vienes posponiendo'},
+{clave:'salud',palabras:['salud','enferm','dolor','cuerpo','cansancio','dormir','sueno','ansiedad','estres','medico','tratamiento','peso','energia baja','agotada'],
+nombre:'tu salud y tu energía',foco:'qué está pidiendo tu cuerpo y qué ritmo te devuelve equilibrio; es orientación simbólica, no diagnóstico',
+senales:['si el descanso real mejora tu ánimo en pocos días','si el síntoma aparece siempre tras la misma situación','si tu cuerpo pide pausa antes de que tu mente lo acepte'],
+accion:'un cuidado concreto y sostenido esta semana — sueño, comida, movimiento suave — y consulta profesional si algo duele o preocupa'},
+{clave:'familia',palabras:['hija','hijas','hijo','hijos','mama','papa','familia','hermana','hermano','casa familiar','abuela'],
+nombre:'tu familia y tu hogar',foco:'los lazos, los cuidados y los límites que protegen tu paz sin romper el amor',
+senales:['si la conversación baja de tono cuando hablas desde lo que sientes','si el apoyo llega sin que tengas que pedirlo tres veces','si tu casa se siente más ligera tras ordenar un solo rincón o acuerdo'],
+accion:'un acuerdo pequeño y claro en casa, dicho con cariño y sostenido sin culpa'},
+{clave:'viaje',palabras:['viaje','viajar','mudanza','mudarme','ciudad','pais','casa nueva','rentar','comprar casa','moverme'],
+nombre:'el cambio de lugar y el movimiento',foco:'si moverte te expande o solo te traslada el mismo problema a otro mapa',
+senales:['si las puertas prácticas se abren: fechas, costos y papeles claros','si la ilusión se mantiene cuando miras los números fríos','si tu cuerpo se emociona o se encoge al imaginarte ahí'],
+accion:'cotizar el cambio completo por escrito antes de decidir: costo, fecha y plan B'},
+{clave:'decision',palabras:['debo','decidir','decision','elegir','opcion','camino','aceptar','rechazar','quedarme','irme','seguir','dejar','empezar','terminar','conviene','vale la pena'],
+nombre:'la decisión que tienes enfrente',foco:'qué ganas, qué pagas y qué parte de ti está eligiendo: el miedo o el deseo',
+senales:['si al imaginar cada opción tu respiración se abre o se cierra','si la opción «segura» te deja en paz o te deja resentida','si aparece información nueva que cambia el costo real de elegir'],
+accion:'escribir las dos opciones con su costo honesto y poner fecha límite para decidir, sin consultar diez opiniones más'}];
+const TEMA_GENERAL={clave:'general',nombre:'lo que preguntaste',foco:'el corazón del asunto, lo que lo mueve por debajo y el paso que sí está en tus manos',
+senales:['si los hechos de los próximos días confirman la dirección que marcan las cartas','si la misma señal se repite en personas o situaciones distintas','si tu intuición se calma cuando actúas en la línea del consejo'],
+accion:'un paso concreto esta semana en la dirección de tu carta clave, y observar el resultado antes de dar el siguiente'};
+const PREGUNTA_TEMA={amor:'¿Qué necesito ver sobre mi vida amorosa en este momento?',dinero:'¿Qué necesito ver sobre mi dinero y mis recursos?',trabajo:'¿Qué necesito ver sobre mi trabajo y mi camino profesional?',salud:'¿Qué necesito ver sobre mi salud y mi energía?',decision:'¿Qué camino me conviene tomar en esta decisión?',luna:'¿Qué me revela esta luna llena y qué debo soltar?'};
+function detectarTema(pregunta,tirada){
+const q=' '+normQ(pregunta)+' ';
+let mejor=null,puntos=0;
+TEMAS_Q.forEach(t=>{let p=0;t.palabras.forEach(w=>{if(q.includes(w))p+=w.length>5?3:1});if(t.clave==='decision')p=Math.min(p,2);if(p>puntos){puntos=p;mejor=t}});
+if(mejor&&puntos>0)return mejor;
+if(TEMAS_Q.some(t=>t.clave===tirada))return TEMAS_Q.find(t=>t.clave===tirada);
+return TEMA_GENERAL}
+function sujetoPregunta(pregunta){
+const palabras=String(pregunta||'').replace(/[¿?¡!.,;:]/g,' ').trim().split(/\s+/);
+const nombres=palabras.slice(1).filter(w=>/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}$/.test(w));
+const claves=['mi pareja','mi ex','mi trabajo','mi jefe','mi jefa','mi negocio','mi casa','mi hija','mi dinero','la deuda','el proyecto','la propuesta','el empleo','la relación','este vínculo'];
+const q=normQ(pregunta),hallada=claves.find(c=>q.includes(normQ(c)));
+if(hallada)return hallada;
+return nombres[0]||''}
+const secBiblio=(c,nombre)=>{if(!c.mayor)return '';const f=BIBLIOTECA_MAYORES[c.num];if(!f)return '';
+const s=f[1].find(x=>x[0].startsWith(nombre));return s?s[1]:''};
+const primeraFrase=t=>{t=String(t||'').replace(/\s+/g,' ').trim();const m=t.match(/^.*?[.!?](\s|$)/);return (m?m[0]:t).trim()};
+const ELEMENTO_PALO={Bastos:'fuego — acción, deseo e impulso',Copas:'agua — emoción, intuición y vínculo',Espadas:'aire — mente, palabras y verdad',Oros:'tierra — cuerpo, dinero y resultados'};
+function esenciaCarta(c,tema){
+if(c.mayor){
+if(tema.clave==='amor'){const s=secBiblio(c,'Amor y relaciones');if(s)return primeraFrase(s.replace(/^\* [^:]+: /,''))}
+if((tema.clave==='dinero'||tema.clave==='trabajo')){const s=secBiblio(c,'Trabajo y dinero');if(s)return primeraFrase(s)}
+return primeraFrase(secBiblio(c,'Esencia del arcano'))}
+return 'En el palo de '+c.palo+' ('+ELEMENTO_PALO[c.palo]+'), esta carta habla de la vida cotidiana del asunto: no es destino escrito, es el clima concreto que tú puedes mover.'}
+function detalleProfundo(pos,c,pregunta,tema){
+const info=POS_INFO[pos]||['esta parte de tu consulta',''];
+const orient=c.invertida?'invertida':'derecha';
+let txt='Significado: '+significadoCarta(c)+'\n';
+txt+='En tu pregunta: la posición «'+pos+'» mira '+(info[0].startsWith('el ')?'el '+info[0].slice(3):info[0])+'. ';
+txt+=c.nombre+' '+orient+' no habla en abstracto: frente a «'+pregunta+'», apunta a '+tema.foco+'. '+esenciaCarta(c,tema).replace(/^./,ch=>ch.toUpperCase());
+if(c.invertida)txt+=' Al salir invertida, su energía está bloqueada, hacia adentro o en exceso: no la fuerces; primero atiende lo que está frenando.';
+if(c.mayor){const sombra=primeraFrase(secBiblio(c,'La sombra del arcano'));
+if(sombra)txt+='\nLa sombra que vigilar aquí: '+sombra}
+else if(c.palo==='Espadas')txt+='\nOjo: en Espadas la mente puede convertir una sospecha en sentencia; verifica hechos antes de concluir.';
+else if(c.palo==='Copas')txt+='\nOjo: en Copas el sentimiento es real, pero no siempre es información completa; contrástalo con hechos.';
+return txt}
+const COMBOS=[[['La Luna','La Sacerdotisa'],'La Luna junto a La Sacerdotisa habla de información que aún no sale a la luz: hay algo que intuyes y todavía no puedes probar; no acuses sin evidencia, pero tampoco ignores tu percepción.'],
+[['El Diablo','Los Enamorados'],'El Diablo junto a Los Enamorados marca atracción con atadura: intensidad no es lo mismo que intimidad, y el deseo puede estar decidiendo por ti.'],
+[['La Torre','La Estrella'],'La Torre con La Estrella es el arco completo: algo se cae para que puedas reconstruirte con más verdad; el dolor no es el final de la historia.'],
+[['La Muerte','El Sol'],'La Muerte con El Sol dice que el cierre libera luz: lo que termina no te quita futuro, te lo devuelve.'],
+[['El Colgado','La Rueda de la Fortuna'],'El Colgado con La Rueda muestra un ciclo detenido por tu resistencia a mirar distinto: el giro llega cuando sueltas el control.'],
+[['La Justicia','El Juicio'],'La Justicia con El Juicio pide cuentas claras con el pasado: una segunda oportunidad solo sirve si cambian los hechos.'],
+[['El Mago','La Emperatriz'],'El Mago con La Emperatriz es creación fértil: tienes recursos y capacidad de nutrirlos hasta que den fruto.'],
+[['El Ermitaño','La Luna'],'El Ermitaño con La Luna pide retiro para escuchar lo que el ruido tapa: tu respuesta madura en silencio, no en más opiniones.'],
+[['El Emperador','La Fuerza'],'El Emperador con La Fuerza combina estructura y dominio interior: límites firmes sin dureza.'],
+[['El Loco','La Torre'],'El Loco con La Torre advierte: el salto es real, pero revisa dónde vas a caer antes de lanzarte.']];
 function interpretacionTarot(posiciones,cartas,pregunta){
+const tema=detectarTema(pregunta,lec.tirada),sujeto=sujetoPregunta(pregunta);
 const primera=cartas[0],ultima=cartas[cartas.length-1];
-if(lec.tirada==='sino'){const p=puntajeCarta(primera);
-return 'Qué dice en conjunto: '+veredictoSiNo(p)+' La carta que respondió es '+primera.nombre+(primera.invertida?' invertida':' derecha')+': '+minuscula(sinPunto(significadoCarta(primera)))+'. Aplicado a '+frasePregunta(pregunta)+', la señal no es solo el sí o el no: es el cómo. '+(p>0?'El camino se abre si actúas en la línea de esta carta.':p<0?'Forzar ahora saldría caro; primero cambia la condición que la carta señala.':'Falta una pieza de información antes de decidir.')+
-'\n\nConsejo: '+(p>0?'Avanza con un paso concreto y revisa el resultado antes de comprometerte del todo.':p<0?'Pausa, ordena lo que la carta muestra y vuelve a preguntar cuando algo haya cambiado.':'Espera, pregunta lo que falta y no decidas con prisa.')+
-'\n\nQué cuidar: '+notaEnergia(p)+' No tomes el veredicto como sentencia: es una orientación para decidir mejor.'}
-const inv=cartas.filter(c=>c.invertida),may=cartas.filter(c=>c.mayor).length;
-const palos={};cartas.forEach(c=>{if(c.palo)palos[c.palo]=(palos[c.palo]||0)+1});
+const inv=cartas.filter(c=>c.invertida),may=cartas.filter(c=>c.mayor),men=cartas.filter(c=>!c.mayor);
+const puntaje=cartas.reduce((a,c)=>a+puntajeCarta(c),0);
+const palos={};men.forEach(c=>palos[c.palo]=(palos[c.palo]||0)+1);
 const paloTop=Object.entries(palos).sort((a,b)=>b[1]-a[1])[0];
+const rangos={};men.forEach(c=>rangos[c.rango]=(rangos[c.rango]||0)+1);
+const rangoRep=Object.entries(rangos).find(([,n])=>n>=2);
 const iConsejo=posiciones.indexOf('Consejo');
 const iClave=iConsejo>=0?iConsejo:cartas.length-1,clave=cartas[iClave];
 const iFreno=posiciones.findIndex(p=>['Obstáculo','Lo que pesa','Lo que la cruza','Lo que pide cuidado','Lo que se fuga','Lo que soltar'].includes(p));
-const freno=iFreno>=0?cartas[iFreno]:inv[0];
-let conjunto='Qué dice en conjunto: para '+frasePregunta(pregunta)+', la lectura abre con '+primera.nombre+' en «'+posiciones[0]+'» ('+minuscula(sinPunto(significadoCarta(primera)))+')';
-conjunto+=cartas.length>1?' y cierra con '+ultima.nombre+' en «'+posiciones[posiciones.length-1]+'» ('+minuscula(sinPunto(significadoCarta(ultima)))+'). La historia que cuentan es de movimiento: de lo primero a lo último hay un camino, y las cartas de en medio explican qué lo facilita y qué lo frena.':'. Es un mensaje directo y breve: quédate con esa idea como brújula.';
-if(may>=Math.ceil(cartas.length/2)&&cartas.length>1)conjunto+=' Hay muchos arcanos mayores ('+may+' de '+cartas.length+'): es un tema importante de fondo, de esos que marcan etapa, no un detalle pasajero.';
-if(paloTop&&paloTop[1]>=2)conjunto+=' Predomina el palo de '+paloTop[0]+': el peso de la respuesta está en '+PALOS.find(p=>p[0]===paloTop[0])[1]+'.';
-conjunto+=inv.length===0?' Todas salieron derechas: la energía fluye a favor y se puede avanzar.':inv.length>=Math.ceil(cartas.length/2)?' Varias salieron invertidas: hay bloqueos o energía hacia adentro que atender antes de empujar.':' Alguna invertida señala justo dónde poner atención.';
-const consejo='\n\nConsejo: '+(iConsejo>=0?'tu carta de Consejo es '+clave.nombre+': '+minuscula(sinPunto(significadoCarta(clave)))+'. Hazlo concreto esta semana con una acción pequeña y medible, no solo con intención.':'quédate con el mensaje de '+clave.nombre+' en «'+posiciones[iClave]+'»: '+minuscula(sinPunto(significadoCarta(clave)))+'. Dale una acción concreta esta semana, aunque sea pequeña.');
-const cuidar='\n\nQué cuidar: '+(freno?'atiende '+freno.nombre+(iFreno>=0?' en «'+posiciones[iFreno]+'»':' invertida')+': '+minuscula(sinPunto(significadoCarta(freno)))+'. Ahí está el punto que puede torcer el resultado si lo ignoras.':'aunque la energía fluye, no des el resultado por hecho; revisa los hechos y cuida tus límites.')+
-(lec.tirada==='salud'?' Esto es orientación espiritual y de energía, no sustituye atención médica: si algo duele o preocupa, consulta a un profesional.':'');
-return conjunto+consejo+cuidar}
+const freno=iFreno>=0?cartas[iFreno]:(inv[0]||cartas.reduce((a,c)=>puntajeCarta(c)<puntajeCarta(a)?c:a,cartas[0]));
+const nombres=cartas.map(c=>c.nombre);
+const semilla=[...nombres.join('')+pregunta].reduce((a,ch)=>a+ch.charCodeAt(0),0);
+const elige=arr=>arr[semilla%arr.length];
+const refSujeto=sujeto?' — y sí, esto habla directamente de '+sujeto+'':'';
+let out='✦ El hilo que une tus cartas\n';
+if(cartas.length===1){
+out+='Una sola carta, pero no una respuesta floja: '+primera.nombre+' '+(primera.invertida?'invertida':'derecha')+' concentra todo el mensaje sobre '+tema.nombre+refSujeto+'. '+esenciaCarta(primera,tema)+' En concreto, para «'+pregunta+'», señala esto: '+minuscula(sinPunto(significadoCarta(primera)))+'.'}
+else{
+out+=elige(['La lectura abre con ','El relato empieza en '])+primera.nombre+' en «'+posiciones[0]+'» ('+minuscula(sinPunto(significadoCarta(primera)))+') y cierra con '+ultima.nombre+' en «'+posiciones[posiciones.length-1]+'» ('+minuscula(sinPunto(significadoCarta(ultima)))+'). ';
+out+='Entre ambas, el movimiento es claro: de '+minuscula(sinPunto(significadoCarta(primera)))+' hacia '+minuscula(sinPunto(significadoCarta(ultima)))+', y las cartas de en medio explican qué lo facilita y qué lo frena en '+tema.nombre+refSujeto+'.';
+if(may.length>=Math.ceil(cartas.length/2))out+=' Predominan los arcanos mayores ('+may.length+' de '+cartas.length+'): no es un detalle pasajero, es un tema de fondo que marca etapa en tu vida; las decisiones de aquí pesan más de lo que parece.';
+else if(may.length===0)out+=' No salió ningún arcano mayor: el asunto está en tus manos y en lo cotidiano, no en manos del destino; pequeños movimientos cambian el resultado.';
+else out+=' Los arcanos mayores ('+may.map(c=>c.nombre).join(', ')+') marcan el fondo del asunto, y los menores muestran cómo se vive en el día a día.';
+if(paloTop&&paloTop[1]>=2)out+=' El palo dominante es '+paloTop[0]+' ('+ELEMENTO_PALO[paloTop[0]]+'): ahí está puesta tu energía, quieras o no.';
+if(rangoRep)out+=' Se repite el rango '+rangoRep[0]+': ese número insistente subraya el mismo aprendizaje en dos áreas distintas de la pregunta.';
+out+=inv.length===0?' Todas derechas: la energía fluye y el camino está despejado si actúas.':inv.length>=Math.ceil(cartas.length/2)?' Con '+inv.length+' invertidas, buena parte de la energía está hacia adentro o bloqueada: primero desbloquear, después empujar.':' La invertida ('+inv.map(c=>c.nombre).join(', ')+') marca el punto exacto donde poner atención.'}
+out+='\n\n☾ Tensiones y lo que no se dice\n';
+const tensiones=[];
+COMBOS.forEach(([par,txt])=>{if(par.every(n=>nombres.includes(n)))tensiones.push(txt)});
+const posCartas=cartas.filter(c=>puntajeCarta(c)>0),negCartas=cartas.filter(c=>puntajeCarta(c)<0);
+if(posCartas.length&&negCartas.length)tensiones.push('Hay una contradicción viva: '+posCartas[0].nombre+' empuja a favor mientras '+negCartas[0].nombre+' frena o duele. No es que la lectura «no se decida»: es que tú estás entre dos verdades, y nombrarlas es parte de la respuesta.');
+if(tema.clave==='amor'&&paloTop&&paloTop[0]==='Espadas'&&paloTop[1]>=2)tensiones.push('Preguntaste por amor y respondieron las Espadas: estás pensando el vínculo más de lo que lo estás sintiendo; la cabeza está ocupando el lugar del corazón, y eso distorsiona lo que ves.');
+if(tema.clave==='dinero'&&paloTop&&paloTop[0]==='Copas'&&paloTop[1]>=2)tensiones.push('Preguntaste por dinero y respondieron las Copas: hay emoción metida en la decisión económica — culpa, ilusión o miedo — y conviene separarla de los números.');
+if((tema.clave==='trabajo'||tema.clave==='dinero')&&nombres.includes('El Diablo'))tensiones.push('El Diablo en una pregunta de '+tema.nombre+' pregunta sin rodeos: ¿qué te está atando — una deuda, una ambición, una persona, un hábito — que ya sabes que te cuesta libertad?');
+if(nombres.includes('La Luna')||nombres.includes('La Sacerdotisa'))tensiones.push('Hay información que todavía no tienes completa. Lo que no se dice — o no te han dicho — pesa tanto como lo visible; pregunta directo antes de concluir.');
+if(freno&&freno!==clave)tensiones.push('La carta que incomoda es '+freno.nombre+(iFreno>=0?' en «'+posiciones[iFreno]+'»':'')+': '+minuscula(sinPunto(significadoCarta(freno)))+'. Ahí está lo que preferirías no mirar, y justo por eso es clave.');
+if(!tensiones.length)tensiones.push('No hay contradicción fuerte entre las cartas: el mensaje es consistente, y la tensión real está entre lo que ya sabes y lo que todavía no te atreves a hacer con eso.');
+out+=tensiones.join(' ');
+out+='\n\n◐ Escenarios posibles\n';
+out+='Si sigue así: '+minuscula(sinPunto(significadoCarta(ultima)))+' — ese es el rumbo que marca '+ultima.nombre+' en «'+posiciones[posiciones.length-1]+'» si nada cambia en '+tema.nombre+'. ';
+out+='Si actúas en la línea de '+clave.nombre+' ('+minuscula(sinPunto(significadoCarta(clave)))+'), el escenario se mueve: '+(puntaje>=0?'la energía de la tirada acompaña y el avance se vuelve visible en hechos, no solo en intención.':'no se resuelve de golpe, pero dejas de pagar el costo de quedarte igual, que hoy es el costo más alto de la lectura.');
+out+='\n\n✧ Señales que observar\n';
+out+=tema.senales.map(s=>'• '+s.charAt(0).toUpperCase()+s.slice(1)+'.').join('\n');
+out+='\n• Si '+freno.nombre+' se repite en tu vida real — misma fricción, misma persona, mismo patrón — es la confirmación de dónde trabajar.';
+out+='\n\n⚜ Consejo práctico\n';
+const consejoMayor=clave.mayor?primeraFrase(secBiblio(clave,'Consejo')):'';
+out+=(iConsejo>=0?'Tu carta de Consejo es '+clave.nombre+': ':'Tu carta clave es '+clave.nombre+' en «'+posiciones[iClave]+'»: ')+minuscula(sinPunto(significadoCarta(clave)))+'. ';
+if(consejoMayor)out+=consejoMayor+' ';
+out+='Traducido a acción: '+tema.accion+'. Hazlo esta semana, en pequeño y medible; la magia sin paso concreto se queda en intención.';
+out+='\n\n★ Veredicto final\n';
+if(lec.tirada==='sino'){
+const p=puntajeCarta(primera);
+out+='A tu pregunta «'+pregunta+'»: '+(p>0?'SÍ. '+primera.nombre+' derecha abre el camino en '+tema.nombre+', con la condición de actuar como marca la carta: '+minuscula(sinPunto(significadoCarta(primera)))+'. No es un sí para esperar sentada; es un sí para moverte.':p<0?'NO por ahora. '+primera.nombre+(primera.invertida?' invertida':'')+' pide pausa en '+tema.nombre+': '+minuscula(sinPunto(significadoCarta(primera)))+'. Forzar hoy saldría caro; cambia primero la condición que la carta señala y vuelve a preguntar.':'TODAVÍA NO ESTÁ CLARO. '+primera.nombre+' dice que falta una pieza de información sobre '+tema.nombre+' antes de decidir; reúne ese dato y la respuesta se define sola.')}
+else if(lec.tirada==='decision'&&cartas.length>=2){
+const a=puntajeCarta(cartas[0]),b=puntajeCarta(cartas[1]);
+out+='A tu pregunta «'+pregunta+'»: '+(a>b?'el Camino A ('+cartas[0].nombre+') lleva ventaja sobre el Camino B ('+cartas[1].nombre+'), porque '+minuscula(sinPunto(significadoCarta(cartas[0])))+', mientras el B carga con '+minuscula(sinPunto(significadoCarta(cartas[1])))+'.':b>a?'el Camino B ('+cartas[1].nombre+') lleva ventaja sobre el Camino A ('+cartas[0].nombre+'), porque '+minuscula(sinPunto(significadoCarta(cartas[1])))+', mientras el A carga con '+minuscula(sinPunto(significadoCarta(cartas[0])))+'.':'ningún camino gana por sí solo: '+cartas[0].nombre+' y '+cartas[1].nombre+' pesan parecido, y la decisión se define por lo que no estás viendo ('+(cartas[2]?cartas[2].nombre:'')+') y por lo que de verdad necesitas, no por cuál suena más seguro.');
+out+=' El consejo de '+clave.nombre+' es el desempate práctico: '+minuscula(sinPunto(significadoCarta(clave)))+'.'}
+else{
+out+='A tu pregunta «'+pregunta+'»: '+(puntaje>1?'la respuesta es favorable, con trabajo de por medio. En '+tema.nombre+' el camino está abierto — lo confirman '+posCartas.filter(c=>c!==freno).slice(0,2).map(c=>c.nombre).join(' y ')+' — siempre que atiendas '+freno.nombre+' y no des el resultado por hecho.':puntaje<-1?'la respuesta pide pausa y corrección antes de avanzar. En '+tema.nombre+' hoy pesa más el bloqueo ('+negCartas.slice(0,2).map(c=>c.nombre).join(', ')+') que el impulso; no es un no definitivo, es un «así, no»: cambia la condición y el panorama cambia.':'la respuesta es condicional: ni sí rotundo ni no cerrado. En '+tema.nombre+' todo depende de cómo muevas la pieza que marca '+clave.nombre+(freno!==clave?' y de si atiendes '+freno.nombre+' en vez de rodearlo':' y de darle una acción concreta en vez de solo pensarlo')+'.');
+if(sujeto)out+=' Y sobre '+sujeto+', las cartas no hablan de intenciones escondidas: hablan de hechos observables; créeles a los hechos.'}
+out+='\n\nLectura simbólica de reflexión, no predicción infalible: las cartas iluminan, tú decides.'+
+(lec.tirada==='salud'||tema.clave==='salud'?' En salud, esto no sustituye atención médica: si algo duele o preocupa, consulta a un profesional.':'');
+return out}
 
 // ===== Cartas ilustradas: marco dorado ornamental, fondo violeta estrellado =====
 let TVU='';
@@ -2036,10 +2161,14 @@ function visualResultado(r){
  return grid}
 
 function tirarTarot(){
-const [titulo,posiciones]=TIRADAS[lec.tirada],pregunta=lec.pregunta.trim();
+const [titulo,posiciones]=TIRADAS[lec.tirada];
+let pregunta=lec.pregunta.trim();
+if(!pregunta&&!PREGUNTA_TEMA[lec.tirada])return alert('Escribe tu pregunta concreta antes de tirar: cada lectura responde tu pregunta, no un texto genérico. Ej. «¿Debo aceptar la propuesta de trabajo?»');
+if(!pregunta)pregunta=PREGUNTA_TEMA[lec.tirada];
+const tema=detectarTema(pregunta,lec.tirada);
 const cartas=barajar(MAZO).slice(0,posiciones.length).map(c=>({...c,invertida:Math.random()<.3}));
 const lineas=cartas.map((c,i)=>({pos:posiciones[i],carta:c,visual:{tipo:'carta',carta:c,pos:posiciones[i]},titulo:c.nombre+(c.invertida?' (invertida)':' (derecha)'),
-detalle:explicarPosicion(posiciones[i],c.nombre,significadoCarta(c),pregunta,notaEnergia(puntajeCarta(c)))}));
+detalle:detalleProfundo(posiciones[i],c,pregunta,tema)}));
 lec.resultado={titulo:'Tarot · '+titulo,pregunta,lineas,combinada:interpretacionTarot(posiciones,cartas,pregunta),guardada:false,fecha:today()};render()}
 const significadoRuna=x=>x.inv?x.r[3]:x.r[2];
 const puntajeRuna=x=>x.inv?-x.r[4]:x.r[4];
@@ -2131,7 +2260,7 @@ return card(h3('📚 Aprende a leer tu tarot'),
 el('label',{},'Buscar en la guía',buscar),filtros,cuenta,lista)}
 function lecturasView(){
 const modos=[['tarot','🃏 Tarot'],['runas','ᚱ Runas'],['iching','🪙 I Ching'],['guia','📚 Aprende']];
-const pregunta=el('input',{value:lec.pregunta,placeholder:'Tu pregunta (opcional)',oninput:()=>lec.pregunta=pregunta.value});
+const pregunta=el('input',{value:lec.pregunta,placeholder:'Tu pregunta concreta, ej. ¿Debo aceptar…?',oninput:()=>lec.pregunta=pregunta.value});
 const out=[card(h3('🧿 Lecturas'),
 el('div',{className:'acts'},...modos.map(([k,t])=>btn(t,()=>{lec.modo=k;lec.resultado=null;render()},lec.modo===k?'pri':''))),
 el('label',{},'Pregunta',pregunta))];
