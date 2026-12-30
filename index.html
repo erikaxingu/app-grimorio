@@ -1668,6 +1668,10 @@ const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:t
 const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
 const msg=el('p',{className:'msg',role:'status'});
 const submit=el('button',{className:'pri',type:'submit',textContent:authMode==='login'?'Entrar':'Crear cuenta'});
+const acepta=authMode==='signup'?el('input',{type:'checkbox',required:true,'aria-label':'Acepto los Términos y el Aviso de Privacidad'}):null;
+if(acepta){acepta.style.width='auto';acepta.style.display='inline-block';acepta.style.marginRight='8px';acepta.style.accentColor='var(--ac)'}
+const legalBtn=(t,tipo)=>el('button',{type:'button',textContent:t,style:'padding:0;border:0;background:none;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer',onclick:e=>{e.preventDefault();e.stopPropagation();abrirLegal(tipo)}});
+const aceptaLabel=acepta?el('label',{style:'display:flex;align-items:flex-start;gap:4px;font-weight:400;line-height:1.45'},acepta,el('span',{},'Acepto los ',legalBtn('Términos','terminos'),' y el ',legalBtn('Aviso de Privacidad','privacidad'),'.')):'';
 const toggle=btn(authMode==='login'?'¿No tienes cuenta? Regístrate':'Ya tengo cuenta',()=>{authMode=authMode==='login'?'signup':'login';render();setTimeout(()=>{const a=document.getElementById('acceso');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},60)});
 const fm=el('form',{onsubmit:async e=>{
 e.preventDefault();msg.textContent='';
@@ -1678,6 +1682,7 @@ if(authMode==='login'){
 const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});
 if(error)throw error;
 }else{
+if(!acepta||!acepta.checked){msg.textContent='Marca la casilla para aceptar los Términos y el Aviso de Privacidad.';submit.disabled=false;return}
 const {data,error}=await sb.auth.signUp({email:email.value.trim(),password:pass.value});
 if(error)throw error;
 if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.';
@@ -1685,8 +1690,8 @@ if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmar
 }catch(err){console.warn('Acceso:',err?.message||err);msg.textContent=sbError(err)}
 submit.disabled=false;
 }},h3(authMode==='login'?'Iniciar sesión':'Crear cuenta nueva'),
-el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
-el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Paga con el mismo correo y tu acceso se activa solo.'}),el('p',{className:'msg',textContent:'Al continuar aceptas el Aviso de Privacidad y los Términos de Mi Grimorio.'}),el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))),msg);
+el('label',{},'Correo',email),el('label',{},'Contraseña',pass),aceptaLabel,
+el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Paga con el mismo correo y tu acceso se activa solo.'}),authMode==='login'?el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))):'',msg);
 if(!sb)msg.textContent='⚠️ Sin conexión: no se pudo cargar el inicio de sesión. Revisa tu internet y recarga; tus datos guardados en este dispositivo no se pierden.';
 const acceso=el('div',{className:'card auth'},fm);acceso.id='acceso';
 return [landingView(),acceso];
