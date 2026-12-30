@@ -5113,7 +5113,8 @@ const listaDiv=el('div',{className:'acts'});
 const cuentaP=el('p',{textContent:''});
 const catsDiv=el('div',{className:'acts'});
 fichaDiv=el('div',{});
-const tokensBusca=t=>normSueno(t).split(/[^a-zñ]+/).filter(Boolean);
+const normBusca=t=>String(t||'').toLowerCase().replace(/ñ/g,'\uE000').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\uE000/g,'ñ');
+const tokensBusca=t=>normBusca(t).split(/[^a-zñ]+/).filter(Boolean);
 const parafraseSueno=palabra=>{
 suenoEstado.texto='Soñé con '+palabra.toLowerCase()+'. Lo que pasaba era: ';
 suenoEstado.resultado=null;suenoEstado.guardado=false;render();scrollA('suenoTexto',true)};
@@ -5134,23 +5135,22 @@ else if(/escalera|elevador|ascensor|subir|bajar|piso|nivel/.test(t)){extra=' Sub
 else if(/escuela|examen|trabajo|oficina|jefe|dinero|deuda|banco/.test(t)){extra=' Lo cotidiano y laboral en sueños suele ser resto diurno con carga: evaluación, presión, reconocimiento o recurso que sientes en juego.';preg='¿Qué presión despierta se disfrazó de esta imagen?'}
 return ['',titulo,'Extensión interpretativa',lectura+(extra?'.'+extra:''),e[7],preg,'extension',e[4],e[6]]};
 const puntuaBusqueda=(g,consulta)=>{
-const q=normSueno(consulta||'').trim();if(!q)return 1;
-const nombre=normSueno(g[1]),claves=normSueno(g[0].replace(/\|/g,' ')),cat=normSueno(g[2]),signif=normSueno(g[3]);
-const vacias=new Set(['se','que','de','la','el','los','las','un','una','mi','con','en','a','al','del','su','me','te','sonar','sone','sueno']);
-let qt=tokensBusca(q).filter(t=>!vacias.has(t));if(!qt.length)qt=tokensBusca(q);
-const nombreT=tokensBusca(nombre),clavesT=tokensBusca(claves),catT=tokensBusca(cat);
+const vacias=new Set(['se','que','de','la','el','los','las','un','una','unos','unas','mi','con','en','a','al','del','su','me','te','sonar','sone','sueno','soñar','soñe','soñé']);
+let qt=tokensBusca(consulta).filter(t=>!vacias.has(t));if(!qt.length)return 0;
+const variantes=t=>{const v=new Set([t]);if(t.length>=4&&t.endsWith('s'))v.add(t.slice(0,-1));if(t.length>=6&&t.endsWith('es'))v.add(t.slice(0,-2));return v};
+const coincideToken=(a,b)=>{const va=variantes(a);return[...variantes(b)].some(x=>va.has(x)&&x.length>=2)};
+const todosEn=(tokens)=>qt.every(q=>tokens.some(x=>coincideToken(q,x)));
+const nombreT=tokensBusca(g[1]).filter(t=>!vacias.has(t));
 let puntos=0;
-if(nombre===q)puntos+=100;
-if(nombre.includes(q))puntos+=60;
-if(claves.includes(q))puntos+=50;
-for(const t of qt){
-const raizT=raizSueno(t);
-const enNombre=nombreT.some(x=>x===t||raizSueno(x)===raizT);
-const enClaves=clavesT.some(x=>x===t||raizSueno(x)===raizT);
-const enCat=catT.some(x=>x===t||raizSueno(x)===raizT);
-const enSignif=t.length>=4&&signif.includes(t);
-if(!enNombre&&!enClaves&&!enCat&&!enSignif)return 0;
-puntos+=enNombre?30:enClaves?24:enCat?10:4}
+if(qt.length===nombreT.length&&todosEn(nombreT))puntos=Math.max(puntos,100);
+else if(todosEn(nombreT))puntos=Math.max(puntos,70);
+for(const alt of String(g[0]).split('|')){
+const altT=tokensBusca(alt).filter(t=>!vacias.has(t));
+if(!altT.length||!todosEn(altT))continue;
+if(qt.length===1&&altT.length>1&&!coincideToken(qt[0],altT[0]))continue;
+if(qt.length===altT.length)puntos=Math.max(puntos,95);
+else if(altT.length===1)puntos=Math.max(puntos,90);
+else puntos=Math.max(puntos,60)}
 return puntos};
 const resultadosBusqueda=()=>{
 const q=(grimorioEstado.busca||'').trim();
