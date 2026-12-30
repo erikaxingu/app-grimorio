@@ -21,6 +21,7 @@ h3{font-family:var(--hfont);font-size:20px;line-height:1.4;letter-spacing:.015em
 .pagoDestacado .etiqueta{position:absolute;top:-13px;left:14px;z-index:1;background:var(--bg);color:var(--ac);border:1.5px solid var(--ac);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800;letter-spacing:.06em}
 .pagoAnual{display:block;text-align:center;font-size:20px;font-weight:800;line-height:1.35;padding:18px 16px;border-radius:18px;border:2px solid var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent),0 10px 24px #0006;animation:saltoSuave 1.6s ease-in-out infinite;transform-origin:center}
 @keyframes saltoSuave{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-5px) scale(1.02)}55%{transform:translateY(0) scale(1.01)}}
+.pagoAhorro{display:block;text-align:center;margin-top:8px;font-size:15px;font-weight:700;color:var(--ac)}
 @media (prefers-reduced-motion:reduce){.pagoAnual{animation:none}}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>📲 Poner en pantalla de inicio</button><button type="button" id="coloresBtn">🎨 Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.<br>Hecho por AppIA</footer><dialog id="d"></dialog>
@@ -91,7 +92,7 @@ function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.ap
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
 const pagoActivacion=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi activación $299',target:'_blank',rel:'noopener',href:'https://mpago.la/22RkFQm'});
 const pagoMensualidad=()=>el('a',{className:'btn pri',textContent:'💳 Pagar mi mensualidad $49',target:'_blank',rel:'noopener',href:'https://mpago.la/2Biy3eg'});
-const pagoAnualidad=()=>el('div',{className:'pagoDestacado'},el('span',{className:'etiqueta',textContent:'⭐ MÁS CONVENIENTE'}),el('a',{className:'btn pri pagoAnual',textContent:'💳 Pagar anualidad solo $499 · inscripción gratis y ahorras',target:'_blank',rel:'noopener',href:'https://mpago.la/28BUg4V'}));
+const pagoAnualidad=()=>el('div',{className:'pagoDestacado'},el('span',{className:'etiqueta',textContent:'⭐ MÁS CONVENIENTE'}),el('a',{className:'btn pri pagoAnual',textContent:'💳 Pagar anualidad solo $499 · inscripción gratis',target:'_blank',rel:'noopener',href:'https://mpago.la/28BUg4V'}),el('span',{className:'pagoAhorro',textContent:'Precio normal $887 · ¡Ahorras $388!'}));
 const pedirCodigoWhatsApp=()=>{const correo=(sessionUser&&sessionUser.email)?sessionUser.email:'';const texto='Hola Erika, ya pagué Mi Grimorio. Mi correo es: '+correo;return el('a',{className:'btn',textContent:'💬 Ya pagué, pedir mi código',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(texto)});};
 const card=(...k)=>el('div',{className:'card'},...k),h3=t=>el('h3',{textContent:t});
 const iso=d=>d.toLocaleDateString('sv'),today=()=>iso(new Date());
