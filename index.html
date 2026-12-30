@@ -31,7 +31,7 @@ const starter=()=>({grimorio:[
 {id:'r1',desc:'Intención de luna nueva',intencion:'Abundancia',luna:'Luna nueva',materiales:'Papel, pluma y una vela',notas:'Respira hondo, escribe tres intenciones en presente y léelas en voz alta. Anota una acción para cada una.'},
 {id:'r2',desc:'Soltar en luna menguante',intencion:'Limpieza',luna:'Menguante',materiales:'Papel y pluma',notas:'Escribe lo que quieres dejar ir, rompe el papel y deséchalo. Cierra con tres respiraciones.'},
 {id:'r3',desc:'Espejo de amor propio',intencion:'Amor propio',luna:'Cualquiera',materiales:'Un espejo',notas:'Mírate y di tres cosas que agradeces de ti.'}],
-altar:[],diario:[],consultas:[],
+altar:[],diario:[],consultas:[],trabajos:[],
 saberes:[['Colores de velas','Blanca: claridad y calma\nRosa: cariño\nVerde: crecimiento\nDorada: abundancia\nNegra: cierre y protección\nMorada: intuición'],['Hierbas','Romero: protección y memoria\nLavanda: calma\nCanela: prosperidad\nRuda: resguardo\nAlbahaca: armonía'],['Cristales','Cuarzo blanco: claridad\nCuarzo rosa: amor propio\nAmatista: intuición\nCitrino: alegría\nTurmalina negra: protección'],['Días de la semana','Lunes: intuición\nMartes: valor\nMiércoles: comunicación\nJueves: expansión\nViernes: amor\nSábado: límites\nDomingo: éxito']].map((x,i)=>({id:'s'+i,desc:x[0],notas:x[1]}))});
 let db,locked=false,view='inicio';
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
@@ -89,7 +89,7 @@ el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.na
 const cartaDeHoy=()=>{const n=[...today().replace(/-/g,'')].reduce((a,c)=>a*31+ +c,7)%22;const [name,text]=TAROT[n].split(':');return {name,text}};
 function ensureCarta(){const {name,text}=cartaDeHoy(),id='carta-'+today();
 if(!db.diario.some(r=>r.id===id)){db.diario.push({id,desc:'Carta del día: '+name,tipo:'Tarot',fecha:today(),notas:text});save()}}
-const historialCartas=()=>db.diario.filter(r=>String(r.id||'').startsWith('carta-')||String(r.desc||'').startsWith('Carta del día')).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
+const historialCartas=()=>db.diario.filter(r=>String(r.id||'').startsWith('carta-')||String(r.desc||'').startsWith('Carta del día')).slice().sort((a,b)=>(refuerzoVencido(b)-refuerzoVencido(a))||(refuerzoProximo(b)-refuerzoProximo(a))||String(b.fecha||'').localeCompare(String(a.fecha||'')));
 const RITUALES={
 'Luna nueva':['Atraer','Siembra de intenciones','Escribe 3 intenciones en presente, léelas en voz alta y anota una acción pequeña para cada una.'],
 'Creciente':['Atraer','Primer paso','Elige una intención y da hoy el primer paso concreto. Enciende una vela blanca 5 minutos mientras visualizas el resultado.'],
@@ -428,6 +428,89 @@ const {error}=await sb.from('aquelarre_muro').delete().eq('id',p.id);
 if(error)return alert(aqError(error));
 await cargarAquelarres(true)}):'')))});
 return out}
+const TIPOS_TRABAJO=['Amarre','Endulzamiento','Abundancia','Protección','Limpieza','Destierro','Retorno','Salud','Justicia','Armonía','Empleo','Suerte','Otro'];
+const ESTADOS_TRABAJO=['Activo','Reforzado','Cerrado'];
+let filtroTrabajo={tipo:'',estado:'',q:''};
+const trabajos=()=>{if(!Array.isArray(db.trabajos))db.trabajos=[];return db.trabajos};
+const dinero=n=>'$'+Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const diasHasta=f=>Math.round((new Date(f+'T12:00')-new Date(today()+'T12:00'))/864e5);
+const refuerzoVencido=r=>r.estado!=='Cerrado'&&r.refuerzo&&diasHasta(r.refuerzo)<0;
+const refuerzoProximo=r=>r.estado!=='Cerrado'&&r.refuerzo&&diasHasta(r.refuerzo)>=0&&diasHasta(r.refuerzo)<=3;
+const textoRefuerzo=r=>{if(!r.refuerzo||r.estado==='Cerrado')return r.refuerzo?'Refuerzo: '+r.refuerzo:'';const d=diasHasta(r.refuerzo);return d<0?'⚠️ Refuerzo VENCIDO hace '+(-d)+(d===-1?' día':' días')+' ('+r.refuerzo+')':d===0?'🔔 Refuerzo HOY ('+r.refuerzo+')':'🔔 Refuerzo en '+d+(d===1?' día':' días')+' ('+r.refuerzo+')'};
+const evRefuerzo=r=>({fecha:r.refuerzo,id:'refuerzo-'+r.id,titulo:'🕯️ Refuerzo: '+r.tipo+(r.para==='clienta'&&r.clienta?' · '+r.clienta:'')+' · Mi Grimorio'});
+function trabajoForm(r={}){
+const tipo=el('select',{},...TIPOS_TRABAJO.map(x=>new Option(x,x)));tipo.value=r.tipo||'Protección';
+const para=el('select',{},new Option('Propio (para mí)','propio'),new Option('Clienta','clienta'));para.value=r.para||'propio';
+const clienta=el('input',{value:r.clienta||'',placeholder:'Nombre o alias de la clienta',maxLength:60});
+const fecha=el('input',{type:'date',value:r.fecha||today(),required:true});
+const faseTxt=el('p',{className:'msg'});
+const updFase=()=>{const m=moon(fecha.value||today());faseTxt.textContent='Fase lunar automática: '+m[0]+' '+m[1]};fecha.onchange=updFase;updFase();
+const deidad=el('input',{value:r.deidad||nombreDeidad(),maxLength:40});
+const materiales=el('textarea',{value:r.materiales||'',rows:3,placeholder:'Velas, hierbas, foto, miel…'});
+const cobrado=el('select',{},new Option('No cobrado','no'),new Option('Sí, cobrado','si'));cobrado.value=r.cobrado?'si':'no';
+const monto=el('input',{type:'number',min:'0',step:'0.01',inputMode:'decimal',value:r.monto||'',placeholder:'0.00'});
+const estado=el('select',{},...ESTADOS_TRABAJO.map(x=>new Option(x,x)));estado.value=r.estado||'Activo';
+const resultado=el('textarea',{value:r.resultado||'',rows:3,placeholder:'¿Cómo va? Señales, cambios…'});
+const notas=el('textarea',{value:r.notas||'',rows:3,placeholder:'Seguimiento, refuerzos, fechas…'});
+const refuerzo=el('input',{type:'date',value:r.refuerzo||''});
+const cierre=el('input',{type:'date',value:r.fechaCierre||''});
+const fm=el('form',{onsubmit:e=>{e.preventDefault();
+if(para.value==='clienta'&&!clienta.value.trim()){alert('Escribe el nombre o alias de la clienta.');return}
+const m=moon(fecha.value);
+const n={...r,id:r.id||Date.now().toString(36),tipo:tipo.value,para:para.value,clienta:para.value==='clienta'?clienta.value.trim():'',fecha:fecha.value,fase:m[1],deidad:deidad.value.trim(),materiales:materiales.value.trim(),cobrado:cobrado.value==='si',monto:cobrado.value==='si'?Number(monto.value||0):0,estado:estado.value,resultado:resultado.value.trim(),notas:notas.value.trim(),refuerzo:refuerzo.value,fechaCierre:estado.value==='Cerrado'?(cierre.value||today()):''};
+const arr=trabajos(),i=arr.findIndex(x=>x.id===n.id);i<0?arr.push(n):arr[i]=n;save();$('#d').close();render()}},
+h3(r.id?'Editar trabajo':'🕯️ Nuevo trabajo'),
+el('label',{},'Tipo de trabajo',tipo),
+el('label',{},'¿Para quién?',para),
+el('label',{},'Nombre de la clienta (si aplica)',clienta),
+el('label',{},'Fecha',fecha),faseTxt,
+el('label',{},'Deidad con la que trabajaste',deidad),
+el('label',{},'Materiales usados',materiales),
+el('label',{},'¿Cobrado?',cobrado),
+el('label',{},'¿Cuánto cobraste? ($)',monto),
+el('label',{},'Estado',estado),
+el('label',{},'Resultado',resultado),
+el('label',{},'Notas de seguimiento',notas),
+el('label',{},'Fecha de refuerzo (recordatorio)',refuerzo),
+el('label',{},'Fecha de cierre (si ya terminó)',cierre),
+el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),btn('Cancelar',()=>$('#d').close())));
+$('#d').replaceChildren(fm);$('#d').showModal()}
+function trabajosView(){
+const arr=trabajos(),mes=today().slice(0,7);
+const delMes=arr.filter(r=>String(r.fecha||'').startsWith(mes));
+const cobrados=arr.filter(r=>r.cobrado);
+const total=cobrados.reduce((a,r)=>a+Number(r.monto||0),0);
+const totalMes=delMes.filter(r=>r.cobrado).reduce((a,r)=>a+Number(r.monto||0),0);
+const out=[card(el('b',{textContent:'🕯️ Mis trabajos'}),
+'\nTrabajos este mes: '+delMes.length+'\nCobrados: '+cobrados.length+' de '+arr.length+' en total\nTotal ganado: '+dinero(total)+' (este mes: '+dinero(totalMes)+')',
+el('div',{className:'acts'},btn('＋ Nuevo trabajo',()=>trabajoForm(),'pri')))];
+const selTipo=el('select',{onchange:()=>{filtroTrabajo.tipo=selTipo.value;render()}},new Option('Todos los tipos',''),...TIPOS_TRABAJO.map(x=>new Option(x,x)));selTipo.value=filtroTrabajo.tipo;
+const selEstado=el('select',{onchange:()=>{filtroTrabajo.estado=selEstado.value;render()}},new Option('Todos los estados',''),...ESTADOS_TRABAJO.map(x=>new Option(x,x)));selEstado.value=filtroTrabajo.estado;
+const busc=el('input',{type:'search',placeholder:'Buscar por clienta, material, deidad…',value:filtroTrabajo.q,oninput:()=>{filtroTrabajo.q=busc.value;const pos=busc.selectionStart;render();const n=$('#buscaTrabajo');if(n){n.focus();n.setSelectionRange(pos,pos)}}});busc.id='buscaTrabajo';
+const porReforzar=arr.filter(r=>refuerzoVencido(r)||refuerzoProximo(r)).sort((a,b)=>a.refuerzo.localeCompare(b.refuerzo));
+if(porReforzar.length)out.push(card(el('b',{textContent:'🔔 Refuerzos por hacer'}),
+'\n'+porReforzar.map(r=>(refuerzoVencido(r)?'⚠️ ':'')+r.tipo+(r.para==='clienta'&&r.clienta?' · '+r.clienta:'')+' — '+textoRefuerzo(r)).join('\n')));
+out.push(card(el('label',{},'Tipo',selTipo),el('label',{},'Estado',selEstado),el('label',{},'Buscar',busc)));
+const q=filtroTrabajo.q.trim().toLowerCase();
+const lista=arr.filter(r=>(!filtroTrabajo.tipo||r.tipo===filtroTrabajo.tipo)&&(!filtroTrabajo.estado||r.estado===filtroTrabajo.estado)&&(!q||[r.tipo,r.clienta,r.materiales,r.deidad,r.resultado,r.notas].join(' ').toLowerCase().includes(q)))
+.slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
+if(!lista.length)out.push(card(arr.length?'Ningún trabajo coincide con ese filtro.':'Aún no registras trabajos. Toca “Nuevo trabajo” para empezar tu recuento. 🕯️'));
+for(const r of lista){
+const quien=r.para==='clienta'?('Clienta: '+(r.clienta||'sin nombre')):'Propio';
+const lineas=[quien+' · '+r.fecha+(r.fase?' · '+r.fase:''),
+r.deidad?'Deidad: '+r.deidad:'',
+r.materiales?'Materiales: '+r.materiales:'',
+r.cobrado?'Cobrado: '+dinero(r.monto):'No cobrado',
+'Estado: '+r.estado+(r.estado==='Cerrado'&&r.fechaCierre?' · Cerrado el '+r.fechaCierre:''),
+textoRefuerzo(r),
+r.resultado?'Resultado: '+r.resultado:'',
+r.notas?'Seguimiento: '+r.notas:''].filter(Boolean);
+out.push(card(el('b',{textContent:(refuerzoVencido(r)?'⚠️ ':'🕯️ ')+r.tipo+(refuerzoVencido(r)?' · REFUERZO VENCIDO':'')}),'\n'+lineas.join('\n'),
+el('div',{className:'acts'},
+...(r.refuerzo&&r.estado!=='Cerrado'?[btn('📅 Refuerzo al teléfono (.ics)',()=>icsEv([evRefuerzo(r)])),el('a',{className:'btn',target:'_blank',rel:'noopener',href:gcalEv(evRefuerzo(r)),textContent:'Google Calendar'})]:[]),
+...(r.estado!=='Cerrado'?[btn('✅ Marcar terminado',()=>{if(confirm('¿Marcar este trabajo como terminado/cerrado hoy?')){r.estado='Cerrado';r.fechaCierre=today();save();render()}}),btn('🕯️ Ya lo reforcé',()=>{r.estado='Reforzado';save();render()})]:[btn('↩️ Reabrir',()=>{r.estado='Activo';r.fechaCierre='';save();render()})]),
+btn('Editar',()=>trabajoForm(r)),btn('Borrar',()=>{if(confirm('¿Borrar este trabajo?')){db.trabajos=trabajos().filter(x=>x.id!==r.id);save();render()}}))))}
+return out}
 function authView(){
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
 const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
@@ -464,9 +547,9 @@ function render(){document.documentElement.dataset.t=localStorage.getItem('grimo
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Cargando…')));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
-const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🕯️'],['aquelarre','Mi aquelarre','👑'],['ajustes','Mi espacio','⚙️']];
+const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🕯️'],['trabajos','Mis trabajos','🕯️'],['aquelarre','Mi aquelarre','👑'],['ajustes','Mi espacio','⚙️']];
 $('#nav').replaceChildren(...tabs.map(([k,t,i])=>{const b=btn('',()=>{if(k==='ajustes')return settings();view=k;render()});b.append(el('span',{textContent:i}),t);b.setAttribute('aria-current',k===view);return b}));
-$('#m').replaceChildren(...(view==='inicio'?home():view==='deidad'?deidadView():view==='aquelarre'?aquelarreView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
+$('#m').replaceChildren(...(view==='inicio'?home():view==='deidad'?deidadView():view==='trabajos'?trabajosView():view==='aquelarre'?aquelarreView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
 render();
