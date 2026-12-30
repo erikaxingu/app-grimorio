@@ -5006,19 +5006,63 @@ return{titulo,sintesis:estructura.integrada,principales:fichas.map(x=>x.f),secun
 alternativas:'Extensión interpretativa: también puede leerse como resto diurno sin peso magnético, en la clave de los Sueños Ordinarios del grimorio.',
 preguntas,conclusion}}
 function suenosView(){
-if(grimorioEstado.ficha){const g=grimorioEstado.ficha;return[card(h3(g[1]),el('p',{textContent:'Categoría: '+g[2]}),el('p',{textContent:'Lectura del Gran Grimorio: '+g[3]+'.'}),el('p',{textContent:'Variación y sombra: '+g[4]+'.'}),el('p',{textContent:'Pregunta para ti: '+g[5]}),el('div',{className:'acts'},btn('Volver',()=>{grimorioEstado.ficha=null;render()})))]}
-const texto=el('textarea',{value:suenoEstado.texto,placeholder:'Escribe libremente lo que soñaste…',rows:5,oninput:()=>suenoEstado.texto=texto.value});
+const scrollA=(id,foco)=>setTimeout(()=>{const n=document.getElementById(id);if(n){n.scrollIntoView({behavior:'smooth',block:'start'});if(foco)n.focus({preventScroll:true})}},60);
+const hierbaVelaSueno=g=>{
+const n=normSueno(g[1]);
+if(g[2]==='Hierbas y rituales')return 'Hierba del grimorio: '+g[1].replace(/^La |^El /,'').toLowerCase()+' — '+g[3]+'. Úsala en bolsita junto a la almohada o en tu altar; no la ingieras por esta lectura y suspende si te irrita.';
+if(/vela|fuego|llama|brasa|incendio/.test(n))return 'Vela sugerida: una vela como luz espiritual y esperanza, encendida solo con supervisión, lejos de cortinas, papel, mascotas y niños, sobre soporte resistente al calor, y apagada antes de dormir.';
+if(n.includes('pesadilla'))return 'Hierba y vela del grimorio: romero para purificar y sellar el descanso tras la pesadilla, y una vela con supervisión mientras ordenas tu espacio. El romero va en bolsita junto a la almohada; la vela se apaga antes de dormir.';
+if(n.includes('lucido')||n.includes('premonitorio')||n.includes('luna')||n.includes('eclipse')||n.includes('estrella'))return 'Hierba del grimorio: artemisa, de los sueños lúcidos y proféticos y del tercer ojo, en bolsita junto a tu almohada. No la ingieras por esta lectura y suspende si te irrita.';
+if(n.includes('visita'))return 'Hierba y vela del grimorio: manzanilla para descanso y plexo solar sereno, y una vela con supervisión unos minutos para honrar la visita. La manzanilla va en bolsita junto a la almohada; la vela se apaga antes de dormir.';
+if(n.includes('muerte')||n.includes('cementerio'))return 'Vela sugerida: una vela como luz espiritual para honrar el cierre, encendida solo con supervisión y apagada antes de dormir; lavanda en bolsita junto a la almohada si buscas calma.';
+return ''};
+let fichaDiv;
+const abrirSimbolo=g=>{grimorioEstado.ficha=g;if(fichaDiv){fichaDiv.replaceChildren(fichaSimbolo(g));scrollA('fichaSimboloSueno')}};
+function fichaSimbolo(g){
+const hv=hierbaVelaSueno(g);
+return el('div',{className:'card',id:'fichaSimboloSueno'},
+h3(g[1]),
+el('p',{textContent:'Categoría: '+g[2]}),
+el('b',{textContent:'Significado en El Gran Grimorio de los Sueños'}),
+el('p',{textContent:g[3].charAt(0).toUpperCase()+g[3].slice(1)+'.'}),
+el('b',{textContent:'Variación y sombra'}),
+el('p',{textContent:g[4].charAt(0).toUpperCase()+g[4].slice(1)+'.'}),
+el('b',{textContent:'Pregunta para ti'}),
+el('p',{textContent:g[5]}),
+hv?el('b',{textContent:'Hierba o vela'}):'',
+hv?el('p',{textContent:hv}):'',
+el('div',{className:'acts'},
+btn('Interpretar un sueño con este símbolo',()=>{
+const actual=(suenoEstado.texto||'').trim();
+if(!actual)suenoEstado.texto='Soñé con '+g[1].toLowerCase()+'. Lo que pasaba era: ';
+else if(!normSueno(actual).includes(normSueno(g[1])))suenoEstado.texto=actual+'\nTambién aparecía: '+g[1]+'. ';
+suenoEstado.resultado=null;suenoEstado.guardado=false;render();scrollA('suenoTexto',true)},'pri'),
+btn('Cerrar ficha',()=>{grimorioEstado.ficha=null;if(fichaDiv)fichaDiv.replaceChildren();scrollA('bibliotecaSuenos')})))}
+const texto=el('textarea',{id:'suenoTexto',value:suenoEstado.texto,placeholder:'Escribe libremente lo que soñaste…',rows:5,oninput:()=>suenoEstado.texto=texto.value});
 const emocion=el('input',{value:suenoEstado.emocion,placeholder:'¿Qué sentiste durante el sueño?',oninput:()=>suenoEstado.emocion=emocion.value});
 const repetido=el('select',{onchange:()=>suenoEstado.repetido=repetido.value},...['No','Sí','No lo sé'].map(x=>new Option('¿Se ha repetido? '+x,x)));repetido.value=suenoEstado.repetido;
 const contexto=el('textarea',{value:suenoEstado.contexto,placeholder:'Contexto personal (opcional): qué vivías, qué te recordó…',rows:3,oninput:()=>suenoEstado.contexto=contexto.value});
-const out=[card(h3('El Oráculo de los Sueños'),
+const out=[el('div',{className:'card',id:'interpretarSuenoCard'},h3('El Oráculo de los Sueños'),
 el('p',{textContent:'Cuéntame tu sueño, soñante. Te leo como bruja y médium —hierbas, velas, tarot, auras y energías— desde El Gran Grimorio de los Sueños como única base canónica: clasificación del umbral, mapa de símbolos, arcano o Tirada del Espejo Nocturno, señal de visita, hierba o vela y tu ficha para el diario nocturno. Lo que no esté en el documento se marca como extensión interpretativa.'}),
 el('label',{},'Interpretar un sueño',texto),
 el('label',{},'Emoción',emocion),repetido,
 el('label',{},'Contexto',contexto),
-el('div',{className:'acts'},btn('Interpretar mi sueño',()=>{suenoEstado.resultado=analizarSueno(suenoEstado.texto,suenoEstado.emocion,suenoEstado.repetido,suenoEstado.contexto);render()},'pri')))];
+el('div',{className:'acts'},btn('Interpretar mi sueño',()=>{
+if(!(suenoEstado.texto||'').trim()){alert('Cuéntame primero qué soñaste, aunque sea una frase.');scrollA('suenoTexto',true);return}
+suenoEstado.resultado=analizarSueno(suenoEstado.texto,suenoEstado.emocion,suenoEstado.repetido,suenoEstado.contexto);suenoEstado.guardado=false;render();scrollA('resultadoSueno')},'pri')))];
 const r=suenoEstado.resultado;
-if(r){const es=r.estructura||{};out.push(card(h3(r.titulo),
+if(r){const es=r.estructura||{};
+const btnGuardar=btn(suenoEstado.guardado?'Guardado en tu diario e historial ✓':'Guardar en mi diario e historial',()=>{
+if(suenoEstado.guardado)return;
+if(!Array.isArray(db.suenos))db.suenos=[];
+if(!Array.isArray(db.diario))db.diario=[];
+const es2=r.estructura||{};
+const reg={id:'sueno-'+Date.now().toString(36),fecha:today(),titulo:r.titulo,texto:suenoEstado.texto,emocion:suenoEstado.emocion,emociones:r.emociones,repetido:suenoEstado.repetido,contexto:suenoEstado.contexto,simbolos:(r.lex||[]).map(e=>e[1]),umbral:es2.umbral,arcano:es2.arcano,ficha:es2.ficha};
+db.suenos.push(reg);
+db.diario.push({id:reg.id,desc:'Sueño: '+r.titulo,tipo:'Sueño',fecha:reg.fecha,notas:suenoEstado.texto+'\n'+(es2.ficha?('Ficha nocturna — '+es2.ficha.fechaHora+' · '+es2.ficha.faseLunar+' · Emoción: '+es2.ficha.emocion+' · Aura: '+es2.ficha.aura+'\nSímbolos: '+es2.ficha.simbolos.join(', ')+'\n'+es2.ficha.lecturaResumida+'\nAcción consciente: '+es2.ficha.accion):r.sintesis+'\n'+r.conclusion)});
+suenoEstado.guardado=true;save();alert('Guardado en tu diario y en el historial de sueños.');render();scrollA('historialSuenos')},'pri');
+if(suenoEstado.guardado)btnGuardar.disabled=true;
+out.push(el('div',{className:'card',id:'resultadoSueno'},h3(r.titulo),
 el('p',{textContent:es.voz||''}),
 el('b',{textContent:'Interpretación general'}),el('p',{textContent:r.sintesis}),
 el('b',{textContent:'1 · Clasificación del umbral — '+(es.umbral||'')}),el('p',{textContent:es.umbralTxt||''}),
@@ -5034,28 +5078,52 @@ el('b',{textContent:'Recurrencias en tu historial'}),el('p',{textContent:es.recu
 el('p',{textContent:es.conclusionIntegrada||''}),
 el('b',{textContent:'6 · Ficha para tu diario nocturno'}),
 el('p',{textContent:es.ficha?('Fecha y hora: '+es.ficha.fechaHora+'\nFase lunar: '+es.ficha.faseLunar+'\nEmoción: '+es.ficha.emocion+'\nTonos de aura: '+es.ficha.aura+'\nSímbolos: '+es.ficha.simbolos.join(', ')+'\nLectura resumida: '+es.ficha.lecturaResumida+'\nAcción consciente: '+es.ficha.accion):''}),
-el('div',{className:'acts'},btn('Guardar en mi diario e historial',()=>{
-if(!Array.isArray(db.suenos))db.suenos=[];
-const es2=r.estructura||{};
-const reg={id:'sueno-'+Date.now().toString(36),fecha:today(),titulo:r.titulo,texto:suenoEstado.texto,emocion:suenoEstado.emocion,emociones:r.emociones,repetido:suenoEstado.repetido,contexto:suenoEstado.contexto,simbolos:(r.lex||[]).map(e=>e[1]),umbral:es2.umbral,arcano:es2.arcano,ficha:es2.ficha};
-db.suenos.push(reg);
-db.diario.push({id:reg.id,desc:'Sueño: '+r.titulo,tipo:'Sueño',fecha:reg.fecha,notas:suenoEstado.texto+'\n'+(es2.ficha?('Ficha nocturna — '+es2.ficha.fechaHora+' · '+es2.ficha.faseLunar+' · Emoción: '+es2.ficha.emocion+' · Aura: '+es2.ficha.aura+'\nSímbolos: '+es2.ficha.simbolos.join(', ')+'\n'+es2.ficha.lecturaResumida+'\nAcción consciente: '+es2.ficha.accion):r.sintesis+'\n'+r.conclusion)});
-save();alert('Guardado en tu diario y en el historial de sueños.');render()},'pri'))))}
+el('div',{className:'acts'},btnGuardar,
+btn('Interpretar otro sueño',()=>{suenoEstado.texto='';suenoEstado.emocion='';suenoEstado.contexto='';suenoEstado.repetido='No';suenoEstado.resultado=null;suenoEstado.guardado=false;render();scrollA('suenoTexto',true)}))))}
 const hist=Array.isArray(db.suenos)?[...db.suenos].reverse().slice(0,10):[];
 const recHist=recurrenciasSueno([],[]);
-out.push(card(h3('Historial de sueños'),hist.length?el('p',{textContent:hist.map(x=>String(x.fecha||'').split('-').reverse().join('/')+' · '+x.titulo+(x.umbral?' · '+x.umbral:'')).join('\n')}):el('p',{textContent:'Tus sueños interpretados y guardados aparecerán aquí.'}),
-hist.length?el('p',{textContent:'Recurrencias detectadas: '+((recHist.topSim.length||recHist.topEmo.length)?[...recHist.topSim,...recHist.topEmo].join(' · '):'aún ningún símbolo o emoción se repite dos veces; sigo vigilando tu tejido onírico.')}):''));
+const selHist=hist.find(x=>x.id===suenoEstado.histId)||null;
+const histCard=el('div',{className:'card',id:'historialSuenos'},h3('Historial de sueños'));
+if(hist.length){
+histCard.append(el('p',{textContent:'Toca un sueño guardado para ver su ficha completa.'}),
+el('div',{className:'acts'},...hist.map(x=>btn(String(x.fecha||'').split('-').reverse().join('/')+' · '+x.titulo,()=>{suenoEstado.histId=x.id;render();scrollA('detalleHistorialSueno')},selHist&&selHist.id===x.id?'pri':''))),
+el('p',{textContent:'Recurrencias detectadas: '+((recHist.topSim.length||recHist.topEmo.length)?[...recHist.topSim,...recHist.topEmo].join(' · '):'aún ningún símbolo o emoción se repite dos veces; sigo vigilando tu tejido onírico.')}));
+if(selHist){const f=selHist.ficha||{};
+histCard.append(el('div',{className:'card',id:'detalleHistorialSueno'},h3(selHist.titulo||'Sueño guardado'),
+el('p',{textContent:'Fecha: '+String(selHist.fecha||'').split('-').reverse().join('/')+(selHist.umbral?' · '+selHist.umbral:'')+(selHist.arcano?' · '+selHist.arcano:'')}),
+selHist.texto?el('b',{textContent:'Tu relato'}):'',selHist.texto?el('p',{textContent:selHist.texto}):'',
+selHist.emocion?el('p',{textContent:'Emoción: '+selHist.emocion}):'',
+(selHist.simbolos&&selHist.simbolos.length)?el('p',{textContent:'Símbolos: '+selHist.simbolos.join(', ')}):'',
+f.faseLunar?el('p',{textContent:'Fase lunar: '+f.faseLunar+'\nTonos de aura: '+(f.aura||'')+'\nLectura resumida: '+(f.lecturaResumida||'')+'\nAcción consciente: '+(f.accion||'')}):'',
+el('div',{className:'acts'},
+btn('Volver a interpretar este sueño',()=>{suenoEstado.texto=selHist.texto||'';suenoEstado.emocion=selHist.emocion||'';suenoEstado.contexto=selHist.contexto||'';suenoEstado.repetido=selHist.repetido||'No';suenoEstado.resultado=null;suenoEstado.guardado=false;render();scrollA('suenoTexto',true)},'pri'),
+btn('Eliminar del historial',()=>{if(!confirm('¿Eliminar este sueño del historial?'))return;db.suenos=(db.suenos||[]).filter(x=>x.id!==selHist.id);suenoEstado.histId=null;save();render();scrollA('historialSuenos')}),
+btn('Cerrar',()=>{suenoEstado.histId=null;render();scrollA('historialSuenos')}))))}
+}else histCard.append(el('p',{textContent:'Tus sueños interpretados y guardados aparecerán aquí.'}));
+out.push(histCard);
 const catsG=['Todas',...new Set(GRIMORIO_SUENOS.map(g=>g[2]))];
-const buscaG=el('input',{value:grimorioEstado.busca,placeholder:'Buscar símbolo: serpiente, agua, puerta…',oninput:()=>{grimorioEstado.busca=buscaG.value;render()}});
-const listaG=GRIMORIO_SUENOS.filter(g=>(grimorioEstado.cat==='Todas'||g[2]===grimorioEstado.cat)&&(!grimorioEstado.busca||normSueno(g[1]+' '+g[0]+' '+g[3]).includes(normSueno(grimorioEstado.busca))));
-out.push(card(h3('Gran Grimorio de los Sueños · '+GRIMORIO_SUENOS.length+' símbolos'),
-el('p',{textContent:'Diccionario onírico por categorías. Toca un símbolo para ver su lectura; también alimenta la interpretación de tu relato.'}),
+const listaDiv=el('div',{className:'acts'});
+const cuentaP=el('p',{textContent:''});
+const catsDiv=el('div',{className:'acts'});
+fichaDiv=el('div',{});
+const pintarLista=()=>{
+const q=normSueno(grimorioEstado.busca||'').trim();
+const listaG=GRIMORIO_SUENOS.filter(g=>(grimorioEstado.cat==='Todas'||g[2]===grimorioEstado.cat)&&(!q||normSueno(g[1]+' '+g[0]+' '+g[2]+' '+g[3]).includes(q)));
+listaDiv.replaceChildren(...(listaG.length?listaG.slice(0,80).map(g=>btn(g[1],()=>abrirSimbolo(g),grimorioEstado.ficha&&grimorioEstado.ficha[1]===g[1]?'pri':'')):[btn('Ver todos los símbolos',()=>{grimorioEstado.busca='';grimorioEstado.cat='Todas';buscaG.value='';pintarCats();pintarLista()})]));
+cuentaP.textContent=listaG.length?(listaG.length>80?'Mostrando 80 de '+listaG.length+': busca o elige categoría.':listaG.length+' símbolos en esta vista. Toca uno para ver su significado.'):'Sin resultados para esa búsqueda. Toca «Ver todos los símbolos».'};
+const pintarCats=()=>{catsDiv.replaceChildren(...catsG.map(c=>btn(c,()=>{grimorioEstado.cat=c;pintarCats();pintarLista()},grimorioEstado.cat===c?'pri':'')))};
+const buscaG=el('input',{value:grimorioEstado.busca,placeholder:'Buscar símbolo: serpiente, agua, puerta…',oninput:()=>{grimorioEstado.busca=buscaG.value;if(buscaG.value.trim()&&grimorioEstado.cat!=='Todas'){grimorioEstado.cat='Todas';pintarCats()}pintarLista()}});
+pintarCats();pintarLista();
+if(grimorioEstado.ficha)fichaDiv.append(fichaSimbolo(grimorioEstado.ficha));
+out.push(el('div',{className:'card',id:'bibliotecaSuenos'},h3('Gran Grimorio de los Sueños · '+GRIMORIO_SUENOS.length+' símbolos'),
+el('p',{textContent:'Diccionario onírico por categorías. Toca un símbolo para ver su significado, su variación y su pregunta; también alimenta la interpretación de tu relato.'}),
 buscaG,
-el('div',{className:'acts'},...catsG.map(c=>btn(c,()=>{grimorioEstado.cat=c;render()},grimorioEstado.cat===c?'pri':''))),
-el('div',{className:'acts'},...listaG.slice(0,80).map(g=>btn(g[1],()=>{grimorioEstado.ficha=g;render()}))),
-listaG.length>80?el('p',{textContent:'Y '+(listaG.length-80)+' más: busca o elige categoría.'}):el('p',{textContent:listaG.length?listaG.length+' símbolos en esta vista.':'Sin resultados: prueba otra palabra.'})));
+el('div',{className:'acts'},btn('Limpiar búsqueda',()=>{grimorioEstado.busca='';buscaG.value='';pintarLista();buscaG.focus()})),
+catsDiv,listaDiv,cuentaP,fichaDiv));
+const umbrales=[['Sueños Ordinarios','El sueño ordinario'],['Sueños Lúcidos','El sueño lúcido'],['Sueños Premonitorios','El sueño premonitorio'],['Sueños de Visita','El sueño de visita'],['Pesadillas','La pesadilla']];
 out.push(card(h3('Experiencias oníricas'),
-el('p',{textContent:'El grimorio ordena la noche en cinco umbrales: Sueños Ordinarios, Sueños Lúcidos, Sueños Premonitorios, Sueños de Visita y Pesadillas, de sombra interna o de intrusión. Cada relato se clasifica en su umbral y se lee con sus símbolos.'})));
+el('p',{textContent:'El grimorio ordena la noche en cinco umbrales. Toca cada uno para ver su lectura; cada relato se clasifica en su umbral y se lee con sus símbolos.'}),
+el('div',{className:'acts'},...umbrales.map(([etiqueta,nombre])=>btn(etiqueta,()=>{const g=GRIMORIO_SUENOS.find(x=>x[1]===nombre);if(g)abrirSimbolo(g)})))));
 return out}
 
 function render(){window.__temaSesion=temaValido(window.__temaSesion||(typeof db!=='undefined'&&db&&db.tema));document.documentElement.dataset.t=window.__temaSesion;
