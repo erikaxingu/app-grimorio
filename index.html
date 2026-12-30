@@ -5020,11 +5020,16 @@ let fichaDiv;
 const abrirSimbolo=g=>{grimorioEstado.ficha=g;if(fichaDiv){fichaDiv.replaceChildren(fichaSimbolo(g));scrollA('fichaSimboloSueno')}};
 function fichaSimbolo(g){
 const hv=hierbaVelaSueno(g);
+const esExt=g[6]==='extension';
 return el('div',{className:'card',id:'fichaSimboloSueno'},
 h3(g[1]),
-el('p',{textContent:'Categoría: '+g[2]}),
-el('b',{textContent:'Significado en El Gran Grimorio de los Sueños'}),
+el('p',{textContent:'Categoría: '+g[2]+(esExt?' · Extensión interpretativa (no está en El Gran Grimorio de los Sueños; no es regla del grimorio)':'')}),
+el('b',{textContent:esExt?'Significado (extensión interpretativa)':'Significado en El Gran Grimorio de los Sueños'}),
 el('p',{textContent:g[3].charAt(0).toUpperCase()+g[3].slice(1)+'.'}),
+g[7]?el('b',{textContent:'Lectura psicológica y emocional'}):'',
+g[7]?el('p',{textContent:g[7].charAt(0).toUpperCase()+g[7].slice(1)+'.'}):'',
+g[8]?el('b',{textContent:'Lectura espiritual y tradicional'}):'',
+g[8]?el('p',{textContent:g[8].charAt(0).toUpperCase()+g[8].slice(1)+'.'}):'',
 el('b',{textContent:'Variación y sombra'}),
 el('p',{textContent:g[4].charAt(0).toUpperCase()+g[4].slice(1)+'.'}),
 el('b',{textContent:'Pregunta para ti'}),
@@ -5101,24 +5106,71 @@ btn('Eliminar del historial',()=>{if(!confirm('¿Eliminar este sueño del histor
 btn('Cerrar',()=>{suenoEstado.histId=null;render();scrollA('historialSuenos')}))))}
 }else histCard.append(el('p',{textContent:'Tus sueños interpretados y guardados aparecerán aquí.'}));
 out.push(histCard);
-const catsG=['Todas',...new Set(GRIMORIO_SUENOS.map(g=>g[2]))];
+const duplicadosCanon=new Set(['La serpiente','El perro','El gato','El pez','La mariposa','La araña','El lobo','La casa','La muerte','El embarazo / el bebé','La persecución','La caída','La Luna','La montaña','La tormenta']);
+const extensionBuscable=LEXICO_SUENOS.filter(e=>!duplicadosCanon.has(e[1])).map(e=>[e[0],e[1],e[2],e[3],e[7],e[8],'extension',e[4],e[6]]);
+const simbolosBuscables=[...GRIMORIO_SUENOS,...extensionBuscable];
+const catsG=['Todas',...new Set(GRIMORIO_SUENOS.map(g=>g[2])),'Extensión interpretativa'];
 const listaDiv=el('div',{className:'acts'});
 const cuentaP=el('p',{textContent:''});
 const catsDiv=el('div',{className:'acts'});
 fichaDiv=el('div',{});
+const tokensBusca=t=>normSueno(t).split(/[^a-zñ]+/).filter(Boolean);
+const parafraseSueno=palabra=>{
+suenoEstado.texto='Soñé con '+palabra.toLowerCase()+'. Lo que pasaba era: ';
+suenoEstado.resultado=null;suenoEstado.guardado=false;render();scrollA('suenoTexto',true)};
+const puntuaBusqueda=(g,consulta)=>{
+const q=normSueno(consulta||'').trim();if(!q)return 1;
+const nombre=normSueno(g[1]),claves=normSueno(g[0].replace(/\|/g,' ')),cat=normSueno(g[2]),signif=normSueno(g[3]);
+const vacias=new Set(['se','que','de','la','el','los','las','un','una','mi','con','en','a','al','del','su','me','te','sonar','sone','sueno']);
+let qt=tokensBusca(q).filter(t=>!vacias.has(t));if(!qt.length)qt=tokensBusca(q);
+const nombreT=tokensBusca(nombre),clavesT=tokensBusca(claves),catT=tokensBusca(cat);
+let puntos=0;
+if(nombre===q)puntos+=100;
+if(nombre.includes(q))puntos+=60;
+if(claves.includes(q))puntos+=50;
+for(const t of qt){
+const raizT=raizSueno(t);
+const enNombre=nombreT.some(x=>x===t||raizSueno(x)===raizT);
+const enClaves=clavesT.some(x=>x===t||raizSueno(x)===raizT);
+const enCat=catT.some(x=>x===t||raizSueno(x)===raizT);
+const enSignif=t.length>=4&&signif.includes(t);
+if(!enNombre&&!enClaves&&!enCat&&!enSignif)return 0;
+puntos+=enNombre?30:enClaves?24:enCat?10:4}
+return puntos};
+const resultadosBusqueda=()=>{
+const q=(grimorioEstado.busca||'').trim();
+return simbolosBuscables
+.filter(g=>grimorioEstado.cat==='Todas'||(grimorioEstado.cat==='Extensión interpretativa'?g[6]==='extension':(g[6]!=='extension'&&g[2]===grimorioEstado.cat)))
+.map(g=>({g,p:puntuaBusqueda(g,q)}))
+.filter(x=>x.p>0)
+.sort((a,b)=>b.p-a.p||((a.g[6]==='extension')-(b.g[6]==='extension'))||a.g[1].localeCompare(b.g[1],'es'))
+.map(x=>x.g)};
 const pintarLista=()=>{
-const q=normSueno(grimorioEstado.busca||'').trim();
-const listaG=GRIMORIO_SUENOS.filter(g=>(grimorioEstado.cat==='Todas'||g[2]===grimorioEstado.cat)&&(!q||normSueno(g[1]+' '+g[0]+' '+g[2]+' '+g[3]).includes(q)));
-listaDiv.replaceChildren(...(listaG.length?listaG.slice(0,80).map(g=>btn(g[1],()=>abrirSimbolo(g),grimorioEstado.ficha&&grimorioEstado.ficha[1]===g[1]?'pri':'')):[btn('Ver todos los símbolos',()=>{grimorioEstado.busca='';grimorioEstado.cat='Todas';buscaG.value='';pintarCats();pintarLista()})]));
-cuentaP.textContent=listaG.length?(listaG.length>80?'Mostrando 80 de '+listaG.length+': busca o elige categoría.':listaG.length+' símbolos en esta vista. Toca uno para ver su significado.'):'Sin resultados para esa búsqueda. Toca «Ver todos los símbolos».'};
-const pintarCats=()=>{catsDiv.replaceChildren(...catsG.map(c=>btn(c,()=>{grimorioEstado.cat=c;pintarCats();pintarLista()},grimorioEstado.cat===c?'pri':'')))};
-const buscaG=el('input',{value:grimorioEstado.busca,placeholder:'Buscar símbolo: serpiente, agua, puerta…',oninput:()=>{grimorioEstado.busca=buscaG.value;if(buscaG.value.trim()&&grimorioEstado.cat!=='Todas'){grimorioEstado.cat='Todas';pintarCats()}pintarLista()}});
+const q=(grimorioEstado.busca||'').trim();
+const listaG=resultadosBusqueda();
+if(listaG.length){
+listaDiv.replaceChildren(...listaG.slice(0,80).map(g=>btn(g[1]+(g[6]==='extension'?' (extensión)':''),()=>abrirSimbolo(g),grimorioEstado.ficha&&grimorioEstado.ficha[1]===g[1]?'pri':'')));
+cuentaP.textContent=q?('Encontré '+listaG.length+(listaG.length===1?' símbolo':' símbolos')+' para «'+q+'». Toca uno o pulsa Buscar para abrir su significado.'):(listaG.length>80?'Mostrando 80 de '+listaG.length+': busca o elige categoría.':listaG.length+' símbolos en esta vista. Toca uno para ver su significado.');
+}else{
+listaDiv.replaceChildren(
+btn('Interpretar un sueño con «'+q+'»',()=>parafraseSueno(q),'pri'),
+btn('Ver todos los símbolos',()=>{grimorioEstado.busca='';grimorioEstado.cat='Todas';buscaG.value='';pintarCats();pintarLista()}));
+cuentaP.textContent='«'+q+'» no está como símbolo en el grimorio ni en la extensión interpretativa. No te dejo sin salida: interpreta tu sueño con esa palabra y la lectura se construye desde tu relato.'}};
+const pintarCats=()=>{catsDiv.replaceChildren(...catsG.map(c=>btn(c,()=>{grimorioEstado.cat=c;grimorioEstado.busca='';if(typeof buscaG!=='undefined')buscaG.value='';pintarCats();pintarLista()},grimorioEstado.cat===c?'pri':'')))};
+const buscarSimbolo=()=>{
+const q=buscaG.value.trim();
+if(!q){alert('Escribe el símbolo que buscas, por ejemplo: uñas.');buscaG.focus();return}
+grimorioEstado.busca=q;grimorioEstado.cat='Todas';pintarCats();pintarLista();
+const res=resultadosBusqueda();
+if(res.length)abrirSimbolo(res[0]);
+else scrollA('bibliotecaSuenos')};
+const buscaG=el('input',{value:grimorioEstado.busca,placeholder:'Buscar símbolo: uñas, serpiente, agua, puerta…','aria-label':'Buscar símbolo',oninput:()=>{grimorioEstado.busca=buscaG.value;if(buscaG.value.trim()&&grimorioEstado.cat!=='Todas'){grimorioEstado.cat='Todas';pintarCats()}pintarLista()},onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();buscarSimbolo()}}});
 pintarCats();pintarLista();
 if(grimorioEstado.ficha)fichaDiv.append(fichaSimbolo(grimorioEstado.ficha));
-out.push(el('div',{className:'card',id:'bibliotecaSuenos'},h3('Gran Grimorio de los Sueños · '+GRIMORIO_SUENOS.length+' símbolos'),
-el('p',{textContent:'Diccionario onírico por categorías. Toca un símbolo para ver su significado, su variación y su pregunta; también alimenta la interpretación de tu relato.'}),
+out.push(el('div',{className:'card',id:'bibliotecaSuenos'},h3('Gran Grimorio de los Sueños · '+GRIMORIO_SUENOS.length+' símbolos + extensión interpretativa'),
+el('p',{textContent:'Diccionario onírico por categorías. Escribe un símbolo y pulsa Buscar: te llevo directo a su significado. Los símbolos marcados (extensión) no están en el documento y se leen como extensión interpretativa, no como regla del grimorio.'}),
 buscaG,
-el('div',{className:'acts'},btn('Limpiar búsqueda',()=>{grimorioEstado.busca='';buscaG.value='';pintarLista();buscaG.focus()})),
+el('div',{className:'acts'},btn('Buscar',buscarSimbolo,'pri'),btn('Limpiar búsqueda',()=>{grimorioEstado.busca='';buscaG.value='';pintarLista();buscaG.focus()})),
 catsDiv,listaDiv,cuentaP,fichaDiv));
 const umbrales=[['Sueños Ordinarios','El sueño ordinario'],['Sueños Lúcidos','El sueño lúcido'],['Sueños Premonitorios','El sueño premonitorio'],['Sueños de Visita','El sueño de visita'],['Pesadillas','La pesadilla']];
 out.push(card(h3('Experiencias oníricas'),
