@@ -1,4 +1,4 @@
-<!doctype html><html lang="es-MX" data-t="mistico-imperial"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Grimorio"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1D0F2B"><link rel="apple-touch-icon" sizes="512x512" href="icono-mi-grimorio.png"><link rel="icon" type="image/png" sizes="512x512" href="icono-mi-grimorio.png"><meta name="description" content="Lecturas, rituales, pócimas y tu aquelarre."><meta property="og:title" content="Mi Grimorio"><meta property="og:description" content="Lecturas, rituales, pócimas y tu aquelarre."><meta property="og:type" content="website"><meta property="og:url" content="https://app-grimorio.pages.dev/"><meta property="og:image" content="https://app-grimorio.pages.dev/og-luna.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mi Grimorio — luna dorada"><meta property="og:site_name" content="Mi Grimorio"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mi Grimorio"><meta name="twitter:description" content="Lecturas, rituales, pócimas y tu aquelarre."><meta name="twitter:image" content="https://app-grimorio.pages.dev/og-luna.png"><title>Mi Grimorio</title>
+<!doctype html><html lang="es-MX" data-t="mistico-imperial"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Grimorio"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1D0F2B"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="icon" type="image/png" sizes="192x192" href="icono-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icono-app.png"><meta name="description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:title" content="Mi Grimorio"><meta property="og:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta property="og:type" content="website"><meta property="og:url" content="https://app-grimorio.pages.dev/"><meta property="og:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mi Grimorio — libro de grimorio con luna dorada"><meta property="og:site_name" content="Mi Grimorio"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mi Grimorio"><meta name="twitter:description" content="Lecturas, rituales, pócimas y tu aquelarre"><meta name="twitter:image" content="https://app-grimorio.pages.dev/og-mi-grimorio.jpg?v=2"><title>Mi Grimorio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1D0F2B;--card:#2C1A40;--ink:#FBF3FF;--mut:#D9B5D8;--ac:#D8B98A;--ac2:#7A3E6D;--tinta1:#EBCFEF;--tinta2:#9A4B91;--tinta3:#4A2560;--oro:#D8B98A;--font:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--hfont:'Cinzel Decorative',Cinzel,Georgia,serif;color-scheme:dark}
@@ -31,7 +31,15 @@ h3{font-family:var(--hfont);font-weight:700;font-size:20px;line-height:1.4;lette
 .figVisual .posVisual{display:block;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);margin-bottom:5px}
 .figVisual svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 16px #0007)}
 .figVisual .girada{transform:rotate(180deg)}
-.cartaDiaVisual{max-width:170px;margin:10px auto}
+.cartaDiaVisual{max-width:190px;margin:10px auto}
+.cartaDiaKicker{letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-size:13px;font-weight:700;text-align:center;margin:0}
+.cartaDiaNombre{font-family:var(--hfont);text-align:center;font-size:24px;line-height:1.3;margin:8px 0 2px}
+.cartaDiaMeta{text-align:center;color:var(--mut);margin:0 0 8px;text-transform:capitalize}
+.cartaDiaSeccion{margin:12px 0}.cartaDiaSeccion b{color:var(--ac);display:block;margin-bottom:2px}
+.cartaDiaSeccion p{margin:0}.cartaDiaPregunta{font-style:italic}
+.historialCarta{border-top:1px solid color-mix(in srgb,var(--ac) 30%,transparent);padding:10px 0}
+.historialCarta summary{cursor:pointer;font-weight:700;line-height:1.45}
+.historialCarta .cartaDiaVisual{max-width:140px}
 .runaDiaVisual{max-width:130px;margin:8px auto}
 .tv .marco{stroke:#D9A94A;stroke-width:2.6}
 .tv .marcoIn{fill:none;stroke:#E8C87E;stroke-width:1.1;opacity:.9}
@@ -296,7 +304,7 @@ d.innerHTML='<svg viewBox="0 0 320 400" aria-hidden="true"><defs>'
 return d}
 function ultimaActividad(){
 try{
-const diario=(db.diario||[]).filter(r=>r&&r.desc).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
+const diario=(db.diario||[]).filter(r=>r&&r.desc&&!/^(dia|carta)-/.test(String(r.id||''))&&!String(r.desc).startsWith('Carta del día')&&r.desc!=='Mi día sincronizado').slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
 if(diario.length)return{modulo:'diario',texto:diario[0].desc,fecha:diario[0].fecha||''};
 const consultas=(db.consultas||[]).filter(r=>r&&r.desc).slice().sort((a,b)=>String(a.fecha||'').localeCompare(String(b.fecha||'')));
 if(consultas.length)return{modulo:'consultas',texto:'Consulta con '+consultas[0].desc,fecha:consultas[0].fecha||''};
@@ -454,7 +462,7 @@ const starter=()=>({grimorio:[
 {id:'r1',desc:'Intención de luna nueva',intencion:'Abundancia',luna:'Luna nueva',materiales:'Papel, pluma y una vela',notas:'Respira hondo, escribe tres intenciones en presente y léelas en voz alta. Anota una acción para cada una.'},
 {id:'r2',desc:'Soltar en luna menguante',intencion:'Limpieza',luna:'Menguante',materiales:'Papel y pluma',notas:'Escribe lo que quieres dejar ir, rompe el papel y deséchalo. Cierra con tres respiraciones.'},
 {id:'r3',desc:'Espejo de amor propio',intencion:'Amor propio',luna:'Cualquiera',materiales:'Un espejo',notas:'Mírate y di tres cosas que agradeces de ti.'}],
-altar:[],diario:[],consultas:[],trabajos:[],
+altar:[],diario:[],consultas:[],trabajos:[],cartaDia:null,
 saberes:[['Colores de velas','Blanca: claridad y calma\nRosa: cariño\nVerde: crecimiento\nDorada: abundancia\nNegra: cierre y protección\nMorada: intuición'],['Hierbas','Romero: protección y memoria\nLavanda: calma\nCanela: prosperidad\nRuda: resguardo\nAlbahaca: armonía'],['Cristales','Cuarzo blanco: claridad\nCuarzo rosa: amor propio\nAmatista: intuición\nCitrino: alegría\nTurmalina negra: protección'],['Días de la semana','Lunes: intuición\nMartes: valor\nMiércoles: comunicación\nJueves: expansión\nViernes: amor\nSábado: límites\nDomingo: éxito']].map((x,i)=>({id:'s'+i,desc:x[0],notas:x[1]}))});
 let db,locked=false,view='inicio';
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
@@ -512,14 +520,145 @@ function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),si
 const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
 const diasVenc=diasParaVencer();
 const bloqueAcceso=(activada&&diasVenc!==null&&diasVenc>365)?[el('p',{textContent:'👑 Tu acceso está activo'})]:(activada&&diasVenc!==null)?[el('p',{textContent:(diasVenc<0?'Tu acceso venció el ':'Tu acceso vence el ')+fechaVencimiento()+'. Renueva para no perder tu acceso: mensualidad de $49 o anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoMensualidad())]:[el('p',{textContent:'Activación de Mi Grimorio: $299 e incluye tu primer mes gratis. A partir del mes 2, la mensualidad es de $49. O paga la anualidad de $499 con inscripción gratis. Tras pagar, Las Brujas Erika o Melissa te confirman tu acceso.'}),el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad())];
-$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
+$('#d').replaceChildren(h3('Mi espacio'),el('div',{className:'acts'},btn('Tema',()=>{$('#d').close();$('#coloresBtn').click()}),btn('Historial de cartas del día',()=>abrirHistorialCartas()),btn('Cerrar sesión',()=>{$('#d').close();$('#salirBtn').click()})),...bloqueAcceso,bloqueNombre,el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
 btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'mi-grimorio-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
 el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;window.__temaSesion=theme.value;try{localStorage.setItem('grimorio_colores_appia',theme.value)}catch{}db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
 
-const cartaDeHoy=()=>{const n=[...today().replace(/-/g,'')].reduce((a,c)=>a*31+ +c,7)%22;const [name,text]=TAROT[n].split(':');return {name,text}};
-function ensureCarta(){const {name,text}=cartaDeHoy(),id='carta-'+today();
-if(!db.diario.some(r=>r.id===id)){db.diario.push({id,desc:'Carta del día: '+name,tipo:'Tarot',fecha:today(),notas:text});save()}}
-const historialCartas=()=>db.diario.filter(r=>String(r.id||'').startsWith('carta-')||String(r.desc||'').startsWith('Carta del día')).slice().sort((a,b)=>(refuerzoVencido(b)-refuerzoVencido(a))||(refuerzoProximo(b)-refuerzoProximo(a))||String(b.fecha||'').localeCompare(String(a.fecha||'')));
+// ===== Carta del Día automática: ciclo de 78 sin repetición, por usuaria =====
+const hashSemillaCarta=str=>{let h=2166136261;for(const c of String(str)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function rngCarta(semilla){let a=semilla>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function barajaCicloCarta(semilla,ciclo){
+ const rnd=rngCarta(hashSemillaCarta(semilla+'|ciclo|'+ciclo));
+ const orden=Array.from({length:78},(_,i)=>i);
+ for(let i=orden.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[orden[i],orden[j]]=[orden[j],orden[i]]}
+ const orientaciones=orden.map(()=>rnd()<0.32);
+ return {orden,orientaciones}}
+const diasEntreCarta=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+function asignacionCartaDia(semilla,inicio,fecha){
+ const offset=diasEntreCarta(inicio,fecha);
+ const ciclo=Math.floor(offset/78),pos=((offset%78)+78)%78;
+ const {orden,orientaciones}=barajaCicloCarta(semilla,ciclo);
+ return {ciclo,pos,idx:orden[pos],invertida:orientaciones[pos],orden,orientaciones}}
+const fechaLargaCarta=f=>new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const seccionFicha=(c,titulo)=>{if(!c.mayor||typeof BIBLIOTECA_MAYORES==='undefined')return '';
+ const f=BIBLIOTECA_MAYORES[c.num];if(!f)return '';
+ const sec=f[1].find(x=>x[0]===titulo);return sec?sec[1]:''};
+const arquetipoFicha=c=>{if(!c.mayor||typeof BIBLIOTECA_MAYORES==='undefined')return '';
+ const f=BIBLIOTECA_MAYORES[c.num];if(!f)return '';
+ const sec=f[1].find(x=>String(x[0]).startsWith('Arquetipo:'));return sec?sec[0].replace('Arquetipo: ',''):''};
+function interpretacionCartaDia(c,invertida,fecha){
+ const orientacion=invertida?'invertida':'derecha';
+ const fase=moon(fecha)[1];
+ const base=invertida?c.invertido:c.derecho;
+ let mensaje,significado,energia,favorece,evita,consejo,pregunta;
+ if(c.mayor){
+  const esencia=seccionFicha(c,'Esencia del arcano');
+  const segunOrientacion=seccionFicha(c,invertida?'Invertida':'Al derecho');
+  const sombra=seccionFicha(c,'La sombra del arcano');
+  mensaje=base+' Hoy, con la '+fase.toLowerCase()+' de fondo, '+c.nombre+' te pide mirar ese tema en concreto, no en abstracto: '+segunOrientacion;
+  significado=esencia;
+  energia=arquetipoFicha(c)+'. '+(invertida?'Su energía llega hacia adentro: primero se reconoce, después se actúa.':'Su energía está disponible hacia afuera: se nota en decisiones y gestos visibles.');
+  favorece=invertida?'Detenerte a nombrar lo que esta carta está mostrando antes de forzar un resultado. '+seccionFicha(c,'Consejo')
+   :'Actuar en la dirección de la carta mientras el día la sostiene. '+seccionFicha(c,'Consejo');
+  evita=sombra+' '+(invertida?'Evita también fingir que no pasa nada: la carta invertida no castiga, avisa dónde se está torciendo la energía.':'Evita convertir su fuerza en exceso o en prisa por demostrar algo.');
+  consejo=seccionFicha(c,'Consejo')+' Hazlo hoy en una acción pequeña y verificable, y anota en tu Diario qué cambió.';
+  pregunta=seccionFicha(c,'Pregunta para reflexionar');
+ }else{
+  const elementos={Bastos:'Fuego: impulso, deseo y movimiento',Copas:'Agua: emoción, vínculo e intuición',Espadas:'Aire: mente, palabra y decisión',Oros:'Tierra: cuerpo, dinero y lo práctico'};
+  const acciones={Bastos:'mueve el cuerpo o inicia esa tarea que vienes posponiendo, aunque sea por quince minutos',
+   Copas:'nombra lo que sientes ante la persona indicada o escríbelo sin corregirlo',
+   Espadas:'escribe la decisión en una frase clara y revisa los hechos antes de hablar',
+   Oros:'ordena un número, un pago o un rincón concreto de tu espacio'};
+  const cuidados={Bastos:'actuar por impulso o gastar tu energía en discusiones que no construyen',
+   Copas:'confundir intensidad emocional con una respuesta definitiva',
+   Espadas:'dar vueltas mentales sin verificar datos o decir en caliente lo que aún no decidiste',
+   Oros:'aferrarte a lo seguro por miedo o descuidar tu cuerpo por producir'};
+  mensaje=base+' En un día de '+fase.toLowerCase()+', esta carta baja el mensaje a lo cotidiano: lo que pase hoy en el terreno de '+c.palo.toLowerCase()+' merece tu atención antes que los grandes planes.';
+  significado=c.nombre+' combina el rango «'+c.rango+'» con el palo de '+c.palo+': '+(invertida?c.invertido:c.derecho)+' No es un arcano mayor que marque destino; es una escena concreta de tu día que puedes observar y ajustar.';
+  energia=elementos[c.palo]+'. '+(invertida?'Invertida, esa energía se siente trabada, tardía o vuelta hacia adentro.':'Derecha, esa energía fluye y se puede usar hoy mismo.');
+  favorece=(invertida?'Revisar y destrabar antes de avanzar: ':'Aprovechar el impulso de la carta: ')+acciones[c.palo]+'.';
+  evita='Conviene evitar '+cuidados[c.palo]+(invertida?', sobre todo si intentas forzar que hoy se resuelva todo.':'.');
+  consejo='Consejo práctico: '+acciones[c.palo]+'. Después escribe una línea en tu Diario sobre lo que observaste; esa línea es tu evidencia, no la carta.';
+  pregunta='¿Dónde se está mostrando hoy '+c.nombre.toLowerCase()+' en mi vida, y qué parte de eso sí está en mis manos?';
+ }
+ return {mensaje,significado,energia,favorece,evita,consejo,pregunta,
+  texto:'Carta del día: '+c.nombre+' ('+orientacion+') · '+fechaLargaCarta(fecha)+
+  '\nMensaje central: '+mensaje+'\nSignificado simbólico: '+significado+
+  '\nEnergía: '+energia+'\nQué favorece: '+favorece+'\nQué conviene evitar: '+evita+
+  '\nConsejo práctico: '+consejo+'\nPregunta de reflexión: '+pregunta}}
+function ensureCartaDia(fecha=today()){
+ const duena=hashSemillaCarta((sessionUser&&(sessionUser.id||sessionUser.email))||'invitada').toString(36);
+ let st=db.cartaDia;
+ if(!st||st.v!==1||st.duena!==duena||!st.inicio||!st.historial||typeof st.historial!=='object'){
+  st=db.cartaDia={v:1,duena,inicio:fecha,ciclo:0,orden:[],orientaciones:[],historial:{}}}
+ if(st.historial[fecha])return st.historial[fecha];
+ const semilla=(sessionUser&&(sessionUser.id||sessionUser.email))||'invitada';
+ const asig=asignacionCartaDia(semilla,st.inicio,fecha);
+ st.ciclo=asig.ciclo;st.orden=asig.orden;st.orientaciones=asig.orientaciones;
+ const c=MAZO[asig.idx];
+ const interpretacion=interpretacionCartaDia(c,asig.invertida,fecha);
+ const registro={fecha,carta:asig.idx,nombre:c.nombre,invertida:asig.invertida,
+  orientacion:asig.invertida?'invertida':'derecha',ciclo:asig.ciclo,posicion:asig.pos+1,
+  interpretacion,texto:interpretacion.texto};
+ st.historial[fecha]=registro;
+ const id='carta-'+fecha,ex=db.diario.find(r=>r.id===id);
+ if(!ex)db.diario.push({id,desc:'Carta del día: '+c.nombre,tipo:'Tarot',fecha,notas:interpretacion.texto});
+ else{ex.desc='Carta del día: '+c.nombre;ex.notas=interpretacion.texto}
+ save();
+ return registro}
+const cartaDeHoy=()=>{const r=ensureCartaDia();return {name:r.nombre,text:r.interpretacion.mensaje,idx:r.carta,invertida:r.invertida,registro:r}};
+function ensureCarta(){return ensureCartaDia()}
+function registrosHistorialCartas(){
+ const mapa=new Map();
+ const hist=(db.cartaDia&&db.cartaDia.historial)||{};
+ Object.values(hist).forEach(r=>{if(r&&r.fecha)mapa.set(r.fecha,r)});
+ (db.diario||[]).filter(r=>String(r.id||'').startsWith('carta-')||String(r.desc||'').startsWith('Carta del día'))
+  .forEach(r=>{const fecha=r.fecha||String(r.id||'').slice(6);
+   if(fecha&&!mapa.has(fecha))mapa.set(fecha,{fecha,nombre:String(r.desc||'').replace('Carta del día: ',''),
+    orientacion:'',texto:r.notas||'',legado:true})});
+ return [...mapa.values()].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)))}
+function abrirHistorialCartas(){
+ ensureCartaDia();
+ const regs=registrosHistorialCartas(),d=$('#d');
+ const cuerpo=el('div',{});
+ cuerpo.append(h3('Historial de cartas del día'),
+  el('p',{className:'muted',textContent:'Cada día guarda su carta y la interpretación que recibiste. Ningún registro se sobrescribe.'}));
+ if(!regs.length)cuerpo.append(el('p',{textContent:'Todavía no hay cartas guardadas.'}));
+ regs.forEach(r=>{
+  const c=typeof r.carta==='number'?MAZO[r.carta]:MAZO.find(x=>x.nombre===r.nombre);
+  const det=el('details',{className:'historialCarta'});
+  det.append(el('summary',{textContent:fechaLargaCarta(r.fecha)+' · '+r.nombre+(r.orientacion?' · '+r.orientacion:'')}));
+  if(c)det.append(el('div',{className:'cartaDiaVisual'},cartaVisual({...c,invertida:!!r.invertida},'',true)));
+  if(r.interpretacion){
+   [['Mensaje central',r.interpretacion.mensaje],['Significado simbólico',r.interpretacion.significado],
+    ['Energía',r.interpretacion.energia],['Qué favorece',r.interpretacion.favorece],
+    ['Qué conviene evitar',r.interpretacion.evita],['Consejo práctico',r.interpretacion.consejo],
+    ['Pregunta de reflexión',r.interpretacion.pregunta]]
+    .forEach(([t,txt])=>det.append(el('div',{className:'cartaDiaSeccion'},el('b',{textContent:t}),el('p',{textContent:txt}))));
+  }else if(r.texto)det.append(el('p',{textContent:r.texto}));
+  if(c&&c.mayor)det.append(btnFicha(c));
+  cuerpo.append(det)});
+ cuerpo.append(el('div',{className:'acts'},btn('Cerrar',()=>d.close())));
+ d.replaceChildren(cuerpo);d.scrollTop=0;if(!d.open)d.showModal()}
+function cartaDiaCard(){
+ const r=ensureCartaDia(),c=MAZO[r.carta],i=r.interpretacion;
+ const fig=cartaVisual({...c,invertida:r.invertida},'',true);
+ if(c.mayor){fig.classList.add('tocable');fig.title='Ver ficha completa';fig.onclick=()=>abrirFichaArcano(c)}
+ const sec=(t,txt,cls='')=>el('div',{className:'cartaDiaSeccion '+cls},el('b',{textContent:t}),el('p',{textContent:txt}));
+ return el('div',{className:'card cartaDia'},
+  el('p',{className:'cartaDiaKicker',textContent:'☾ Carta del día'}),
+  el('div',{className:'cartaDiaVisual'},fig),
+  el('p',{className:'cartaDiaNombre',textContent:r.nombre}),
+  el('p',{className:'cartaDiaMeta',textContent:r.orientacion+' · '+fechaLargaCarta(r.fecha)}),
+  btnFicha(c),
+  sec('Mensaje central del día',i.mensaje),
+  sec('Significado simbólico',i.significado),
+  sec('Energía que representa',i.energia),
+  sec('Qué favorece',i.favorece),
+  sec('Qué conviene evitar',i.evita),
+  sec('Consejo práctico',i.consejo),
+  sec('Pregunta de reflexión',i.pregunta,'cartaDiaPregunta'),
+  el('div',{className:'acts'},btn('Ver historial de cartas',()=>abrirHistorialCartas())))}
 const RITUALES={
 'Luna nueva':['Atraer','Siembra de intenciones','Escribe 3 intenciones en presente, léelas en voz alta y anota una acción pequeña para cada una.'],
 'Creciente':['Atraer','Primer paso','Elige una intención y da hoy el primer paso concreto. Enciende una vela blanca 5 minutos mientras visualizas el resultado.'],
@@ -559,9 +698,10 @@ return card(el('b',{textContent:'📸 Foto de tu altar'}),
 db.fotoAltar?el('img',{className:'altarFoto',src:db.fotoAltar,alt:'Foto de tu altar'}):'\nSube una foto y queda guardada en tu respaldo.',
 el('label',{},db.fotoAltar?'Cambiar foto':'Subir foto',input),
 db.fotoAltar?el('div',{className:'acts'},btn('Quitar foto',()=>{if(confirm('¿Quitar la foto de tu altar?')){delete db.fotoAltar;save();render()}})):'')}
-function historialCard(){const h=historialCartas().slice(0,7);
+function historialCard(){ensureCartaDia();const h=registrosHistorialCartas().slice(0,7);
 return card(el('b',{textContent:'Historial de cartas del día'}),
-h.length?'\n'+h.map(r=>String(r.fecha||'').split('-').reverse().join('/')+' · '+r.desc.replace('Carta del día: ','')).join('\n'):'\nTu carta de hoy se guarda aquí automáticamente.')}
+h.length?'\n'+h.map(r=>String(r.fecha||'').split('-').reverse().join('/')+' · '+r.nombre+(r.orientacion?' · '+r.orientacion:'')).join('\n'):'\nTu carta de hoy se guarda aquí automáticamente.',
+el('div',{className:'acts'},btn('Ver historial completo',()=>abrirHistorialCartas())))}
 
 const DEIDADES=[
 {id:'lilith',nombre:'Lilith',sigilo:'Luna Negra',emoji:'🦉',quien:'Figura antigua asociada en la práctica moderna con la autonomía, los límites y la sombra personal.',rige:'Autonomía, deseo consciente, límites, trabajo de sombra y recuperación del poder personal.',simbolos:'Luna menguante, búho, serpiente y espejo.',colores:'Negro, rojo vino y dorado.',ofrendas:'Vela roja o negra, flores rojas, chocolate amargo y un espejo limpio.',dia:'Lunes o luna menguante, según tu práctica.',acercamiento:'Acércate con honestidad y límites claros: nombra lo que ya no aceptas y una acción concreta para sostenerlo.'},
@@ -649,7 +789,7 @@ function numerosSuerte(){const h=hashStr(today()+'|suerte|'+(db.signo||'')+'|'+(
 function datosDia(){const carta=cartaDeHoy(),horo=horoscopoDia(),personal=numeroPersonalDia(),camino=caminoVida(),universal=reducir(sumaDigitos(today())),suerte=numerosSuerte();
 return {carta,horo,personal,camino,universal,suerte}}
 function ensureDia(){ensureCarta();const d=datosDia(),id='dia-'+today();
-const notas='Carta del día: '+d.carta.name+' — '+d.carta.text+
+const notas='Carta del día: '+d.carta.name+' ('+(d.carta.invertida?'invertida':'derecha')+') — '+d.carta.text+
 (db.signo?'\nHoróscopo de '+db.signo+': '+d.horo:'\nHoróscopo: guarda tu signo en Mi espacio.')+
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
 '\nNúmero personal del día: '+d.personal+' — '+NUMERO[d.personal]+
@@ -658,13 +798,12 @@ const notas='Carta del día: '+d.carta.name+' — '+d.carta.text+
 const ex=db.diario.find(r=>r.id===id);
 if(!ex){db.diario.push({id,desc:'Mi día sincronizado',tipo:'Reflexión',fecha:today(),notas});save()}
 else if(ex.notas!==notas){ex.notas=notas;save()}}
-function diaCard(){const d=datosDia();const cartaDiaObj=MAZO.find(c=>c.nombre===d.carta.name)||{nombre:d.carta.name,mayor:true,num:17};const cartaDiaVisual=()=>{const fig=cartaVisual(cartaDiaObj,'Carta del día');fig.classList.add('tocable');fig.title='Ver ficha completa';fig.onclick=()=>abrirFichaArcano(cartaDiaObj);return el('div',{className:'cartaDiaVisual'},fig)};
+function diaCard(){const d=datosDia();
 if(!db.signo||!db.nacimiento){
 const signoSel=el('select',{},new Option('Elige tu signo',''),...SIGNOS.map(x=>new Option(x[0]+' · '+x[1],x[0])));
 signoSel.value=db.signo||'';
 const nac=el('input',{type:'date',value:db.nacimiento||''});
-return card(el('b',{textContent:'Tu día sincronizado'}),cartaDiaVisual(),btnFicha(cartaDiaObj),
-'\nCarta del día: '+d.carta.name+' — '+d.carta.text+
+return card(el('b',{textContent:'Tu día sincronizado'}),
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
 '\nNúmero del día: '+d.personal+' — '+NUMERO[d.personal]+
 '\nGuarda tu signo y nacimiento para ver tu horóscopo y tu camino de vida.',
@@ -673,14 +812,12 @@ el('div',{className:'acts'},btn('Guardar y ver mi día',()=>{
 db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);
 if(!db.signo||!db.nacimiento)return alert('Elige tu signo y tu fecha de nacimiento.');
 save();ensureDia();render()},'pri')))}
-return card(el('b',{textContent:'Tu día sincronizado'}),cartaDiaVisual(),btnFicha(cartaDiaObj),
-'\nCarta del día: '+d.carta.name+' — '+d.carta.text+
+return card(el('b',{textContent:'Tu día sincronizado'}),
 '\nHoróscopo de '+db.signo+': '+d.horo+
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
 '\nNúmero personal del día: '+d.personal+' — '+NUMERO[d.personal]+
 '\nCamino de vida: '+d.camino+' — '+NUMERO[d.camino]+
 '\n✓ Guardado en tu diario')}
-
 const INTENCIONES=['Protección','Limpieza','Amor propio','Abundancia','Luna llena','Luna nueva','Destierro / soltar','Armonía del hogar','Sueños','Gratitud'];
 const RITUALES_CLASICOS=[
 {id:'umbral',nombre:'Umbral protegido',intencion:'Protección',origen:'Tradición popular europea del hogar',cuando:'Sábado o luna menguante, al atardecer',luna:'Menguante',ig:'Protección',materiales:'Sal de grano, una ramita de romero y un vaso de agua',pasos:['Barre la entrada de adentro hacia afuera, imaginando que sale lo pesado.','Pon una línea fina de sal bajo el tapete o junto a la puerta.','Coloca el romero cerca de la entrada y di en voz alta qué energía sí es bienvenida en tu casa.'],cierre:'Agradece a tu hogar, tira el agua en la tierra o el drenaje y sacude las manos.',seguridad:'No dejes sal donde la alcancen mascotas o niños; retírala a los pocos días.'},
@@ -764,7 +901,7 @@ const ev=eventosLuna().slice(0,2).map(e=>e.titulo.replace(' · Mi Grimorio','')+
 const lineas=[...cons,...trab,...ev];
 return el('div',{className:'card recordatorios'},el('b',{textContent:'Lo que viene'}),'\n'+(lineas.length?lineas.join('\n'):'Nada próximo por ahora. Tu cielo está tranquilo.'))}
 function inicioView(){ensureDia();const aviso=avisoVencimientoCard();
-return [...(aviso?[aviso]:[]),portadaCard(),cieloCard(),diaCard(),recordatoriosCard(),historialCard()]}
+return [...(aviso?[aviso]:[]),portadaCard(),cartaDiaCard(),cieloCard(),diaCard(),recordatoriosCard(),historialCard()]}
 function calendarioView(){ensureDia();const m=moon(today());
 const [y,mo]=cm.split('-').map(Number),first=(new Date(y,mo-1,1).getDay()+6)%7,len=new Date(y,mo,0).getDate();
 const move=k=>{cm=iso(new Date(y,mo-1+k,1)).slice(0,7);sel=cm+'-01';render()};
@@ -911,7 +1048,7 @@ const proxLuna=eventosLuna().find(e=>e.titulo.includes('Luna llena'));
 out.push(card(el('b',{textContent:'✨ Compartir con tu aquelarre'}),
 el('label',{},'Qué quieres compartir',tipoSel),el('label',{},'Texto',textoIn),
 el('div',{className:'acts'},
-btn('🃏 Mi carta del día',()=>{const c=cartaDeHoy();tipoSel.value='carta';textoIn.value='Mi carta del día: '+c.name+' — '+c.text}),
+btn('🃏 Mi carta del día',()=>{const c=cartaDeHoy();tipoSel.value='carta';textoIn.value='Mi carta del día: '+c.name+' ('+(c.invertida?'invertida':'derecha')+') — '+c.text}),
 btn('🌕 Aviso de luna',()=>{tipoSel.value='luna';textoIn.value=proxLuna?'Luna llena el '+proxLuna.fecha.split('-').reverse().join('/')+'. ¿La celebramos juntas?':'Revisen la luna de hoy en Mi Grimorio.'}),
 btn('🔥 Ritual juntas',()=>{tipoSel.value='ritual';const r=RITUALES[moon(today())[1]];textoIn.value=r?'Ritual juntas: '+r[1]+'\n'+r[2]+'\n¿Quién se suma? Marquen «Lo hice» al terminar.':'Ritual juntas: ¿quién se suma? Marquen «Lo hice» al terminar.'}),
 btn('Publicar en el muro',()=>{
@@ -2759,9 +2896,8 @@ const instalada=()=>window.matchMedia('(display-mode: standalone)').matches||win
 const visto=()=>{try{return !!localStorage.getItem(K)}catch{return false}};
 const marcar=()=>{try{localStorage.setItem(K,'1')}catch{}btn.hidden=true};
 // Manifest dinámico (blob) con icono generado, para que abra como app donde el navegador lo permita
-try{const icono='icono-mi-grimorio.png';
-['icon','apple-touch-icon','shortcut icon'].forEach(rel=>{let l=document.querySelector('link[rel="'+rel+'"]');if(!l){l=document.createElement('link');l.rel=rel;document.head.append(l)}l.type='image/png';l.href=icono});
-const man={name:'Mi Grimorio',short_name:'Mi Grimorio',lang:'es-MX',start_url:location.pathname,scope:location.pathname.replace(/[^/]*$/,''),display:'standalone',orientation:'portrait',background_color:'#1c0c27',theme_color:'#171126',icons:[{src:icono,sizes:'314x314',type:'image/png',purpose:'any'}]};
+try{const icono='icono-app.png';
+const man={name:'Mi Grimorio',short_name:'Mi Grimorio',lang:'es-MX',start_url:location.pathname,scope:location.pathname.replace(/[^/]*$/,''),display:'standalone',orientation:'portrait',background_color:'#1c0c27',theme_color:'#171126',icons:[{src:'icono-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:icono,sizes:'512x512',type:'image/png',purpose:'any'}]};
 const link=document.createElement('link');link.rel='manifest';
 link.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
 document.head.append(link)}catch{}
