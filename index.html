@@ -10,7 +10,7 @@ nav button{font-size:11.5px;padding:8px 2px}nav span{display:block;font-size:22p
 input,select,textarea{display:block;width:100%}label{display:block;margin:10px 0}.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
 .big{font-size:42px;text-align:center}.acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;white-space:normal}.btn{text-decoration:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{padding:4px 0;font-size:13px;min-height:48px}
-h3{font-family:var(--hfont);color:var(--ac)}dialog{width:min(500px,94vw);background:var(--bg);color:var(--ink);border:1px solid var(--ac);border-radius:20px}dialog::backdrop{background:#000a}
+h3{font-family:var(--hfont);color:var(--ac)}dialog{width:min(500px,94vw);max-height:92dvh;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--ac);border-radius:20px;padding:18px}dialog::backdrop{background:#000a}dialog .cerrarX{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;min-height:44px;border-radius:50%;font-size:18px;line-height:1;padding:0;margin:-6px -6px 8px 8px}dialog h3{padding-right:52px}
 .sw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-3px;border:1px solid #0003}#coloresBar{max-width:560px;margin:auto;padding:4px 12px 0;text-align:right;display:flex;gap:8px;justify-content:flex-end}.sync{max-width:560px;margin:6px auto 0;padding:0 12px;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px}[hidden]{display:none!important}.auth{max-width:440px;margin:24px auto}.auth .msg{font-size:13.5px;color:var(--mut);min-height:20px}.altarFoto{width:100%;border-radius:14px;display:block;margin:8px 0}footer{text-align:center;color:var(--mut);font-size:12px;padding:24px 16px 80px}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="coloresBtn">🎨 Colores</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.<br>Hecho por AppIA</footer><dialog id="d"></dialog>
@@ -84,7 +84,7 @@ function settings(){const name=el('input',{value:db.nombre||'',maxLength:30}),si
 const file=el('input',{type:'file',accept:'.json',onchange:async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos tus datos. ¿Continuar?')){db=o;locked=false;save();$('#d').close();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}});
 $('#d').replaceChildren(h3('Mi espacio'),el('label',{},'Tu nombre de bruja',name),el('label',{},'Tu signo',signoSel),el('label',{},'Fecha de nacimiento',nac),el('label',{},'Tema',theme),el('label',{},'Hemisferio',sur),
 btn('Descargar respaldo',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'mi-grimorio-'+today()+'.json'}).click()),el('label',{},'Restaurar respaldo',file),
-btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'));$('#d').showModal()}
+el('div',{className:'acts'},btn('Guardar',()=>{db.nombre=name.value.trim();db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);db.tema=theme.value;db.sur=!!sur.value;save();ensureDia();$('#d').close();render()},'pri'),btn('Cancelar',()=>$('#d').close())));$('#d').showModal()}
 
 const cartaDeHoy=()=>{const n=[...today().replace(/-/g,'')].reduce((a,c)=>a*31+ +c,7)%22;const [name,text]=TAROT[n].split(':');return {name,text}};
 function ensureCarta(){const {name,text}=cartaDeHoy(),id='carta-'+today();
@@ -291,4 +291,11 @@ b.onclick=()=>{aplicar(v);d.close()};lista.append(b)});
 const nota=document.createElement('p');nota.textContent='Identidad AppIA: Eben, Butter Yellow, Vieux Rose, Orange Feu y Blue Klein · Poppins.';
 const cerrar=document.createElement('button');cerrar.type='button';cerrar.textContent='Cerrar';cerrar.onclick=()=>d.close();
 d.replaceChildren(h,lista,nota,cerrar);d.showModal()};})();
+</script><script>
+(()=>{const d=document.querySelector('#d');if(!d)return;
+const ponerX=()=>{if(d.querySelector('.cerrarX'))return;const x=document.createElement('button');x.type='button';x.className='cerrarX';x.textContent='✕';x.setAttribute('aria-label','Cerrar');x.onclick=e=>{e.preventDefault();d.close()};d.prepend(x)};
+new MutationObserver(ponerX).observe(d,{childList:true});
+d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.open)d.close()});
+})();
 </script></body></html>
