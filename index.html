@@ -34,15 +34,28 @@ h3{font-family:var(--hfont);font-weight:700;font-size:20px;line-height:1.4;lette
 .figVisual .girada{transform:rotate(180deg)}
 .cartaDiaVisual{max-width:170px;margin:10px auto}
 .runaDiaVisual{max-width:130px;margin:8px auto}
-.tv .marco{fill:#2A2145;stroke:#E2C487;stroke-width:2.4}
-.tv .marcoIn{fill:none;stroke:#F98093;stroke-width:1.2;opacity:.75}
-.tv .l{stroke:#E2C487;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tv .b{stroke:#F98093;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tv .p{stroke:#A9C29A;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tv .f{fill:#F2C14E;stroke:none}
-.tv .fb2{fill:#F98093;stroke:none}
-.tv .fp2{fill:#A9C29A;stroke:none}
-.tv text{fill:#FFF3D6;font-family:'Cinzel Decorative',Georgia,serif;font-weight:700}
+.tv .marco{stroke:#D9A94A;stroke-width:2.6}
+.tv .marcoIn{fill:none;stroke:#E8C87E;stroke-width:1.1;opacity:.9}
+.tv .marcoIn2{fill:none;stroke:#B98A2F;stroke-width:.6;opacity:.65}
+.tv .ln{stroke:#E8C87E;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tv .lnf{stroke:#D9A94A;stroke-width:1.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tv .lnr{stroke:#E88BB0;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tv .lnv{stroke:#8FAE7E;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tv .lnc{stroke:#FFF3D6;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tv .lno{stroke:#3A2410;stroke-width:1.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tv .oroS{fill:#E9BE62}.tv .oroC{fill:#F7DE9B}.tv .oroO{fill:#B9822E}
+.tv .rosaS{fill:#C94F7C}.tv .rosaC{fill:#EE9DBE}.tv .rosaO{fill:#7E2148}
+.tv .amaS{fill:#8B5FC7}.tv .amaC{fill:#C4A3EC}.tv .amaO{fill:#4B2A7A}
+.tv .piel{fill:#EFC39E}.tv .pielS{fill:#D99E73}
+.tv .pelo{fill:#2B1740}.tv .peloC{fill:#4A2A63}
+.tv .verde{fill:#4E7A4A}.tv .verdeC{fill:#86AC72}
+.tv .crema{fill:#FFF3D6}.tv .plata{fill:#D8DCEC}.tv .plataO{fill:#8E97B8}
+.tv .fuego{fill:#F2994A}.tv .fuegoC{fill:#FBD38D}
+.tv .agua{fill:#7FB3D9}.tv .nube{fill:#6B4A9E}.tv .nubeC{fill:#9A76C9}
+.tv .osc{fill:#1D0F30}.tv .vest{fill:#5C2A63}.tv .vest2{fill:#7E2A4A}
+.tv text{fill:#F2D492;font-family:'Cinzel Decorative',Cinzel,Georgia,serif;font-weight:700}
+.tv .numTxt{letter-spacing:.14em}
+.tv .nomTxt{letter-spacing:.05em}
 .piedraRuna{fill:#3A2D55;stroke:#E2C487;stroke-width:2.4}
 .piedraRunaIn{fill:none;stroke:#A9C29A;stroke-width:1.2;opacity:.65}
 .glifoRuna{stroke:#F2C14E;stroke-width:4.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -157,6 +170,17 @@ header{position:relative}
 .modBola{position:static;width:auto;min-height:94px;border-radius:20px;font-size:13px;transform:scale(.85)}
 .portal.abierto .modBola{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.humo,.neblina,.particulas i{animation:none}.portal.destella .destelloBola{animation:none}.esfera,.modBola,.menuCircular{transition:none}}
+.fichaArcano{white-space:normal;line-height:1.65;font-size:16.5px}
+.fichaArcano h3{text-align:center;font-size:24px;margin:10px 0 4px}
+.fichaArcano h4{font-family:var(--hfont);color:var(--ac);font-size:18px;margin:20px 0 6px}
+.fichaArcano p{margin:0 0 10px}
+.fichaArcano ul{margin:0 0 10px;padding-left:22px}
+.fichaArcano li{margin:0 0 6px}
+.fichaIntro{white-space:pre-line;text-align:center;color:var(--mut);font-size:13.5px;letter-spacing:.04em}
+.fichaFin{white-space:pre-line;margin-top:26px;border-top:1px solid color-mix(in srgb,var(--ac) 40%,transparent);padding-top:16px;color:var(--mut);font-size:14.5px}
+.fichaCarta{max-width:190px;margin:12px auto 4px}
+.fichaArquetipo{text-align:center;color:var(--mut);font-style:italic}
+.guiaCarta.tocable,.figVisual.tocable{cursor:pointer}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn">Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -483,12 +507,12 @@ const notas='Carta del día: '+d.carta.name+' — '+d.carta.text+
 const ex=db.diario.find(r=>r.id===id);
 if(!ex){db.diario.push({id,desc:'Mi día sincronizado',tipo:'Reflexión',fecha:today(),notas});save()}
 else if(ex.notas!==notas){ex.notas=notas;save()}}
-function diaCard(){const d=datosDia();const cartaDiaObj=MAZO.find(c=>c.nombre===d.carta.name)||{nombre:d.carta.name,mayor:true,num:17};const cartaDiaVisual=()=>el('div',{className:'cartaDiaVisual'},cartaVisual(cartaDiaObj,'Carta del día'));
+function diaCard(){const d=datosDia();const cartaDiaObj=MAZO.find(c=>c.nombre===d.carta.name)||{nombre:d.carta.name,mayor:true,num:17};const cartaDiaVisual=()=>{const fig=cartaVisual(cartaDiaObj,'Carta del día');fig.classList.add('tocable');fig.title='Ver ficha completa';fig.onclick=()=>abrirFichaArcano(cartaDiaObj);return el('div',{className:'cartaDiaVisual'},fig)};
 if(!db.signo||!db.nacimiento){
 const signoSel=el('select',{},new Option('Elige tu signo',''),...SIGNOS.map(x=>new Option(x[0]+' · '+x[1],x[0])));
 signoSel.value=db.signo||'';
 const nac=el('input',{type:'date',value:db.nacimiento||''});
-return card(el('b',{textContent:'🔮 Tu día sincronizado'}),cartaDiaVisual(),
+return card(el('b',{textContent:'🔮 Tu día sincronizado'}),cartaDiaVisual(),btnFicha(cartaDiaObj),
 '\nCarta del día: '+d.carta.name+' — '+d.carta.text+
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
 '\nNúmero del día: '+d.personal+' — '+NUMERO[d.personal]+
@@ -498,7 +522,7 @@ el('div',{className:'acts'},btn('Guardar y ver mi día',()=>{
 db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);
 if(!db.signo||!db.nacimiento)return alert('Elige tu signo y tu fecha de nacimiento.');
 save();ensureDia();render()},'pri')))}
-return card(el('b',{textContent:'🔮 Tu día sincronizado'}),cartaDiaVisual(),
+return card(el('b',{textContent:'🔮 Tu día sincronizado'}),cartaDiaVisual(),btnFicha(cartaDiaObj),
 '\nCarta del día: '+d.carta.name+' — '+d.carta.text+
 '\nHoróscopo de '+db.signo+': '+d.horo+
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
@@ -1001,6 +1025,489 @@ const MAZO=[...MAYORES.map((m,i)=>({nombre:m[0],derecho:m[1],invertido:m[2],si:m
 ...PALOS.flatMap(([palo,tema],pi)=>RANGOS.map(([rango,der,inv,si])=>({nombre:rango+' de '+palo,
 derecho:der+' en el terreno de '+tema+'.',invertido:inv+' en el terreno de '+tema+'.',
 si:Math.max(-1,Math.min(1,si+(pi===2?-1:0))),palo,rango})))];
+// ===== Biblioteca de tarot: los 22 arcanos mayores (texto de Erika, verbatim) =====
+const BIBLIO_INTRO='MI GRIMORIO\n\nBIBLIOTECA DE TAROT — LOS 22 ARCANOS MAYORES';
+const BIBLIO_FIN='FIN DEL BLOQUE 1\n\nMI GRIMORIO — 22 ARCANOS MAYORES\n\nTodas las interpretaciones deben presentarse como herramientas simbólicas de reflexión, no como predicciones infalibles ni sustitutos de decisiones profesionales.';
+const BIBLIOTECA_MAYORES=[
+["0. EL LOCO",[
+["Arquetipo: El viajero, el espíritu libre, el buscador de experiencias.",""],
+["Esencia del arcano",`El Loco representa el inicio de un viaje y la disposición a experimentar la vida sin tener todas las respuestas. Es el potencial antes de convertirse en realidad. Simboliza la libertad, la espontaneidad y la capacidad de abandonar las certezas para descubrir nuevas posibilidades.`],
+["Simbolismo",`* El precipicio: el límite entre lo conocido y lo desconocido.
+* El pequeño equipaje: las experiencias y recursos que llevamos.
+* El perro: instinto, compañía y advertencia.
+* La flor blanca: inocencia y pureza de intención.
+* El sol: vitalidad y apertura.
+* El número cero: potencial ilimitado.`],
+["Al derecho",`Estás frente a una oportunidad de comenzar desde un lugar diferente. Puede ser una nueva relación, una mudanza, un proyecto o una transformación personal. No necesitas tener todo resuelto para avanzar, pero sí reconocer que cada elección tiene consecuencias.`],
+["Invertida",`La libertad puede estar convirtiéndose en evasión. Puedes estar actuando impulsivamente, ignorando advertencias o evitando compromisos. También puede señalar miedo a comenzar, disfrazado de exceso de prudencia.`],
+["Amor y relaciones",`* Soltería: apertura a conocer personas diferentes y romper patrones anteriores.
+* Pareja: renovación, espontaneidad y necesidad de recuperar la individualidad.
+* Sombra: inmadurez afectiva, indisponibilidad emocional o temor al compromiso.
+* Consejo: permite que el vínculo crezca sin renunciar a tus límites.`],
+["Trabajo y dinero",`Favorece nuevos proyectos, cambios profesionales y emprendimientos. Es una invitación a explorar posibilidades, siempre que exista una evaluación mínima de riesgos. Invertida, advierte sobre decisiones económicas precipitadas o falta de planificación.`],
+["Vida personal",`Representa la oportunidad de abandonar una identidad que ya no te corresponde. Puedes estar descubriendo quién eres fuera de las expectativas ajenas.`],
+["La sombra del arcano",`¿Estás buscando libertad o intentando escapar de las consecuencias de tus decisiones?`],
+["Consejo",`Atrévete a comenzar, pero no confundas valentía con imprudencia.`],
+["Pregunta para reflexionar",`¿Qué harías si dejaras de necesitar garantías antes de dar el primer paso?`],
+["Afirmación",`Me permito comenzar de nuevo con libertad y responsabilidad.`]]],
+["I. EL MAGO",[
+["Arquetipo: El creador, el manifestador, el transformador.",""],
+["Esencia del arcano",`El Mago representa la capacidad de convertir una intención en una acción concreta. Es el dominio de los recursos personales, la comunicación, la habilidad y la voluntad. No habla solamente de tener potencial, sino de saber utilizarlo.`],
+["Simbolismo",`* La mesa: el espacio donde se materializan las ideas.
+* Los cuatro elementos: dominio de los recursos disponibles.
+* La mano hacia el cielo: inspiración.
+* La mano hacia la tierra: materialización.
+* El símbolo del infinito: potencial y continuidad.
+* Las flores: creatividad y crecimiento.`],
+["Al derecho",`Tienes herramientas, conocimientos o habilidades que quizá no estás utilizando completamente. Es momento de organizar tus recursos y actuar con intención. La oportunidad está relacionada con tu capacidad para tomar iniciativa.`],
+["Invertida",`Puede señalar manipulación, dispersión, promesas sin fundamento o talento desaprovechado. También advierte sobre personas que utilizan su capacidad de persuasión para obtener beneficios a costa de otros.`],
+["Amor y relaciones",`* Soltería: magnetismo, iniciativa y capacidad de comunicar lo que deseas.
+* Pareja: posibilidad de reconstruir la comunicación y crear proyectos compartidos.
+* Sombra: manipulación, seducción sin intención de compromiso o juegos de poder.
+* Consejo: observa si las acciones coinciden con las palabras.`],
+["Trabajo y dinero",`Favorece negociaciones, emprendimientos, presentaciones, ventas y proyectos que requieren iniciativa. Invertida, pide revisar promesas, contratos y la verdadera viabilidad de una propuesta.`],
+["Vida personal",`Representa recuperar la confianza en tus capacidades y dejar de esperar que otras personas te concedan permiso para avanzar.`],
+["La sombra del arcano",`¿Estás utilizando tus habilidades para construir algo o para controlar cómo te perciben los demás?`],
+["Consejo",`Deja de esperar el momento perfecto. Organiza tus recursos y comienza a utilizarlos.`],
+["Pregunta para reflexionar",`¿Qué capacidad tienes que todavía no estás poniendo al servicio de tu propia vida?`],
+["Afirmación",`Tengo recursos, voluntad y capacidad para transformar mis ideas en acciones.`]]],
+["II. LA SACERDOTISA",[
+["Arquetipo: La guardiana del conocimiento, la observadora, la intuición.",""],
+["Esencia del arcano",`La Sacerdotisa representa el conocimiento interior, la percepción silenciosa y aquello que todavía no ha sido revelado. No todo se resuelve mediante la acción. Algunas respuestas requieren observación, paciencia y disposición para escuchar lo que sucede debajo de la superficie.`],
+["Simbolismo",`* Las dos columnas: dualidad y equilibrio.
+* El velo: aquello que permanece oculto.
+* La luna: intuición y ciclos.
+* El libro: conocimiento reservado.
+* El agua: mundo emocional e inconsciente.
+* Su postura: receptividad y silencio.`],
+["Al derecho",`Hay información que necesitas observar antes de tomar una decisión. Tu percepción puede estar detectando contradicciones que todavía no has podido explicar. Es tiempo de investigar, escuchar y no precipitar conclusiones.`],
+["Invertida",`Puede señalar negación, desconexión de la intuición, secretos perjudiciales o información que se está ocultando. También advierte sobre confundir sospechas con certezas.`],
+["Amor y relaciones",`* Soltería: necesidad de comprender tus deseos antes de involucrarte.
+* Pareja: conversaciones pendientes, intimidad emocional y asuntos no expresados.
+* Sombra: silencios que se convierten en distancia, secretos o idealización.
+* Consejo: escucha, pero también pregunta directamente.`],
+["Trabajo y dinero",`Favorece la investigación, el estudio y la planificación discreta. No es recomendable tomar decisiones importantes sin revisar la información disponible.`],
+["Vida personal",`Invita a recuperar tu espacio interior, reconocer tus necesidades y distinguir entre tu propia voz y las expectativas de otras personas.`],
+["La sombra del arcano",`¿Estás guardando silencio porque estás escuchando tu sabiduría interior o porque tienes miedo de expresar lo que sabes?`],
+["Consejo",`No reveles todos tus planes, pero tampoco utilices el silencio para evitar conversaciones necesarias.`],
+["Pregunta para reflexionar",`¿Qué verdad estás percibiendo y todavía no te has permitido nombrar?`],
+["Afirmación",`Confío en mi capacidad de observar, comprender y discernir.`]]],
+["III. LA EMPERATRIZ",[
+["Arquetipo: La creadora, la madre simbólica, la abundancia.",""],
+["Esencia del arcano",`La Emperatriz representa la creación, la fertilidad en sentido amplio, el placer, la belleza y la capacidad de nutrir aquello que tiene potencial de crecer. Habla de recibir, disfrutar y reconocer el valor de lo que produces.`],
+["Simbolismo",`* La naturaleza: crecimiento y abundancia.
+* El trigo: cosecha y prosperidad.
+* El trono: seguridad y autoridad.
+* El escudo: identidad y protección.
+* El río: circulación de emociones.
+* Venus: amor, sensualidad y belleza.`],
+["Al derecho",`Es una etapa favorable para desarrollar proyectos, cuidar vínculos y disfrutar de los resultados de tu esfuerzo. La abundancia puede manifestarse como creatividad, relaciones nutritivas, bienestar material o confianza corporal.`],
+["Invertida",`Puede señalar agotamiento por cuidar a todo el mundo, dependencia de la validación, bloqueo creativo o dificultad para recibir. También advierte sobre excesos y falta de límites.`],
+["Amor y relaciones",`* Soltería: apertura al afecto y recuperación del placer de compartir.
+* Pareja: intimidad, ternura y construcción de una relación nutritiva.
+* Sombra: sobreprotección, dependencia o asumir el papel de cuidadora permanente.
+* Consejo: el amor no debe exigir que abandones tus propias necesidades.`],
+["Trabajo y dinero",`Favorece proyectos creativos, negocios relacionados con belleza, comunicación, bienestar y producción. Puede señalar crecimiento de algo que has cultivado durante tiempo.`],
+["Vida personal",`Invita a reconciliarte con tu cuerpo, reconocer tu valor y permitirte disfrutar sin sentir que debes justificar cada momento de placer.`],
+["La sombra del arcano",`¿Estás nutriendo tu vida o entregando toda tu energía para mantener la vida de los demás?`],
+["Consejo",`Cultiva aquello que te hace crecer, incluyendo tu propia persona.`],
+["Pregunta para reflexionar",`¿Qué necesitas comenzar a nutrir en ti con la misma dedicación que ofreces a los demás?`],
+["Afirmación",`Merezco recibir, crear, disfrutar y prosperar.`]]],
+["IV. EL EMPERADOR",[
+["Arquetipo: El soberano, el constructor, la autoridad.",""],
+["Esencia del arcano",`El Emperador representa estructura, estabilidad, responsabilidad y capacidad de establecer límites. Es la energía que convierte una idea en una organización sostenible. Su autoridad legítima nace de la coherencia, no de la imposición.`],
+["Simbolismo",`* El trono de piedra: estabilidad.
+* Los carneros: determinación.
+* La armadura: protección.
+* El cetro: autoridad.
+* Las montañas: desafíos y permanencia.
+* El color rojo: voluntad y acción.`],
+["Al derecho",`Es momento de organizar tu vida, establecer prioridades y asumir el liderazgo de tus decisiones. La carta favorece la disciplina, la planificación y la construcción de bases sólidas.`],
+["Invertida",`Puede señalar autoritarismo, rigidez, control excesivo o incapacidad para asumir responsabilidades. También puede representar una figura dominante que limita tu autonomía.`],
+["Amor y relaciones",`* Soltería: búsqueda de estabilidad y claridad sobre lo que quieres.
+* Pareja: necesidad de acuerdos, compromiso y límites saludables.
+* Sombra: control, frialdad emocional o relaciones basadas en jerarquías.
+* Consejo: la estabilidad no debe convertirse en dominación.`],
+["Trabajo y dinero",`Favorece liderazgo, administración, negociación y planificación financiera. Invertida, advierte sobre luchas de poder, estructuras inflexibles o mala gestión.`],
+["Vida personal",`Invita a construir disciplina y seguridad interna sin depender de la aprobación de figuras de autoridad.`],
+["La sombra del arcano",`¿Estás construyendo orden o intentando controlar aquello que te produce incertidumbre?`],
+["Consejo",`Establece límites claros y sostén tus decisiones con responsabilidad.`],
+["Pregunta para reflexionar",`¿En qué área de tu vida necesitas asumir el liderazgo que estás esperando de otra persona?`],
+["Afirmación",`Construyo mi estabilidad con disciplina, claridad y autonomía.`]]],
+["V. EL HIEROFANTE",[
+["Arquetipo: El maestro, el guardián de la tradición, el transmisor de conocimiento.",""],
+["Esencia del arcano",`El Hierofante representa los sistemas de creencias, la enseñanza, las instituciones y la transmisión de conocimientos. Habla de aquello que aprendemos de nuestra comunidad y de la relación entre tradición y pensamiento propio.`],
+["Simbolismo",`* Las columnas: estructura espiritual.
+* Las llaves: acceso al conocimiento.
+* La vestimenta ceremonial: autoridad institucional.
+* Los discípulos: transmisión de enseñanzas.
+* La mano elevada: bendición y enseñanza.
+* Los símbolos rituales: continuidad de una tradición.`],
+["Al derecho",`Puede señalar una etapa de aprendizaje, búsqueda de orientación o necesidad de establecer compromisos formales. Es una invitación a estudiar, encontrar mentores y comprender los valores que sostienen tus decisiones.`],
+["Invertida",`Puede revelar dogmatismo, rebeldía automática, creencias heredadas que ya no representan tus valores o instituciones que exigen obediencia sin reflexión.`],
+["Amor y relaciones",`* Soltería: búsqueda de compatibilidad de valores y compromiso.
+* Pareja: formalización, acuerdos y construcción de principios compartidos.
+* Sombra: permanecer en una relación por presión social o por miedo a romper expectativas.
+* Consejo: distingue entre compromiso elegido y obligación impuesta.`],
+["Trabajo y dinero",`Favorece estudios, certificaciones, instituciones y profesiones que requieren conocimiento estructurado. Invertida, cuestiona las reglas que limitan la innovación.`],
+["Vida personal",`Invita a revisar las creencias que heredaste y decidir cuáles quieres conservar.`],
+["La sombra del arcano",`¿Crees en algo porque lo has investigado o porque te enseñaron que cuestionarlo estaba mal?`],
+["Consejo",`Aprende de la tradición sin renunciar a tu capacidad de pensar.`],
+["Pregunta para reflexionar",`¿Qué creencia heredada está dirigiendo actualmente tus decisiones?`],
+["Afirmación",`Honro el conocimiento recibido y conservo mi libertad de discernimiento.`]]],
+["VI. LOS ENAMORADOS",[
+["Arquetipo: El amante, la elección, la integración.",""],
+["Esencia del arcano",`Los Enamorados representan la unión, la atracción y, sobre todo, la elección consciente. No hablan exclusivamente de romance: también muestran el momento en que debes decidir qué valores guiarán tu vida.`],
+["Simbolismo",`* Las figuras humanas: vínculo y dualidad.
+* El ángel: conciencia superior.
+* El árbol: crecimiento y conocimiento.
+* La serpiente: tentación y transformación.
+* La montaña: desafíos de la elección.
+* La desnudez: vulnerabilidad y autenticidad.`],
+["Al derecho",`Existe una decisión que requiere coherencia entre lo que deseas y lo que consideras correcto. Puede señalar una relación significativa, una alianza o una elección que definirá una nueva etapa.`],
+["Invertida",`Puede señalar indecisión, incompatibilidad, dependencia afectiva o decisiones que contradicen tus valores. También puede mostrar una relación en la que existe atracción, pero no un proyecto compartido.`],
+["Amor y relaciones",`* Soltería: conexión importante y oportunidad de elegir desde la autenticidad.
+* Pareja: compromiso, acuerdos y decisiones compartidas.
+* Sombra: triángulos, ambivalencia, dependencia o confundir química con compatibilidad.
+* Consejo: observa si existe reciprocidad, no solamente atracción.`],
+["Trabajo y dinero",`Puede representar alianzas, asociaciones y decisiones entre dos caminos. Es importante evaluar si los intereses y valores de las partes son compatibles.`],
+["Vida personal",`Invita a integrar deseos, valores y responsabilidades sin vivir dividida entre lo que quieres y lo que crees que deberías querer.`],
+["La sombra del arcano",`¿Estás eligiendo desde el amor o desde el miedo a perder una posibilidad?`],
+["Consejo",`Toda elección importante implica renunciar a otras posibilidades. Elige con conciencia.`],
+["Pregunta para reflexionar",`¿Qué decisión tomarías si dejaras de intentar complacer a todas las personas involucradas?`],
+["Afirmación",`Elijo relaciones y caminos coherentes con mis valores.`]]],
+["VII. EL CARRO",[
+["Arquetipo: El conquistador, el estratega, el vencedor.",""],
+["Esencia del arcano",`El Carro representa dirección, voluntad y capacidad para avanzar a pesar de las fuerzas contradictorias. No se trata solamente de moverse rápido, sino de conducir la propia energía hacia un objetivo.`],
+["Simbolismo",`* El vehículo: dirección vital.
+* Los dos animales: fuerzas opuestas.
+* La armadura: disciplina y protección.
+* La corona: aspiración y reconocimiento.
+* La ciudad: origen y entorno conocido.
+* El cielo: posibilidades futuras.`],
+["Al derecho",`Tienes la capacidad de avanzar, superar obstáculos y tomar las riendas de una situación. La carta favorece decisiones firmes, viajes y objetivos que requieren constancia.`],
+["Invertida",`Puede señalar falta de dirección, exceso de control, impaciencia o conflictos entre deseos incompatibles. También puede advertir sobre avanzar sin evaluar las consecuencias.`],
+["Amor y relaciones",`* Soltería: iniciativa para abrirte a nuevas experiencias.
+* Pareja: objetivos compartidos y necesidad de avanzar en la misma dirección.
+* Sombra: competir dentro de la relación o intentar imponer el propio ritmo.
+* Consejo: una relación no es una carrera que alguien deba ganar.`],
+["Trabajo y dinero",`Favorece metas profesionales, negociaciones, cambios y proyectos que exigen liderazgo. Invertida, advierte sobre decisiones apresuradas y falta de coordinación.`],
+["Vida personal",`Invita a recuperar el sentido de dirección y dejar de entregar a otras personas el control de tus decisiones.`],
+["La sombra del arcano",`¿Estás avanzando hacia algo que realmente deseas o simplemente necesitas demostrar que puedes ganar?`],
+["Consejo",`Define tu destino antes de acelerar.`],
+["Pregunta para reflexionar",`¿Qué dos fuerzas contradictorias necesitas aprender a dirigir?`],
+["Afirmación",`Conduzco mi vida con determinación y conciencia.`]]],
+["VIII. LA FUERZA",[
+["Arquetipo: La domadora, la valiente, el poder interior.",""],
+["Esencia del arcano",`La Fuerza representa el dominio de los impulsos mediante la conciencia, la paciencia y la compasión. Su poder no proviene de someter, sino de comprender y conducir la energía emocional.`],
+["Simbolismo",`* El león: instintos y pasiones.
+* La mujer: conciencia y autocontrol.
+* El símbolo del infinito: continuidad del poder interior.
+* Las flores: suavidad y armonía.
+* El paisaje: equilibrio entre naturaleza y voluntad.`],
+["Al derecho",`Estás desarrollando una capacidad de resistencia emocional que no necesita imponerse. Puedes afrontar situaciones difíciles sin perder tu dignidad ni actuar desde la reacción inmediata.`],
+["Invertida",`Puede señalar inseguridad, impulsividad, represión emocional o agotamiento por intentar ser fuerte todo el tiempo. También advierte sobre agresividad y falta de autocontrol.`],
+["Amor y relaciones",`* Soltería: recuperar la confianza y no aceptar vínculos por necesidad de validación.
+* Pareja: paciencia, respeto y capacidad para resolver conflictos.
+* Sombra: tolerar demasiado, intentar cambiar a otra persona o confundir resistencia con amor.
+* Consejo: la fortaleza también consiste en saber retirarse.`],
+["Trabajo y dinero",`Favorece la perseverancia, negociación y manejo de situaciones exigentes. Invertida, invita a revisar el agotamiento y la inseguridad ante los desafíos.`],
+["Vida personal",`Representa la reconciliación con tus emociones y el reconocimiento de que sentir miedo no significa ser débil.`],
+["La sombra del arcano",`¿Estás siendo fuerte porque tienes equilibrio o porque no te permites pedir ayuda?`],
+["Consejo",`No necesitas dominar todo lo que sientes. Necesitas aprender a escucharlo y dirigirlo.`],
+["Pregunta para reflexionar",`¿Qué emoción estás intentando controlar cuando en realidad necesitas comprenderla?`],
+["Afirmación",`Mi fortaleza nace de mi conciencia, mi paciencia y mi respeto propio.`]]],
+["IX. EL ERMITAÑO",[
+["Arquetipo: El sabio, el buscador, el observador interior.",""],
+["Esencia del arcano",`El Ermitaño representa la introspección, la búsqueda de sentido y la necesidad de apartarse temporalmente del ruido externo. Es el conocimiento que se obtiene al observar la propia experiencia.`],
+["Simbolismo",`* La lámpara: sabiduría interior.
+* El bastón: experiencia y apoyo.
+* La montaña: búsqueda y dificultad.
+* La capa: reserva y protección.
+* La soledad: espacio de reflexión.`],
+["Al derecho",`Necesitas tiempo para pensar, estudiar o comprender una situación desde otra perspectiva. La respuesta puede requerir distancia y silencio, no más opiniones externas.`],
+["Invertida",`Puede señalar aislamiento, miedo a la intimidad, soledad prolongada o rechazo de la ayuda disponible. También puede indicar que estás pensando tanto que has dejado de actuar.`],
+["Amor y relaciones",`* Soltería: etapa de autoconocimiento y revisión de patrones.
+* Pareja: necesidad de espacio personal y conversaciones profundas.
+* Sombra: distancia emocional, evasión o desconexión.
+* Consejo: pide espacio cuando lo necesites, pero comunica tus motivos.`],
+["Trabajo y dinero",`Favorece investigación, especialización, análisis y proyectos que requieren concentración. Invertida, advierte sobre estancamiento o exceso de aislamiento profesional.`],
+["Vida personal",`Invita a distinguir entre estar sola por elección y sentirte aislada por falta de conexión.`],
+["La sombra del arcano",`¿Estás buscando respuestas en tu interior o utilizando la soledad para evitar que alguien te conozca realmente?`],
+["Consejo",`Haz espacio para escucharte, pero no conviertas el retiro en una prisión.`],
+["Pregunta para reflexionar",`¿Qué has descubierto sobre ti cuando dejas de buscar aprobación externa?`],
+["Afirmación",`Encuentro claridad en mi interior y sabiduría en mi experiencia.`]]],
+["X. LA RUEDA DE LA FORTUNA",[
+["Arquetipo: El destino, el ciclo, el cambio.",""],
+["Esencia del arcano",`La Rueda de la Fortuna representa los ciclos de la existencia, los cambios inesperados y la relación entre circunstancias externas y decisiones personales. Recuerda que ninguna etapa permanece idéntica para siempre.`],
+["Simbolismo",`* La rueda: ciclos y movimiento.
+* Las figuras alrededor: transformación y aprendizaje.
+* Los símbolos de los elementos: orden universal.
+* Las criaturas aladas: conocimiento y perspectiva.
+* El centro: continuidad en medio del cambio.`],
+["Al derecho",`Se aproxima o está ocurriendo un cambio de circunstancias. Puede aparecer una oportunidad, una coincidencia significativa o el cierre de una etapa. La carta invita a adaptarte sin perder tu criterio.`],
+["Invertida",`Puede señalar resistencia al cambio, repetición de patrones o sensación de estar atrapada en circunstancias que no controlas. También invita a identificar qué decisiones sí están en tus manos.`],
+["Amor y relaciones",`* Soltería: cambios en tu vida afectiva y encuentros inesperados.
+* Pareja: transición de etapa y necesidad de adaptarse juntos.
+* Sombra: repetir relaciones con dinámicas similares.
+* Consejo: no confundas una coincidencia con una garantía de compatibilidad.`],
+["Trabajo y dinero",`Puede indicar cambios laborales, oportunidades inesperadas o variaciones económicas. Invertida, recomienda revisar decisiones que se repiten sin producir resultados diferentes.`],
+["Vida personal",`Representa la aceptación de que crecer implica atravesar etapas que no siempre puedes controlar.`],
+["La sombra del arcano",`¿Estás esperando que cambie tu suerte mientras repites las mismas decisiones?`],
+["Consejo",`Acepta lo que no puedes controlar y responsabilízate de aquello que sí puedes transformar.`],
+["Pregunta para reflexionar",`¿Qué ciclo de tu vida está pidiendo una respuesta diferente?`],
+["Afirmación",`Me adapto al cambio sin perder mi centro.`]]],
+["XI. LA JUSTICIA",[
+["Arquetipo: La jueza, la equilibradora, la responsable.",""],
+["Esencia del arcano",`La Justicia representa verdad, equilibrio, responsabilidad y consecuencias. Invita a observar una situación sin distorsionarla por conveniencia o temor.`],
+["Simbolismo",`* La balanza: evaluación y equilibrio.
+* La espada: discernimiento.
+* El trono: responsabilidad.
+* Las columnas: estabilidad y estructura.
+* La posición frontal: objetividad.`],
+["Al derecho",`Es momento de evaluar los hechos y tomar decisiones responsables. Puede señalar acuerdos, contratos, procesos administrativos o situaciones que requieren claridad y honestidad.`],
+["Invertida",`Puede representar injusticia, evasión de responsabilidades, parcialidad o decisiones basadas en información incompleta. También advierte sobre autoengaño.`],
+["Amor y relaciones",`* Soltería: reconocer qué patrones contribuyeron a tus experiencias anteriores.
+* Pareja: reciprocidad, acuerdos y distribución justa de responsabilidades.
+* Sombra: llevar una contabilidad emocional de cada error o evitar reconocer el propio.
+* Consejo: busca equilibrio, no perfección.`],
+["Trabajo y dinero",`Favorece contratos, negociaciones y revisión de obligaciones. Es importante leer los documentos y verificar los hechos antes de comprometerte.`],
+["Vida personal",`Invita a asumir las consecuencias de tus decisiones sin convertir la responsabilidad en autocastigo.`],
+["La sombra del arcano",`¿Estás exigiendo justicia o buscando una confirmación de que siempre tuviste razón?`],
+["Consejo",`Mira los hechos con honestidad y decide desde la responsabilidad.`],
+["Pregunta para reflexionar",`¿Qué parte de una situación necesitas reconocer aunque no favorezca tu versión?`],
+["Afirmación",`Actúo con honestidad y asumo mi responsabilidad.`]]],
+["XII. EL COLGADO",[
+["Arquetipo: El observador, el sacrificado, el transformador de perspectiva.",""],
+["Esencia del arcano",`El Colgado representa una pausa que permite comprender algo desde otro ángulo. No toda inmovilidad es fracaso; algunas situaciones requieren dejar de luchar temporalmente para reconocer lo que antes no podías ver.`],
+["Simbolismo",`* La posición invertida: perspectiva diferente.
+* La aureola: comprensión.
+* El árbol: conexión y crecimiento.
+* La pierna cruzada: elección de permanecer.
+* La expresión serena: aceptación consciente.`],
+["Al derecho",`Una situación puede estar suspendida porque necesitas revisar tus prioridades. Es posible que la respuesta no consista en insistir, sino en cambiar la manera de mirar el problema.`],
+["Invertida",`Puede señalar estancamiento, sacrificio innecesario o permanencia en una situación que ya no aporta crecimiento. También advierte sobre utilizar la espera para evitar decisiones.`],
+["Amor y relaciones",`* Soltería: pausa para comprender qué necesitas realmente.
+* Pareja: necesidad de revisar expectativas y dinámicas.
+* Sombra: esperar indefinidamente a alguien que no está dispuesto a comprometerse.
+* Consejo: no confundas paciencia con renuncia a tus necesidades.`],
+["Trabajo y dinero",`Puede representar proyectos detenidos, cambios de perspectiva o la necesidad de sacrificar una ganancia inmediata para construir algo mejor. Invertida, invita a abandonar inversiones de tiempo que no tienen dirección.`],
+["Vida personal",`Habla de soltar una identidad, una expectativa o una forma de vivir que ya no funciona.`],
+["La sombra del arcano",`¿Estás eligiendo una pausa transformadora o estás sacrificando tu vida esperando que algo cambie por sí solo?`],
+["Consejo",`Detente lo suficiente para comprender, pero no conviertas la espera en tu destino.`],
+["Pregunta para reflexionar",`¿Qué podrías comprender si dejaras de mirar esta situación desde el mismo lugar?`],
+["Afirmación",`Permito que una nueva perspectiva transforme mis decisiones.`]]],
+["XIII. LA MUERTE",[
+["Arquetipo: La transformadora, la finalizadora, la renovadora.",""],
+["Esencia del arcano",`La Muerte representa el final de una etapa y la transformación que nace de ese cierre. No debe interpretarse automáticamente como muerte física. Su significado central es la imposibilidad de conservar intacto aquello que necesita cambiar.`],
+["Simbolismo",`* El esqueleto: lo esencial que permanece.
+* El caballo: movimiento inevitable.
+* El sol naciente: renovación.
+* Las figuras que se inclinan: aceptación del cambio.
+* La bandera: transformación.
+* El río: continuidad de la vida.`],
+["Al derecho",`Una etapa está llegando a su conclusión. Puede ser una relación, un proyecto, una creencia o una forma de comprenderte. El cierre puede ser doloroso, pero también libera espacio para una realidad diferente.`],
+["Invertida",`Puede señalar resistencia, apego al pasado o miedo a perder una identidad conocida. También puede representar cambios que se prolongan porque no se ha tomado una decisión.`],
+["Amor y relaciones",`* Soltería: transformación de patrones afectivos.
+* Pareja: cierre de una dinámica anterior y posibilidad de reconstrucción si ambas partes participan.
+* Sombra: aferrarse a una relación terminada emocionalmente o prolongar una ruptura inevitable.
+* Consejo: reconoce qué debe terminar y qué puede transformarse.`],
+["Trabajo y dinero",`Puede indicar cambio profesional, cierre de proyectos o abandono de una estructura que ya no es sostenible. Invertida, advierte sobre permanecer por miedo a empezar de nuevo.`],
+["Vida personal",`Invita a despedirte de versiones anteriores de ti sin despreciar lo que aprendiste de ellas.`],
+["La sombra del arcano",`¿Qué estás intentando conservar únicamente porque te asusta descubrir quién serías sin ello?`],
+["Consejo",`No todas las despedidas son derrotas. Algunas son condiciones necesarias para crecer.`],
+["Pregunta para reflexionar",`¿Qué necesitas dejar de ser para poder convertirte en quien estás construyendo?`],
+["Afirmación",`Acepto los cierres y permito que la transformación abra nuevos caminos.`]]],
+["XIV. LA TEMPLANZA",[
+["Arquetipo: La alquimista, la sanadora simbólica, la mediadora.",""],
+["Esencia del arcano",`La Templanza representa integración, moderación y equilibrio dinámico. Habla de combinar elementos distintos hasta encontrar una forma de convivencia que no destruya sus características individuales.`],
+["Simbolismo",`* Los dos recipientes: intercambio y adaptación.
+* El agua: circulación emocional.
+* Un pie en tierra y otro en agua: equilibrio entre realidad y emoción.
+* El sendero: proceso.
+* La luz: orientación.
+* Las alas: elevación y perspectiva.`],
+["Al derecho",`Estás integrando experiencias que antes parecían incompatibles. Es un momento favorable para negociar, reconciliarte con tus procesos y construir estabilidad sin exigirte resultados inmediatos.`],
+["Invertida",`Puede señalar excesos, impaciencia, desorganización o dificultad para encontrar límites. También puede reflejar una mezcla de circunstancias que produce agotamiento.`],
+["Amor y relaciones",`* Soltería: recuperación del equilibrio afectivo.
+* Pareja: diálogo, acuerdos y reconciliación de diferencias.
+* Sombra: evitar conflictos necesarios para mantener una falsa tranquilidad.
+* Consejo: el equilibrio requiere participación de ambas personas.`],
+["Trabajo y dinero",`Favorece la coordinación, la cooperación y la administración prudente. Invertida, invita a revisar la distribución de recursos y compromisos.`],
+["Vida personal",`Representa aprender a integrar pasado y presente sin quedar atrapada en ninguno.`],
+["La sombra del arcano",`¿Estás buscando equilibrio o estás reduciendo tus propias necesidades para que nada se altere?`],
+["Consejo",`Construye armonía sin traicionarte.`],
+["Pregunta para reflexionar",`¿Qué aspectos de tu vida necesitan aprender a convivir en lugar de competir?`],
+["Afirmación",`Integro mis experiencias y construyo equilibrio con paciencia.`]]],
+["XV. EL DIABLO",[
+["Arquetipo: El tentador, la sombra, el deseo y el poder.",""],
+["Esencia del arcano",`El Diablo representa los apegos, las dependencias, los deseos y las estructuras que limitan nuestra libertad cuando dejamos de cuestionarlas. No significa que el deseo sea malo: muestra lo que ocurre cuando una necesidad, una persona o una ambición adquiere demasiado poder sobre nosotros.`],
+["Simbolismo",`* Las cadenas: dependencias y condicionamientos.
+* La figura central: poder y tentación.
+* Las figuras humanas: vínculos con la sombra.
+* La antorcha: deseo y energía.
+* El pedestal: estructuras de poder.
+* La oscuridad: aspectos no reconocidos.`],
+["Al derecho",`Una situación puede estar ejerciendo más control sobre ti del que estás dispuesta a admitir. Puede tratarse de una relación dependiente, una obsesión, una ambición desmedida o un hábito que te aleja de tus valores.`],
+["Invertida",`Puede representar el reconocimiento de una dependencia y el inicio de la liberación. También puede indicar que sigues atada a una dinámica incluso después de identificarla.`],
+["Amor y relaciones",`* Soltería: magnetismo, deseo y atracciones intensas.
+* Pareja: sexualidad, pasión y revisión de los acuerdos de poder.
+* Sombra: celos, manipulación, dependencia, posesividad o vínculos basados en el control.
+* Consejo: intensidad no significa necesariamente intimidad ni amor.`],
+["Trabajo y dinero",`Puede señalar ambición, poder material y deseo de éxito. En su sombra, advierte sobre explotación, deudas, acuerdos perjudiciales o sacrificar la integridad por beneficios.`],
+["Vida personal",`Invita a reconocer los deseos que escondes y distinguir entre disfrutar de ellos y convertirlos en tus dueños.`],
+["La sombra del arcano",`¿Qué estás justificando porque te proporciona placer, seguridad o poder, aunque sabes que tiene un costo?`],
+["Consejo",`Reconoce tus cadenas antes de intentar romperlas. La libertad comienza con la honestidad.`],
+["Pregunta para reflexionar",`¿Qué tiene actualmente poder sobre ti que preferirías no reconocer?`],
+["Afirmación",`Reconozco mis deseos y elijo conscientemente aquello que gobierna mi vida.`]]],
+["XVI. LA TORRE",[
+["Arquetipo: La reveladora, la destructora de estructuras, la liberadora.",""],
+["Esencia del arcano",`La Torre representa el derrumbe de estructuras construidas sobre bases frágiles. Es la ruptura de una ilusión, una certeza o un sistema que ya no puede sostenerse. Puede ser una experiencia incómoda, pero también una oportunidad para reconstruir con mayor honestidad.`],
+["Simbolismo",`* La torre: estructura de creencias.
+* El rayo: revelación inesperada.
+* La corona: poder o falsa seguridad.
+* Las figuras que caen: pérdida de control.
+* El fuego: transformación.
+* El cielo oscuro: incertidumbre.`],
+["Al derecho",`Una situación puede cambiar de forma abrupta o una verdad puede alterar tu manera de comprender algo. La carta invita a no confundir estabilidad aparente con seguridad real.`],
+["Invertida",`Puede señalar resistencia a aceptar una realidad, miedo a un cambio inevitable o derrumbes internos que todavía no se expresan externamente.`],
+["Amor y relaciones",`* Soltería: ruptura de expectativas románticas que ya no son realistas.
+* Pareja: revelaciones, conflictos o cambios profundos en la relación.
+* Sombra: permanecer en una estructura afectiva dañina por miedo a la incertidumbre.
+* Consejo: reconstruir requiere honestidad y participación, no solamente promesas.`],
+["Trabajo y dinero",`Puede representar reestructuraciones, despidos, cierres de proyectos o cambios importantes en una organización. Invertida, recomienda identificar vulnerabilidades antes de que se conviertan en crisis.`],
+["Vida personal",`Invita a cuestionar las identidades y certezas que has construido para sentirte segura.`],
+["La sombra del arcano",`¿Qué verdad tendría que aparecer para que dejaras de sostener una estructura que ya no funciona?`],
+["Consejo",`No reconstruyas exactamente lo mismo sobre los mismos cimientos.`],
+["Pregunta para reflexionar",`¿Qué parte de tu vida parece estable, pero sabes que ya no tiene una base auténtica?`],
+["Afirmación",`Tengo la capacidad de reconstruirme con honestidad y claridad.`]]],
+["XVII. LA ESTRELLA",[
+["Arquetipo: La esperanzadora, la inspiradora, la renovadora.",""],
+["Esencia del arcano",`La Estrella representa esperanza, autenticidad y recuperación de la confianza. Aparece después de La Torre como una imagen de reconstrucción interior: cuando lo que parecía seguro ha cambiado, todavía existe la posibilidad de encontrar dirección.`],
+["Simbolismo",`* La estrella principal: orientación.
+* Las estrellas pequeñas: posibilidades.
+* El agua: renovación emocional.
+* La figura desnuda: autenticidad.
+* La tierra: conexión con la realidad.
+* El ave: libertad y perspectiva.`],
+["Al derecho",`Estás recuperando confianza en el futuro y en tu propia capacidad de sanar emocionalmente. Puede señalar inspiración, creatividad y una etapa de mayor claridad interior.`],
+["Invertida",`Puede representar desesperanza, agotamiento, desconexión de tus deseos o dificultad para reconocer las oportunidades disponibles.`],
+["Amor y relaciones",`* Soltería: recuperación de la confianza después de experiencias difíciles.
+* Pareja: apertura emocional y posibilidad de reconstruir la intimidad.
+* Sombra: idealizar a alguien o esperar que otra persona repare tus heridas.
+* Consejo: permite que la esperanza conviva con el discernimiento.`],
+["Trabajo y dinero",`Favorece proyectos creativos, visibilidad y recuperación de la motivación. Invertida, invita a revisar expectativas demasiado idealizadas.`],
+["Vida personal",`Representa recuperar una relación más amable contigo misma y volver a imaginar un futuro que te entusiasme.`],
+["La sombra del arcano",`¿Estás confiando en tu futuro o esperando que alguien venga a rescatarte?`],
+["Consejo",`No necesitas tener todas las respuestas para recuperar la esperanza.`],
+["Pregunta para reflexionar",`¿Qué deseo dejaste de perseguir porque una experiencia anterior te hizo perder la confianza?`],
+["Afirmación",`Recupero mi esperanza y permito que mi autenticidad me guíe.`]]],
+["XVIII. LA LUNA",[
+["Arquetipo: La soñadora, la guardiana del inconsciente, la misteriosa.",""],
+["Esencia del arcano",`La Luna representa el mundo emocional, los sueños, los temores y aquello que todavía no puede comprenderse con claridad. Invita a explorar la imaginación y la intuición sin confundirlas con hechos comprobados.`],
+["Simbolismo",`* La luna: percepción cambiante.
+* Los dos animales: instinto y domesticación.
+* El camino: recorrido hacia lo desconocido.
+* Las torres: límites y protección.
+* El agua: inconsciente.
+* El crustáceo: contenido que emerge desde las profundidades.`],
+["Al derecho",`Puedes estar atravesando una situación ambigua en la que las emociones influyen intensamente en tu interpretación. Es momento de observar, contrastar información y no precipitar conclusiones.`],
+["Invertida",`Puede señalar confusión que comienza a despejarse, miedos reconocidos o revelación gradual de algo oculto. También puede representar autoengaño persistente.`],
+["Amor y relaciones",`* Soltería: atracción por personas difíciles de comprender o situaciones ambiguas.
+* Pareja: emociones no expresadas y necesidad de aclarar percepciones.
+* Sombra: sospechas sin fundamento, idealización, secretos o ansiedad afectiva.
+* Consejo: no conviertas una intuición en una acusación sin evidencia.`],
+["Trabajo y dinero",`Recomienda verificar información, condiciones y acuerdos. Invertida, puede indicar que una confusión comienza a aclararse.`],
+["Vida personal",`Invita a explorar sueños, emociones y temores sin dejar que estos sustituyan la realidad.`],
+["La sombra del arcano",`¿Qué historia estás construyendo en tu mente porque todavía no tienes toda la información?`],
+["Consejo",`Escucha tu intuición, pero comprueba los hechos.`],
+["Pregunta para reflexionar",`¿Qué miedo está influyendo en la manera en que interpretas tu realidad?`],
+["Afirmación",`Puedo explorar mis emociones sin perder contacto con la realidad.`]]],
+["XIX. EL SOL",[
+["Arquetipo: El iluminador, el vitalista, el revelador.",""],
+["Esencia del arcano",`El Sol representa claridad, vitalidad, autenticidad y alegría. Es la energía de aquello que puede mostrarse sin esconderse. También representa el reconocimiento de los propios logros y la posibilidad de disfrutar el presente.`],
+["Simbolismo",`* El sol: conciencia y vitalidad.
+* Los niños: espontaneidad.
+* El caballo: energía y movimiento.
+* Las flores: crecimiento.
+* El muro: protección y seguridad.
+* La bandera: celebración.`],
+["Al derecho",`Existe una oportunidad de experimentar mayor claridad y satisfacción. Puede señalar reconocimiento, éxito, reconciliación o una etapa en la que las cosas se vuelven más comprensibles.`],
+["Invertida",`Puede representar optimismo forzado, agotamiento, necesidad excesiva de reconocimiento o dificultad para disfrutar los logros. No elimina necesariamente la energía positiva, pero indica que algo impide aprovecharla plenamente.`],
+["Amor y relaciones",`* Soltería: apertura, autenticidad y posibilidad de vínculos transparentes.
+* Pareja: alegría compartida, comunicación y confianza.
+* Sombra: buscar validación constante o ignorar problemas para mantener una imagen feliz.
+* Consejo: disfruta el vínculo sin dejar de mirar la realidad.`],
+["Trabajo y dinero",`Favorece visibilidad, reconocimiento, creatividad y culminación de proyectos. Invertida, pide revisar expectativas y administrar la energía.`],
+["Vida personal",`Invita a recuperar la espontaneidad y permitirte disfrutar sin sentir que siempre debes estar resolviendo algo.`],
+["La sombra del arcano",`¿Te permites ser feliz o necesitas demostrar constantemente que lo eres?`],
+["Consejo",`Reconoce tus logros y comparte tu luz sin convertirla en una obligación.`],
+["Pregunta para reflexionar",`¿Qué parte de tu vida merece ser celebrada y todavía no has reconocido?`],
+["Afirmación",`Me permito vivir con claridad, alegría y autenticidad.`]]],
+["XX. EL JUICIO",[
+["Arquetipo: El despertador, el renacido, el evaluador.",""],
+["Esencia del arcano",`El Juicio representa despertar, revisión del pasado y reconocimiento de una verdad que exige una respuesta. No se trata solamente de recibir una segunda oportunidad, sino de comprender qué debes hacer diferente con ella.`],
+["Simbolismo",`* La trompeta: llamado de conciencia.
+* Las figuras que se levantan: renovación.
+* Las tumbas: pasado y transformación.
+* El cielo: perspectiva superior.
+* El agua: memoria emocional.
+* El movimiento ascendente: despertar.`],
+["Al derecho",`Estás frente a una oportunidad para comprender una etapa anterior desde una perspectiva más madura. Puede señalar reconciliaciones, decisiones importantes, reconocimiento o cierre de asuntos pendientes.`],
+["Invertida",`Puede representar culpa, negación, resistencia a cambiar o dificultad para perdonarte. También puede señalar que estás repitiendo una experiencia sin haber integrado su aprendizaje.`],
+["Amor y relaciones",`* Soltería: revisión de relaciones pasadas y patrones que necesitan cambiar.
+* Pareja: conversaciones decisivas, reconciliación o evaluación de la continuidad del vínculo.
+* Sombra: regresar por nostalgia sin resolver los problemas anteriores.
+* Consejo: una segunda oportunidad necesita cambios concretos.`],
+["Trabajo y dinero",`Favorece evaluaciones, reconocimiento profesional y decisiones sobre el futuro. Invertida, advierte sobre evitar responsabilidades o no aprender de errores anteriores.`],
+["Vida personal",`Invita a reconciliarte con tu historia sin justificar lo que te hizo daño ni castigarte eternamente por tus errores.`],
+["La sombra del arcano",`¿Qué verdad sobre tu pasado sigues evitando porque reconocerla te obligaría a cambiar?`],
+["Consejo",`Aprende de tu historia, pero no permitas que determine permanentemente tu identidad.`],
+["Pregunta para reflexionar",`Si pudieras responder hoy con la madurez que antes no tenías, ¿qué harías diferente?`],
+["Afirmación",`Reconozco mi historia, integro sus aprendizajes y elijo evolucionar.`]]],
+["XXI. EL MUNDO",[
+["Arquetipo: La integradora, la culminadora, la totalidad.",""],
+["Esencia del arcano",`El Mundo representa culminación, integración y realización. Es el cierre de un ciclo en el que las experiencias anteriores adquieren sentido dentro de una perspectiva más amplia. No significa que todo haya terminado, sino que una etapa ha alcanzado su forma completa.`],
+["Simbolismo",`* La figura central: integración.
+* La corona vegetal: culminación.
+* Los cuatro seres: estabilidad de los elementos.
+* El movimiento: continuidad.
+* El círculo: totalidad y ciclo.
+* La desnudez: autenticidad.`],
+["Al derecho",`Has llegado a una etapa de integración y reconocimiento. Puede representar culminación de proyectos, viajes, logros, madurez o sensación de pertenencia. Es momento de reconocer lo construido antes de comenzar otro ciclo.`],
+["Invertida",`Puede señalar asuntos pendientes, dificultad para cerrar una etapa o sensación de estar cerca de un objetivo sin terminar de alcanzarlo. También puede reflejar miedo a lo que viene después del éxito.`],
+["Amor y relaciones",`* Soltería: integración de experiencias anteriores y mayor claridad sobre lo que deseas.
+* Pareja: consolidación, madurez y construcción de una vida compartida.
+* Sombra: permanecer en una relación solamente porque representa una historia larga.
+* Consejo: reconoce el crecimiento y evalúa si ambos siguen avanzando juntos.`],
+["Trabajo y dinero",`Favorece culminaciones, reconocimiento, expansión y proyectos que alcanzan una etapa importante. Invertida, recomienda completar asuntos pendientes antes de abrir demasiados frentes nuevos.`],
+["Vida personal",`Representa la integración de las diferentes versiones de ti. Puedes reconocer tus contradicciones sin sentir que necesitas borrar una parte de tu historia.`],
+["La sombra del arcano",`¿Estás disfrutando lo que has conseguido o ya estás buscando el siguiente objetivo para evitar detenerte?`],
+["Consejo",`Celebra la etapa que concluye. No necesitas correr inmediatamente hacia la siguiente.`],
+["Pregunta para reflexionar",`¿Qué versión de ti nació gracias a todo lo que has atravesado?`],
+["Afirmación",`Integro mi historia, reconozco mi evolución y estoy preparada para nuevos ciclos.`]]]];
+const BIBLIO_TXT=BIBLIOTECA_MAYORES.map(f=>f[0]+' '+f[1].map(s=>s[0]+' '+s[1]).join(' '));
+function abrirFichaArcano(c){
+if(!c||!c.mayor||!BIBLIOTECA_MAYORES[c.num])return;
+const [titulo,secciones]=BIBLIOTECA_MAYORES[c.num],d=$('#d');
+const cuerpo=el('div',{className:'fichaArcano'});
+cuerpo.append(el('p',{className:'fichaIntro',textContent:BIBLIO_INTRO}));
+cuerpo.append(el('div',{className:'fichaCarta'},cartaVisual({...c,invertida:false},'',true)));
+cuerpo.append(h3(titulo));
+secciones.forEach(([sec,txt])=>{
+if(!txt){cuerpo.append(el('p',{className:'fichaArquetipo',textContent:sec}));return}
+cuerpo.append(el('h4',{textContent:sec}));
+const lineas=txt.split('\n');
+if(lineas.every(l=>l.startsWith('* '))){
+cuerpo.append(el('ul',{},...lineas.map(l=>el('li',{textContent:l.slice(2)}))))}
+else lineas.forEach(l=>cuerpo.append(el('p',{textContent:l})))});
+cuerpo.append(el('p',{className:'fichaFin',textContent:BIBLIO_FIN}));
+cuerpo.append(el('div',{className:'acts'},btn('Cerrar',()=>d.close())));
+d.replaceChildren(cuerpo);
+d.scrollTop=0;
+if(!d.open)d.showModal()}
+const btnFicha=c=>c&&c.mayor?el('div',{className:'acts'},btn('Ver ficha completa',e=>{e.stopPropagation();abrirFichaArcano(c)})):'';
+
 const TIRADAS={
 una:['Una carta',['Mensaje para ti']],
 tres:['Tres cartas',['Pasado','Presente','Futuro']],
@@ -1119,49 +1626,375 @@ const cuidar='\n\nQué cuidar: '+(freno?'atiende '+freno.nombre+(iFreno>=0?' en 
 (lec.tirada==='salud'?' Esto es orientación espiritual y de energía, no sustituye atención médica: si algo duele o preocupa, consulta a un profesional.':'');
 return conjunto+consejo+cuidar}
 
-// ===== Dibujos de trazo fino para las tiradas =====
-const ART_MAYOR=[
-'<path class="f" d="M72 30a9 9 0 1 0 .1 0Z"/><path class="l" d="M18 112h42l18 16H18Z"/><path class="b" d="M42 96V62M42 62l14-10M56 52l-4 14"/><circle class="p" cx="42" cy="50" r="8"/><path class="p" d="M34 112l8-16 8 16M24 104q6-8 12 0"/>',
-'<path class="b" d="M34 34q8-12 16 0t16 0-16 8-16-8Z"/><path class="l" d="M50 48v34M50 58L34 44M50 58l18-20"/><circle class="p" cx="50" cy="40" r="7"/><path class="p" d="M28 92h44M34 92v14M66 92v14M38 84h10M56 84q5 7 10 0"/>',
-'<path class="l" d="M28 38v76M72 38v76M20 38h16M64 38h16M20 114h16M64 114h16"/><path class="b" d="M60 48a17 17 0 1 0 0 34 13 17 0 1 1 0-34Z"/><path class="p" d="M38 96q12-7 24 0v16q-12-7-24 0Z"/><path class="p" d="M50 89v23"/>',
-'<path class="b" d="M34 42l6-14 10 11 10-11 6 14Z"/><circle class="p" cx="50" cy="58" r="10"/><path class="l" d="M50 92c-18-12-20-28-9-32 6-2 9 3 9 7 0-4 3-9 9-7 11 4 9 20-9 32Z"/><path class="p" d="M30 116q4-14 0-24M70 116q-4-14 0-24M30 102q-9-2-11-11 9 0 11 11ZM70 102q9-2 11-11-9 0-11 11Z"/>',
-'<path class="b" d="M32 40l7-15 11 12 11-12 7 15Z"/><circle class="p" cx="50" cy="56" r="10"/><path class="l" d="M32 114V78h36v36M32 92h36M42 114V92M58 114V92"/><path class="p" d="M50 66v12M44 72h12"/>',
-'<path class="b" d="M38 34h24M40 26h20M44 18h12"/><circle class="p" cx="50" cy="50" r="10"/><path class="l" d="M34 114V78q16-10 32 0v36"/><path class="p" d="M50 78v24M42 90h16"/><circle class="l" cx="34" cy="104" r="6"/><path class="l" d="M34 110v10M29 116h10"/><circle class="l" cx="66" cy="104" r="6"/><path class="l" d="M66 110v10M61 116h10"/>',
-'<path class="b" d="M50 30l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2Z"/><circle class="p" cx="36" cy="86" r="9"/><circle class="p" cx="64" cy="86" r="9"/><path class="l" d="M36 95v20M64 95v20M45 104q5 5 10 0"/><path class="b" d="M50 112c-9-7-10-15-4-17 3-1 4 2 4 4 0-2 1-5 4-4 6 2 5 10-4 17Z"/>',
-'<path class="l" d="M30 52q20-22 40 0"/><path class="b" d="M50 30l4 10 11 1-8 7 2 11-9-5-9 5 2-11-8-7 11-1Z"/><path class="p" d="M30 52v34h40V52M30 70h40"/><circle class="l" cx="36" cy="102" r="11"/><circle class="l" cx="64" cy="102" r="11"/><path class="l" d="M36 91v22M25 102h22M64 91v22M53 102h22"/>',
-'<path class="b" d="M38 34q6-9 12 0t12 0-12 6-12-6Z"/><circle class="p" cx="50" cy="62" r="17"/><path class="p" d="M38 52q-8 10 0 20M62 52q8 10 0 20M43 58h.1M57 58h.1"/><path class="l" d="M45 70q5 4 10 0M34 116q16-12 32 0M42 104v12M58 104v12"/>',
-'<path class="l" d="M64 34v82"/><path class="b" d="M42 52h22l-4 30H46Z"/><path class="f" d="M53 60q7 8 0 14-7-6 0-14Z"/><path class="p" d="M34 116q16-10 32 0M40 92l-8 24M60 92l8 24"/><circle class="p" cx="50" cy="40" r="8"/>',
-'<circle class="l" cx="50" cy="72" r="34"/><circle class="b" cx="50" cy="72" r="10"/><path class="p" d="M50 38v24M50 82v24M16 72h24M60 72h24M26 48l17 17M57 79l17 17M74 48L57 65M43 79L26 96"/>',
-'<path class="l" d="M50 30v62M34 44h32"/><path class="b" d="M34 44l-11 22h22Z"/><path class="b" d="M66 44L55 66h22Z"/><path class="p" d="M38 104h24M50 92v12"/><path class="l" d="M78 58v48M72 66l6-10 6 10"/>',
-'<path class="l" d="M28 34h44M50 34v18"/><path class="b" d="M50 52v34M50 66L34 54M50 66l16-12"/><circle class="p" cx="50" cy="96" r="9"/><path class="p" d="M38 116q12-8 24 0"/>',
-'<path class="l" d="M66 28q22 30 6 62"/><path class="b" d="M66 28L34 104"/><path class="p" d="M24 116h52M30 116q4-12 12-14M70 116q-4-12-12-14"/><circle class="f" cx="76" cy="104" r="9"/><path class="b" d="M42 88c-8-6-9-13-3-15 3-1 3 2 3 3 0-1 0-4 3-3 6 2 5 9-3 15Z"/>',
-'<circle class="p" cx="36" cy="52" r="9"/><path class="l" d="M28 44h16l-3 16H31Z"/><path class="l" d="M64 88h16l-3 16H67Z"/><path class="b" d="M42 58q14 4 22 24"/><path class="p" d="M30 116q10-7 20 0t20 0"/>',
-'<path class="b" d="M38 44q-8-14-18-16 8 10 10 20M62 44q8-14 18-16-8 10-10 20"/><circle class="p" cx="50" cy="56" r="11"/><path class="l" d="M36 116V82q14-10 28 0v34"/><path class="b" d="M40 92q10 8 20 0M40 104q10 8 20 0"/>',
-'<path class="l" d="M38 116V58h24v58M38 74h24M46 116V92h8v24"/><path class="b" d="M58 24l-10 20h9l-12 20 22-26H57l10-14Z"/><path class="p" d="M28 116l10-12M72 116L62 104"/>',
-'<path class="f" d="M50 24l6 20 21 1-16 13 5 21-16-12-16 12 5-21-16-13 21-1Z"/><path class="b" d="M30 104q7-6 13 0t13 0 13 0 13 0M30 116q7-6 13 0t13 0 13 0 13 0"/><circle class="p" cx="28" cy="88" r="3"/><circle class="p" cx="72" cy="88" r="3"/>',
-'<path class="b" d="M62 34a22 22 0 1 0 0 44 17 22 0 1 1 0-44Z"/><path class="l" d="M24 116V84h12v32M64 116V84h12v32"/><path class="p" d="M36 104q6-8 12 0M52 104q6-8 12 0"/><circle class="f" cx="38" cy="66" r="2.6"/><circle class="f" cx="50" cy="78" r="2.6"/><circle class="f" cx="62" cy="66" r="2.6"/>',
-'<circle class="f" cx="50" cy="64" r="24"/><path class="b" d="M50 24v12M50 92v12M10 64h12M78 64h12M22 36l8 8M70 84l8 8M78 36l-8 8M30 84l-8 8"/><path class="l" d="M41 60h.1M59 60h.1M42 72q8 7 16 0"/><path class="p" d="M28 120q11-8 22 0t22 0"/>',
-'<path class="l" d="M28 36h44v18H28Z"/><path class="b" d="M72 45l14-8v18l-14-2"/><circle class="p" cx="50" cy="82" r="10"/><path class="p" d="M34 118q16-14 32 0M50 92v14M38 104l12-6 12 6"/>',
-'<ellipse class="p" cx="50" cy="72" rx="27" ry="42"/><path class="p" d="M34 42q-8 30 0 60M66 42q8 30 0 60"/><circle class="l" cx="50" cy="56" r="9"/><path class="b" d="M50 65v28M50 76L36 66M50 76l14-10M50 93l-10 18M50 93l10 18"/>'];
-const simboloPalo=(palo,x,y,e=1)=>{
- if(palo==='Bastos')return '<g transform="translate('+x+' '+y+') scale('+e+')"><path class="l" d="M0 14L0-14"/><path class="p" d="M0-6q-9-2-10-10 8 0 10 10ZM0 2q9-2 10-10-8 0-10 10Z"/><circle class="f" cx="0" cy="-16" r="3"/></g>';
- if(palo==='Copas')return '<g transform="translate('+x+' '+y+') scale('+e+')"><path class="b" d="M-11-12h22q0 14-11 14T-11-12Z"/><path class="l" d="M0 2v10M-8 15h16"/></g>';
- if(palo==='Espadas')return '<g transform="translate('+x+' '+y+') scale('+e+')"><path class="l" d="M0-17v24M-8 3h16M0 7v7"/><circle class="fb2" cx="0" cy="16" r="3"/></g>';
- return '<g transform="translate('+x+' '+y+') scale('+e+')"><circle class="l" cx="0" cy="0" r="13"/><circle class="b" cx="0" cy="0" r="8"/><path class="f" d="M0-6l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z"/></g>'};
-const POS_PUNTOS={1:[[50,72]],2:[[50,48],[50,96]],3:[[50,40],[34,82],[66,82]],4:[[34,48],[66,48],[34,96],[66,96]],5:[[32,42],[68,42],[50,72],[32,102],[68,102]],6:[[34,40],[66,40],[34,72],[66,72],[34,104],[66,104]],7:[[34,38],[66,38],[50,58],[34,78],[66,78],[34,106],[66,106]],8:[[34,36],[66,36],[34,60],[66,60],[34,84],[66,84],[34,108],[66,108]],9:[[32,36],[50,36],[68,36],[32,72],[50,72],[68,72],[32,108],[50,108],[68,108]],10:[[32,34],[68,34],[50,50],[32,66],[68,66],[32,88],[68,88],[50,104],[32,116],[68,116]]};
+// ===== Cartas ilustradas: marco dorado ornamental, fondo violeta estrellado =====
+let TVU='';
+const U=n=>'url(#'+n+TVU+')';
+const ROMANOS=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+function tvDefs(){if(typeof document!=='undefined'&&!document.getElementById('tvDefsGlobal')){const d=document.createElement('div');d.id='tvDefsGlobal';d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.innerHTML='<svg width="0" height="0"><defs>'
++'<radialGradient id="fondo'+TVU+'" cx="50%" cy="34%" r="85%"><stop offset="0%" stop-color="#4A2566"/><stop offset="45%" stop-color="#2E1547"/><stop offset="100%" stop-color="#170A28"/></radialGradient>'
++'<radialGradient id="halo'+TVU+'" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F7DE9B" stop-opacity=".85"/><stop offset="45%" stop-color="#E88BB0" stop-opacity=".38"/><stop offset="100%" stop-color="#E88BB0" stop-opacity="0"/></radialGradient>'
++'<radialGradient id="neblina'+TVU+'" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#9A5FC7" stop-opacity=".5"/><stop offset="100%" stop-color="#9A5FC7" stop-opacity="0"/></radialGradient>'
++'<linearGradient id="oro'+TVU+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F9E7AE"/><stop offset="45%" stop-color="#E3B655"/><stop offset="100%" stop-color="#9C6B1E"/></linearGradient>'
++'<linearGradient id="rosaG'+TVU+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F2A9C6"/><stop offset="55%" stop-color="#C94F7C"/><stop offset="100%" stop-color="#7E2148"/></linearGradient>'
++'<linearGradient id="amaG'+TVU+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D9C2F5"/><stop offset="50%" stop-color="#8B5FC7"/><stop offset="100%" stop-color="#452271"/></linearGradient>'
++'<linearGradient id="pielG'+TVU+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F6D7B8"/><stop offset="100%" stop-color="#D99E73"/></linearGradient>'
++'<linearGradient id="peloG'+TVU+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4A2A63"/><stop offset="100%" stop-color="#1D0F30"/></linearGradient>'
++'<linearGradient id="vestG'+TVU+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8B3A72"/><stop offset="100%" stop-color="#3A1547"/></linearGradient>'
++'<linearGradient id="plataG'+TVU+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F2F4FF"/><stop offset="55%" stop-color="#B9C2DE"/><stop offset="100%" stop-color="#7883A8"/></linearGradient>'
++'<linearGradient id="fuegoG'+TVU+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#D95D39"/><stop offset="60%" stop-color="#F2994A"/><stop offset="100%" stop-color="#FBD38D"/></linearGradient>'
++'<clipPath id="recorte'+TVU+'"><rect x="8" y="8" width="104" height="164" rx="9"/></clipPath></defs></svg>';document.body.appendChild(d)}return ''}
+function destello(x,y,r,clase){x=+x;y=+y;r=+r;return '<path class="'+(clase||'oroC')+'" d="M'+x+' '+(y-r)+' Q'+(x+r*.16)+' '+(y-r*.16)+' '+(x+r)+' '+y+' Q'+(x+r*.16)+' '+(y+r*.16)+' '+x+' '+(y+r)+' Q'+(x-r*.16)+' '+(y+r*.16)+' '+(x-r)+' '+y+' Q'+(x-r*.16)+' '+(y-r*.16)+' '+x+' '+(y-r)+'Z"/>'}
+function tvEstrellas(semilla){let s=semilla*7919+104729;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};let out='';
+ for(let i=0;i<20;i++){const x=(13+rnd()*94).toFixed(1),y=(24+rnd()*112).toFixed(1),r=rnd();
+  out+=r>.82?destello(x,y,(2.4+rnd()*2).toFixed(1),'crema'):'<circle class="crema" cx="'+x+'" cy="'+y+'" r="'+(.7+rnd()*1.1).toFixed(1)+'" opacity="'+(.45+rnd()*.55).toFixed(2)+'"/>'}return out}
+function lunaC(x,y,r,voltear,relleno){return '<g transform="translate('+x+' '+y+') scale('+(voltear?-1:1)*r/12+' '+r/12+') translate(-12 -12)"><path fill="'+(relleno||U('oro'))+'" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></g>'}
+function hoja(x,y,rot,s,clase){return '<g transform="translate('+x+' '+y+') rotate('+rot+') scale('+(s||1)+')"><path class="'+(clase||'verde')+'" d="M0 0Q7-8 16-9Q14 2 4 5Q1 3 0 0Z"/><path class="lnv" d="M1 1Q8-3 14-7" opacity=".7"/></g>'}
+function rama(x,y,voltear,s){const f=voltear?-1:1;let out='<g transform="translate('+x+' '+y+') scale('+f*(s||1)+' '+(s||1)+')"><path class="lnv" d="M0 34Q-3 14 2-8"/>';
+ out+=hoja(0,24,-38,.85)+hoja(-1,12,150,.8)+hoja(0,2,-30,.8)+hoja(1,-8,140,.7)+'</g>';return out}
+function rosa(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')">'
+ +'<circle class="rosaO" cx="-5" cy="2" r="5.4"/><circle class="rosaO" cx="5" cy="2" r="5.4"/><circle class="rosaS" cx="0" cy="-3" r="6.4"/>'
+ +'<path fill="'+U('rosaG')+'" d="M-7 1a7 6 0 0 1 14 0 7 6.4 0 0 1-14 0Z"/>'
+ +'<path class="lnr" d="M-3.6-.6a3.8 3.2 0 0 1 7.2 0 3.4 3 0 0 1-6.4 1.4 2.2 1.9 0 0 1 3.6-1.2" stroke="#F6C3D8"/></g>'}
+function cristal(x,y,h,voltear){const f=voltear?-1:1;return '<g transform="translate('+x+' '+y+') scale('+f+' 1)">'
+ +'<polygon fill="'+U('amaG')+'" points="0,'+(-h)+' 6,'+(-h*.62)+' 4.6,0 -4.6,0 -6,'+(-h*.62)+'"/>'
+ +'<path class="lnf" d="M0 '+(-h)+'V0M-6 '+(-h*.62)+'H6" stroke="#D9C2F5" opacity=".8"/>'
+ +'<polygon class="amaC" points="7,'+(-h*.45)+' 11,'+(-h*.3)+' 10,0 5,0" opacity=".85"/></g>'}
+function nubes(y,clase){return '<g class="'+(clase||'nube')+'" opacity=".92"><ellipse cx="26" cy="'+y+'" rx="17" ry="8"/><ellipse cx="44" cy="'+(y-4)+'" rx="15" ry="9"/><ellipse cx="94" cy="'+y+'" rx="17" ry="8"/><ellipse cx="76" cy="'+(y-4)+'" rx="15" ry="9"/></g>'
+ +'<g class="nubeC" opacity=".55"><ellipse cx="36" cy="'+(y-6)+'" rx="11" ry="5.4"/><ellipse cx="84" cy="'+(y-6)+'" rx="11" ry="5.4"/></g>'}
+function solRostro(cx,cy,r){let rayos='';for(let i=0;i<16;i++){const a=i*Math.PI/8,largo=i%2?r*.52:r*.85,ancho=.13;
+  const x1=cx+Math.cos(a-ancho)*r*.92,y1=cy+Math.sin(a-ancho)*r*.92,x2=cx+Math.cos(a)*(r+largo),y2=cy+Math.sin(a)*(r+largo),x3=cx+Math.cos(a+ancho)*r*.92,y3=cy+Math.sin(a+ancho)*r*.92;
+  rayos+='<polygon fill="'+U('oro')+'" points="'+x1.toFixed(1)+','+y1.toFixed(1)+' '+x2.toFixed(1)+','+y2.toFixed(1)+' '+x3.toFixed(1)+','+y3.toFixed(1)+'" opacity="'+(i%2?.82:1)+'"/>'}
+ return rayos+'<circle fill="'+U('oro')+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><circle class="lnf" cx="'+cx+'" cy="'+cy+'" r="'+(r*.86)+'" stroke="#9C6B1E"/>'
+ +'<path class="lno" d="M'+(cx-r*.52)+' '+(cy-r*.14)+'q'+(r*.2)+' '+(r*.18)+' '+(r*.4)+' 0M'+(cx+r*.12)+' '+(cy-r*.14)+'q'+(r*.2)+' '+(r*.18)+' '+(r*.4)+' 0"/>'
+ +'<path class="lno" d="M'+cx+' '+(cy-r*.05)+'q'+(r*.1)+' '+(r*.3)+' '+(r*.02)+' '+(r*.42)+'"/>'
+ +'<path class="lno" d="M'+(cx-r*.26)+' '+(cy+r*.58)+'q'+(r*.26)+' '+(r*.16)+' '+(r*.52)+' 0" stroke="#8E4A2A"/>'
+ +'<circle class="rosaS" cx="'+(cx-r*.58)+'" cy="'+(cy+r*.34)+'" r="'+(r*.13)+'" opacity=".55"/><circle class="rosaS" cx="'+(cx+r*.58)+'" cy="'+(cy+r*.34)+'" r="'+(r*.13)+'" opacity=".55"/>'}
+function corona(x,y,s,clase){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path fill="'+U('oro')+'" d="M-15 6L-17-8L-7 1L0-13L7 1L17-8L15 6Q0 10-15 6Z"/><circle class="'+(clase||'rosaS')+'" cx="0" cy="2" r="2.6"/><circle class="amaS" cx="-9" cy="3" r="1.9"/><circle class="amaS" cx="9" cy="3" r="1.9"/></g>'}
+// Busto femenino de pelo largo, ojos cerrados, luz al pecho opcional
+function dama(x,y,s,op){op=op||{};return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')">'
+ +'<path fill="'+U('peloG')+'" d="M0-34C-17-34-23-18-21 2C-20 16-25 30-29 42L29 42C25 30 20 16 21 2C23-18 17-34 0-34Z"/>'
+ +'<path fill="'+(op.vestido||U('vestG'))+'" d="M-24 46C-22 26-13 17 0 17C13 17 22 26 24 46Z"/>'
+ +'<path fill="'+U('pielG')+'" d="M-5 8h10l-1.6 11Q0 22-3.4 19Z"/>'
+ +'<ellipse fill="'+U('pielG')+'" cx="0" cy="-8" rx="11.5" ry="14.5"/>'
+ +'<path fill="'+U('peloG')+'" d="M-12-12C-13-26-6-33 0-33C6-33 13-26 12-12C9-20 5-23 0-23C-5-23-9-20-12-12Z"/>'
+ +'<path class="lnf" d="M-19-6q-3 22 2 40M19-6q3 22-2 40M-13-16q-5 20-2 38M13-16q5 20 2 38" stroke="#6B4396" opacity=".8"/>'
+ +'<path class="lno" d="M-7.4-8.6q2.6 2 5.2 0M2.2-8.6q2.6 2 5.2 0M-6.8-12.4q2.4-1.4 4.6-.4M2.2-12.8q2.2-1 4.6.4"/>'
+ +'<path class="lno" d="M0-7q1.4 4 .4 6"/>'
+ +'<path d="M-3.4 3.4Q0 1.8 3.4 3.4Q0 6.4-3.4 3.4Z" fill="#B23A5E"/>'
+ +'<circle class="rosaS" cx="-7.6" cy="-.6" r="2.5" opacity=".5"/><circle class="rosaS" cx="7.6" cy="-.6" r="2.5" opacity=".5"/>'
+ +(op.luz?'<circle fill="'+U('halo')+'" cx="0" cy="30" r="17"/>'+destello(0,30,8.5,'crema')+'<path fill="'+U('pielG')+'" d="M-13 42q7-9 13-8-1 7-5 10Z"/><path fill="'+U('pielG')+'" d="M13 42q-7-9-13-8 1 7 5 10Z"/>':'')
+ +(op.collar?'<path class="ln" d="M-8 18q8 7 16 0"/><circle class="amaS" cx="0" cy="24" r="3"/>':'')
+ +'</g>'}
+// Busto masculino con barba opcional
+function caballero(x,y,s,op){op=op||{};return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')">'
+ +'<path fill="'+(op.vestido||U('vestG'))+'" d="M-25 46C-23 25-13 16 0 16C13 16 23 25 25 46Z"/>'
+ +'<path fill="'+U('pielG')+'" d="M-5.4 7h10.8L4 18Q0 21-4 18Z"/>'
+ +'<ellipse fill="'+U('pielG')+'" cx="0" cy="-9" rx="11.6" ry="14.6"/>'
+ +'<path fill="'+U('peloG')+'" d="M-12-13C-13-27-6-34 0-34C6-34 13-27 12-13C10-21 6-24 0-24C-6-24-10-21-12-13Z"/>'
+ +(op.barba?'<path fill="'+U('peloG')+'" d="M-10.6-4Q-11 12 0 17Q11 12 10.6-4Q7 4 0 4.6Q-7 4-10.6-4Z"/>':'')
+ +'<path class="lno" d="M-7.4-9.4q2.6 1.8 5.2 0M2.2-9.4q2.6 1.8 5.2 0M-7-13.2q2.6-1.2 5-.2M2-13.4q2.4-1 5 .2"/>'
+ +'<path class="lno" d="M0-8q1.4 4 .4 6"/>'
+ +(op.barba?'':'<path d="M-3.2 3Q0 1.6 3.2 3Q0 5.6-3.2 3Z" fill="#A85A44"/>')
+ +(op.armadura?'<path class="ln" d="M-18 30q18 9 36 0M-15 40q15 7 30 0"/><circle fill="'+U('oro')+'" cx="0" cy="27" r="4.4"/>':'')
+ +'</g>'}
+function figuraEntera(x,y,s,op){op=op||{};return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')">'
+ +'<path fill="'+(op.vestido||U('vestG'))+'" d="M0-16C-9-8-12 12-15 34L15 34C12 12 9-8 0-16Z"/>'
+ +'<path class="lnf" d="M0-12V32M-9 4q9 5 18 0" stroke="#E8C87E" opacity=".75"/>'
+ +'<ellipse fill="'+U('pielG')+'" cx="0" cy="-24" rx="7.6" ry="9.4"/>'
+ +'<path fill="'+U('peloG')+'" d="M-8.4-26C-8-36 8-36 8.4-26C6-31-6-31-8.4-26Z"/>'
+ +(op.brazos?'<path class="lnc" d="M-6-8L-19-20M6-8L19-20" stroke-width="3.4"/>':'')
+ +'</g>'}
+function alas(x,y,s,clase){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')">'
+ +'<path class="'+(clase||'amaS')+'" d="M-4-6C-24-26-38-24-44-30C-40-12-30 2-12 8Z" opacity=".92"/>'
+ +'<path class="'+(clase||'amaS')+'" d="M4-6C24-26 38-24 44-30C40-12 30 2 12 8Z" opacity=".92"/>'
+ +'<path class="lnf" d="M-8-2q-16-10-28-18M8-2q16-10 28-18M-10 4q-14-4-24-12M10 4q14-4 24-12" stroke="#D9C2F5" opacity=".8"/></g>'}
+function infinito(x,y,s){return '<path class="ln" transform="translate('+x+' '+y+') scale('+(s||1)+')" d="M0 0C-8-9-19-6-19 0C-19 6-8 9 0 0C8-9 19-6 19 0C19 6 8 9 0 0Z" stroke-width="2.4"/>'}
+function pentaculo(x,y,r){let pts='';for(let i=0;i<5;i++){const a=-Math.PI/2+i*4*Math.PI/5;pts+=(x+Math.cos(a)*r*.78).toFixed(1)+','+(y+Math.sin(a)*r*.78).toFixed(1)+' '}
+ return '<circle fill="'+U('oro')+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/><circle class="lnf" cx="'+x+'" cy="'+y+'" r="'+(r*.88)+'" stroke="#9C6B1E"/>'
+ +'<polygon class="lnf" points="'+pts+'" stroke="#7A4E10" stroke-width="1.6"/>'}
+function caliz(x,y,s,op){op=op||{};return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')">'
+ +(op.humo?'<path class="lnr" d="M-4-24q-6-8 0-14q6-6 1-13M5-24q7-8 1-15" stroke="#C4A3EC" opacity=".9"/>':'')
+ +'<path fill="'+U('oro')+'" d="M-15-20h30c0 13-6.4 21-15 21S-15-7-15-20Z"/>'
+ +'<ellipse class="amaS" cx="0" cy="-20" rx="15" ry="3.6"/><ellipse class="amaC" cx="0" cy="-20.6" rx="11" ry="2.4"/>'
+ +'<path class="lnf" d="M-11-12q11 6 22 0M-8-5q8 4 16 0" stroke="#9C6B1E"/>'
+ +destello(0,-11,4.6,'crema')
+ +'<path fill="'+U('oro')+'" d="M-2.6 1h5.2l1.6 11h-8.4Z"/><ellipse fill="'+U('oro')+'" cx="0" cy="15" rx="12" ry="3.6"/>'
+ +'<circle class="rosaS" cx="-9" cy="-13" r="2"/><circle class="rosaS" cx="9" cy="-13" r="2"/></g>'}
+function espada(x,y,s,rot){return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+') scale('+(s||1)+')">'
+ +'<path fill="'+U('plataG')+'" d="M0-30L3.6-20V10h-7.2V-20Z"/><path class="lnf" d="M0-27V10" stroke="#7883A8"/>'
+ +'<rect fill="'+U('oro')+'" x="-11" y="10" width="22" height="4.4" rx="2.2"/>'
+ +'<rect class="osc" x="-2.4" y="14.4" width="4.8" height="9" rx="2"/>'
+ +'<circle fill="'+U('rosaG')+'" cx="0" cy="27" r="4.2"/><circle class="crema" cx="-1.4" cy="25.6" r="1.2"/></g>'}
+function basto(x,y,s,rot){return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+') scale('+(s||1)+')">'
+ +'<path d="M-2.8 26L-1.6-22Q0-27 2.4-24L3.4 26Q0 29-2.8 26Z" fill="#8A5A33"/>'
+ +'<path class="lnf" d="M0-20V24" stroke="#C99A5E"/>'
+ +hoja(-1,-14,-24,.72)+hoja(1,-4,148,.68)+hoja(-1,7,-30,.62)
+ +'<path fill="'+U('fuegoG')+'" d="M0-38q7 8 3.4 14Q1-19-2-22q-5-6 2-16Z"/>'
+ +'<circle class="fuegoC" cx="0" cy="-27" r="2.4"/></g>'}
+function mano(x,y,s,voltear){return '<g transform="translate('+x+' '+y+') scale('+(voltear?-1:1)*(s||1)+' '+(s||1)+')">'
+ +'<path fill="'+U('vestG')+'" d="M-30 16L-8 4l5 12L-24 26Z"/><path class="ln" d="M-11 5l6 12"/>'
+ +'<path fill="'+U('pielG')+'" d="M-8 6C-2-4 8-10 18-11l9-5q3-1 2.6 2.4L24-6q8-4 12-3-3 5-9 7 6 0 8 3-6 4-13 3-4 7-14 8Q-6 13-8 6Z"/>'
+ +'<path class="lno" d="M2 2q8-4 16-4M6 8q7-1 12-4" opacity=".55"/></g>'}
+function arteMayor(n){
+ const H='<circle fill="'+U('halo')+'" cx="60" cy="80" r="46"/>';
+ const suelo='<path class="lnv" d="M16 132q22-8 44 0t44 0" opacity=".8"/>';
+ switch(n){
+ case 0:return H+solRostro(92,44,11)
+  +'<path class="amaO" d="M10 134L58 96l14 6-8 32Z"/><path class="amaS" d="M58 96l14 6-4 12-16-4Z" opacity=".8"/>'
+  +figuraEntera(50,74,.92,{brazos:true})+'<path class="ln" d="M64 52l14-16"/><circle fill="'+U('rosaG')+'" cx="82" cy="32" r="7"/><path class="lnr" d="M76 28q6 4 12 0"/>'
+  +'<g transform="translate(84 118)"><ellipse class="crema" cx="0" cy="0" rx="10" ry="6"/><circle class="crema" cx="10" cy="-6" r="4.6"/><path class="crema" d="M12-10l4-4 1 6Z"/><path class="lnc" d="M-6 5v8M6 5v8M-10-2q-6-6-3-11" stroke-width="2.6"/><circle class="osc" cx="11.6" cy="-7" r="1"/></g>'
+  +rosa(24,126,.8)+hoja(16,130,-20,.9);
+ case 1:return H+infinito(60,40,.95)+pentaculo(60,66,19)
+  +mano(52,104,1.05)+destello(34,56,5)+destello(88,52,4.4)
+  +'<path class="ln" d="M22 128h76M28 128v-8M92 128v-8"/>'
+  +caliz(32,112,.5)+espada(90,104,.52,18)+basto(24,104,.5,-14)
+  +rosa(98,126,.75)+rama(14,96,false,.8);
+ case 2:return H+lunaC(60,36,9,false)
+  +'<rect class="osc" x="18" y="44" width="11" height="88" rx="3"/><rect class="osc" x="91" y="44" width="11" height="88" rx="3"/>'
+  +'<path class="lnf" d="M18 56h11M18 120h11M91 56h11M91 120h11"/><text x="23.5" y="92" text-anchor="middle" font-size="10">B</text><text x="96.5" y="92" text-anchor="middle" font-size="10">J</text>'
+  +dama(60,80,1.12,{luz:true})+corona(60,40,.72)
+  +rosa(28,128,.95)+rosa(92,128,.95)+rama(15,98,false,.85)+rama(105,98,true,.85);
+ case 3:return H+corona(60,38,.95)+dama(60,82,1.14,{collar:true})
+  +'<path fill="'+U('rosaG')+'" d="M60 122c-13-10-15-23-7-27 4-2 7 1 7 5 0-4 3-7 7-5 8 4 6 17-7 27Z"/><path class="lnc" d="M60 104v13M54 110h12"/>'
+  +'<g stroke="#E3B655" stroke-width="1.8" fill="#E9BE62"><path class="lnf" d="M24 132q-2-26 4-44M96 132q2-26-4-44"/>'
+  +'<ellipse cx="26" cy="92" rx="3" ry="6" transform="rotate(-18 26 92)"/><ellipse cx="30" cy="104" rx="3" ry="6" transform="rotate(16 30 104)"/><ellipse cx="94" cy="92" rx="3" ry="6" transform="rotate(18 94 92)"/><ellipse cx="90" cy="104" rx="3" ry="6" transform="rotate(-16 90 104)"/></g>'
+  +rosa(20,128,.8)+rosa(100,128,.8);
+ case 4:return H+'<path class="amaO" d="M12 134l20-34 14 18 12-26 16 24 12-16 22 34Z" opacity=".85"/>'
+  +'<rect fill="'+U('oro')+'" x="34" y="52" width="52" height="80" rx="6" opacity=".28"/><path class="ln" d="M34 132V58q26-14 52 0v74"/>'
+  +caballero(60,84,1.14,{barba:true,armadura:true})+corona(60,42,1)
+  +'<g transform="translate(28 62)"><circle class="crema" cx="0" cy="0" r="7"/><path class="lnc" d="M-6-4q-9-2-9-11M6-4q9-2 9-11" stroke-width="2.6"/></g>'
+  +'<g transform="translate(92 62)"><circle class="crema" cx="0" cy="0" r="7"/><path class="lnc" d="M-6-4q-9-2-9-11M6-4q9-2 9-11" stroke-width="2.6"/></g>'
+  +'<circle fill="'+U('amaG')+'" cx="88" cy="108" r="8"/><path class="ln" d="M88 96v-7M83 92h10"/>';
+ case 5:return H+'<rect class="osc" x="16" y="48" width="10" height="84" rx="3"/><rect class="osc" x="94" y="48" width="10" height="84" rx="3"/>'
+  +caballero(60,88,1.16,{barba:true})
+  +'<g transform="translate(60 40)"><path fill="'+U('oro')+'" d="M-13 12Q-14-8 0-18Q14-8 13 12Q0 17-13 12Z"/><path class="lnf" d="M-13 2q13 6 26 0M-11-7q11 5 22 0" stroke="#9C6B1E"/><path class="lnc" d="M0-24v9M-4.4-20h8.8"/></g>'
+  +'<g transform="translate(38 118) rotate(-32)"><circle class="ln" cx="0" cy="-9" r="5.4"/><path class="ln" d="M0-4v17M0 8h7M0 13h5"/></g>'
+  +'<g transform="translate(82 118) rotate(32)"><circle class="ln" cx="0" cy="-9" r="5.4"/><path class="ln" d="M0-4v17M0 8h-7M0 13h-5"/></g>'
+  +figuraEntera(30,112,.62)+figuraEntera(90,112,.62);
+ case 6:return H+solRostro(60,42,13)
+  +alas(60,66,.92)+figuraEntera(60,84,.8,{brazos:true})
+  +dama(38,104,.82)+caballero(82,104,.82)
+  +'<path class="lnv" d="M18 132q0-30 8-44M102 132q0-30-8-44"/>'
+  +'<circle fill="'+U('rosaG')+'" cx="24" cy="92" r="4"/><circle fill="'+U('rosaG')+'" cx="17" cy="104" r="3.6"/><circle fill="'+U('fuegoG')+'" cx="96" cy="92" r="4.4"/><circle fill="'+U('fuegoG')+'" cx="103" cy="104" r="3.8"/>'
+  +'<path fill="'+U('rosaG')+'" d="M60 134c-8-6-9-14-4-16 2.4-1 4 .6 4 3 0-2.4 1.6-4 4-3 5 2 4 10-4 16Z"/>';
+ case 7:return H+'<path class="vest" d="M28 52q32-20 64 0l-6 10q-26-13-52 0Z"/><path class="ln" d="M28 52q32-20 64 0"/>'
+  +destello(44,46,3.6,'crema')+destello(60,40,4.2,'crema')+destello(76,46,3.6,'crema')
+  +caballero(60,80,.98,{armadura:true})+corona(60,50,.7)
+  +'<path fill="'+U('oro')+'" d="M32 104h56l-6 22H38Z"/><path class="lnf" d="M38 112h44" stroke="#9C6B1E"/>'
+  +'<circle class="osc" cx="40" cy="130" r="8"/><circle class="ln" cx="40" cy="130" r="8"/><circle class="osc" cx="80" cy="130" r="8"/><circle class="ln" cx="80" cy="130" r="8"/>'
+  +'<g transform="translate(24 112)"><ellipse class="crema" cx="0" cy="6" rx="11" ry="6.4"/><circle fill="'+U('pielG')+'" cx="9" cy="-4" r="5.4"/><path class="lnc" d="M-8 11v9M7 11v9" stroke-width="2.8"/></g>'
+  +'<g transform="translate(96 112) scale(-1 1)"><ellipse class="osc" cx="0" cy="6" rx="11" ry="6.4"/><circle fill="'+U('pielG')+'" cx="9" cy="-4" r="5.4"/><path class="ln" d="M-8 11v9M7 11v9" stroke-width="2.8"/></g>';
+ case 8:return H+infinito(60,38,.9)
+  +'<g transform="translate(60 108)"><circle fill="'+U('fuegoG')+'" cx="0" cy="0" r="27"/>'
+  +'<circle fill="#E8A85C" cx="0" cy="2" r="19"/>'
+  +'<path class="lno" d="M-10-2q3.4 2.6 6.8 0M3.2-2q3.4 2.6 6.8 0"/>'
+  +'<path d="M-4 7h8l-4 5Z" fill="#8E4A2A"/><path class="lno" d="M0 12q0 5-6 5M0 12q0 5 6 5"/>'
+  +'<circle class="osc" cx="-8" cy="-12" r="4.6"/><circle class="osc" cx="8" cy="-12" r="4.6"/><circle fill="#E8A85C" cx="-8" cy="-12" r="2.4"/><circle fill="#E8A85C" cx="8" cy="-12" r="2.4"/></g>'
+  +dama(60,58,.86)+rosa(24,128,.85)+rosa(96,128,.85)+rama(14,100,false,.8)+rama(106,100,true,.8);
+ case 9:return H+'<path class="amaO" d="M8 134l30-40 20 24 18-30 36 46Z" opacity=".9"/><path class="crema" d="M76 88l6 8-12 2Z" opacity=".9"/>'
+  +'<g transform="translate(48 84)"><path fill="'+U('vestG')+'" d="M0-30C-14-22-17 8-19 48L19 48C17 8 14-22 0-30Z"/>'
+  +'<path fill="'+U('peloG')+'" d="M-13-24Q0-40 13-24Q12-8 0-6Q-12-8-13-24Z"/>'
+  +'<ellipse fill="'+U('pielG')+'" cx="0" cy="-17" rx="7.6" ry="9.4"/>'
+  +'<path fill="'+U('peloG')+'" d="M-7-12Q-6 4 0 8Q6 4 7-12Q4-6 0-5.6Q-4-6-7-12Z"/>'
+  +'<path class="lnc" d="M-5-19q2 1.6 4 0M1-19q2 1.6 4 0" stroke="#3A2410" fill="none" stroke-width="1.4"/><path class="lnc" d="M14 2l10 46" stroke-width="3"/></g>'
+  +'<g transform="translate(82 74)"><circle fill="'+U('halo')+'" cx="0" cy="6" r="24"/>'
+  +'<path class="ln" d="M0-16v6M-11-10h22"/><path fill="'+U('oro')+'" d="M-12-10h24l-3.4 30H-8.6Z" opacity=".92"/>'
+  +destello(0,5,9,'crema')+'<path class="lnf" d="M-9 20h18" stroke="#9C6B1E"/></g>';
+ case 10:{let radios='';for(let i=0;i<8;i++){const a=i*Math.PI/4;radios+='<path class="ln" d="M60 82L'+(60+Math.cos(a)*31).toFixed(1)+' '+(82+Math.sin(a)*31).toFixed(1)+'"/>'
+   +destello((60+Math.cos(a)*31).toFixed(1),(82+Math.sin(a)*31).toFixed(1),3.4,'oroC')}
+  return H+'<circle fill="'+U('amaG')+'" cx="60" cy="82" r="36" opacity=".5"/><circle class="ln" cx="60" cy="82" r="36" stroke-width="2.6"/><circle class="lnf" cx="60" cy="82" r="27"/>'+radios
+  +'<circle fill="'+U('oro')+'" cx="60" cy="82" r="10"/><path class="lno" d="M54 80q3 2.4 6 0M60 80q3 2.4 6 0" transform="translate(-3 0)"/>'
+  +'<g transform="translate(60 38)"><ellipse class="crema" cx="0" cy="4" rx="10" ry="5.6"/><circle fill="'+U('pielG')+'" cx="8" cy="-4" r="4.8"/><path class="lnc" d="M-6 9v7M6 9v7" stroke-width="2.6"/></g>'
+  +'<path class="lnr" d="M24 96q-8 14 4 24M96 68q8-14-4-24" stroke-width="3"/>'
+  +destello(22,44,4.6,'crema')+destello(98,44,4.6,'crema')+destello(22,124,4.2,'crema')+destello(98,124,4.2,'crema')}
+ case 11:return H+'<rect class="osc" x="15" y="46" width="10" height="86" rx="3"/><rect class="osc" x="95" y="46" width="10" height="86" rx="3"/>'
+  +dama(60,86,1.05)+corona(60,46,.85)
+  +espada(94,78,.95)
+  +'<g transform="translate(28 94)"><path class="ln" d="M0-26v34M-19-18h38"/><path class="lnf" d="M-19-18l-8 16M-19-18l8 16M19-18l-8 16M19-18l8 16"/>'
+  +'<path fill="'+U('oro')+'" d="M-29-2a10 6 0 0 0 20 0Z"/><path fill="'+U('oro')+'" d="M9-2a10 6 0 0 0 20 0Z"/><circle fill="'+U('oro')+'" cx="0" cy="-26" r="3.6"/></g>';
+ case 12:return H+'<path class="lnc" d="M18 44h84" stroke-width="4.6"/><path class="lnv" d="M18 44q-4 18 4 30M102 44q4 18-4 30"/>'
+  +hoja(20,58,-30,.8)+hoja(100,58,160,.8)
+  +'<g transform="translate(60 88)"><path class="lnc" d="M0-44v22" stroke-width="4"/>'
+  +'<path fill="'+U('vestG')+'" d="M-11-24h22l5 34H-16Z"/>'
+  +'<path class="lnc" d="M-12 2L-30 18M12 2L30 18" stroke-width="4"/>'
+  +'<circle fill="'+U('halo')+'" cx="0" cy="24" r="19"/><ellipse fill="'+U('pielG')+'" cx="0" cy="24" rx="8.6" ry="10.6"/>'
+  +'<path fill="'+U('peloG')+'" d="M-8.6 20q8.6 7 17.2 0l-2 12q-6.6 4-13.2 0Z"/>'
+  +'<path class="lno" d="M-5.4 22q2 1.6 4 0M1.4 22q2 1.6 4 0"/></g>'
+  +suelo;
+ case 13:return '<circle fill="'+U('halo')+'" cx="88" cy="112" r="30"/>'
+  +solRostro(88,112,10)+'<rect class="osc" x="70" y="104" width="9" height="30"/><rect class="osc" x="97" y="104" width="9" height="30"/>'
+  +'<path class="ln" d="M14 128q20-7 40 0t52 0" stroke="#7FB3D9"/>'
+  +'<g transform="translate(54 84)"><path fill="'+U('peloG')+'" d="M0-40C-16-32-19 6-21 50L21 50C19 6 16-32 0-40Z"/>'
+  +'<ellipse class="crema" cx="0" cy="-24" rx="10" ry="12"/>'
+  +'<circle class="osc" cx="-4" cy="-26" r="3"/><circle class="osc" cx="4" cy="-26" r="3"/><path class="osc" d="M0-20l2.6 5h-5.2Z"/>'
+  +'<path class="lno" d="M-5-11v5M0-10.4V-5M5-11v5"/>'
+  +'<path class="lnc" d="M16-6l22-30" stroke-width="3.2"/><path fill="'+U('plataG')+'" d="M38-36q16 2 20 16-12-8-22-6Z"/></g>'
+  +'<path class="ln" d="M16 40v68"/><path class="crema" d="M16 40h26v18H16Z"/>'+rosa(29,49,.8)
+  +rosa(24,128,.8)+hoja(96,128,150,.9);
+ case 14:return H+alas(60,62,1.05,'amaC')+dama(60,80,1.05)
+  +'<path class="ln" d="M60 36l4 8 9 1-6.4 6 1.6 9-8.2-4.4L52 60l1.6-9L47 45l9-1Z" fill="'+U('oro')+'"/>'
+  +caliz(36,102,.62)+caliz(84,112,.62)
+  +'<path class="lnr" d="M42 92q18 10 36 12" stroke="#7FB3D9" stroke-width="2.6"/>'
+  +'<path class="ln" d="M44 134q8-10 16-18 8 8 16 18" opacity=".8"/>'
+  +'<g transform="translate(24 122)"><path class="lnv" d="M0 12V-4"/><path fill="'+U('amaG')+'" d="M0-16q6 8 0 14-6-6 0-14Z"/><path class="amaC" d="M-9-8q8 1 9 9-8 0-9-9ZM9-8q-8 1-9 9 8 0 9-9Z"/></g>'
+  +'<g transform="translate(96 122)"><path class="lnv" d="M0 12V-4"/><path fill="'+U('amaG')+'" d="M0-16q6 8 0 14-6-6 0-14Z"/><path class="amaC" d="M-9-8q8 1 9 9-8 0-9-9ZM9-8q-8 1-9 9 8 0 9-9Z"/></g>';
+ case 15:return H+'<path class="osc" d="M38 52q-14-18-26-20 10 12 12 26M82 52q14-18 26-20-10 12-12 26"/>'
+  +'<path class="lnr" d="M44 40q-8-14-18-16M76 40q8-14 18-16" stroke-width="3.4"/>'
+  +caballero(60,86,1.12,{barba:true,vestido:'url(#peloG'+TVU+')'})
+  +'<g transform="translate(60 42) rotate(180)">'+pentaculo(0,0,13)+'</g>'
+  +'<path class="lnf" d="M34 122q26 12 52 0" stroke="#E8C87E"/>'
+  +figuraEntera(32,116,.58)+figuraEntera(88,116,.58)
+  +'<path fill="'+U('fuegoG')+'" d="M60 134q8-10 3-20-2 6-6 6 1-8-4-13-1 12 7 27Z"/>';
+ case 16:return '<path fill="'+U('fuegoG')+'" d="M74 30l-16 24h11L54 82l26-34H68l12-18Z"/>'
+  +'<path class="osc" d="M42 134V66l9-8 9 8 9-8 9 8v68Z"/><path class="lnf" d="M42 84h36M42 104h36"/>'
+  +'<rect class="fuego" x="55" y="90" width="10" height="14" rx="4"/><rect class="fuegoC" x="57.4" y="112" width="5.4" height="10" rx="2.6"/>'
+  +corona(88,58,.9)+'<path class="lnr" d="M80 70q8 8 18 6"/>'
+  +'<g transform="translate(28 96) rotate(-38)">'+figuraEntera(0,0,.66,{brazos:true})+'</g>'
+  +'<g transform="translate(94 104) rotate(42)">'+figuraEntera(0,0,.62,{brazos:true})+'</g>'
+  +'<circle fill="'+U('fuegoG')+'" cx="36" cy="58" r="4.6"/><circle fill="'+U('fuegoG')+'" cx="88" cy="84" r="4"/><circle fill="'+U('fuegoG')+'" cx="26" cy="76" r="3.4"/>'
+  +'<path class="amaO" d="M10 134l24-14 18 10 20-12 38 16Z"/>';
+ case 17:return '<circle fill="'+U('halo')+'" cx="60" cy="58" r="38"/>'
+  +'<path fill="'+U('oro')+'" d="M60 26l5.4 20L86 40l-16 12 7 19-17-11-17 11 7-19-16-12 20.6 6Z"/>'
+  +destello(60,52,7,'crema')+destello(28,44,4.6,'crema')+destello(92,44,4.6,'crema')+destello(20,72,3.8,'crema')+destello(100,72,3.8,'crema')
+  +dama(60,104,.92)
+  +caliz(34,116,.55)+caliz(86,116,.55)
+  +'<path class="lnr" d="M38 126q-4 8-12 8M82 126q4 8 12 8" stroke="#7FB3D9"/>'
+  +'<path class="ln" d="M18 134q14-6 28 0t28 0 28 0" stroke="#7FB3D9"/>'
+  +'<g transform="translate(94 88)"><path class="lnc" d="M0 0q8-7 16-4-6 3-8 8M2 2q-6 6-13 5 5-4 6-9" stroke-width="2.2"/><circle class="crema" cx="2" cy="1" r="3"/></g>';
+ case 18:return H+lunaC(26,62,15,false)+lunaC(94,62,15,true)
+  +'<circle fill="'+U('amaG')+'" cx="60" cy="62" r="23"/><circle class="amaC" cx="52" cy="54" r="5" opacity=".7"/><circle class="amaO" cx="68" cy="70" r="6" opacity=".55"/><circle class="amaC" cx="66" cy="50" r="3.4" opacity=".7"/>'
+  +'<path class="lno" d="M46 60q4 3.4 8 0M66 60q4 3.4 8 0" stroke="#3A2055"/><path class="lno" d="M55 74q5 3.4 10 0" stroke="#3A2055"/>'
+  +destello(60,34,4.6,'crema')
+  +cristal(60,134,34)+cristal(38,134,22,true)+cristal(82,134,22)
+  +rosa(24,124,.95)+rosa(96,124,.95)+rama(14,98,false,.85)+rama(106,98,true,.85);
+ case 19:return H+solRostro(60,72,27)+nubes(118)
+  +'<g transform="translate(30 128)"><path class="lnv" d="M0 8V-6"/><circle fill="'+U('oro')+'" cx="0" cy="-12" r="7"/><circle class="osc" cx="0" cy="-12" r="3.6" opacity=".65"/></g>'
+  +'<g transform="translate(90 128)"><path class="lnv" d="M0 8V-6"/><circle fill="'+U('oro')+'" cx="0" cy="-12" r="7"/><circle class="osc" cx="0" cy="-12" r="3.6" opacity=".65"/></g>'
+  +destello(24,42,4.6)+destello(96,42,4.6);
+ case 20:return H+alas(60,54,1,'crema')
+  +'<g transform="translate(60 66)"><ellipse fill="'+U('pielG')+'" cx="0" cy="-16" rx="9" ry="11"/><path fill="'+U('peloG')+'" d="M-9.6-19C-9-30 9-30 9.6-19C7-25-7-25-9.6-19Z"/>'
+  +'<path class="crema" d="M-16 26C-13 4-7-4 0-4C7-4 13 4 16 26Z"/><path class="lnf" d="M0-2V24"/></g>'
+  +'<g transform="translate(84 78) rotate(24)"><path fill="'+U('oro')+'" d="M-4-4h30l10-8v24l-10-8H-4Z"/><rect class="crema" x="8" y="8" width="20" height="24"/><path class="lnr" d="M18 12v16M12 18h12"/></g>'
+  +'<path class="amaO" d="M10 134l22-20 18 12 20-16 40 24Z"/>'
+  +figuraEntera(34,116,.7,{brazos:true})+figuraEntera(60,120,.74,{brazos:true})+figuraEntera(86,116,.7,{brazos:true});
+ case 21:{let laurel='';for(let i=0;i<9;i++){const a=Math.PI*(.08+i*.105);
+   laurel+=hoja((60-Math.cos(a)*40).toFixed(1),(84-Math.sin(a)*50).toFixed(1),(-40-i*14),.82)
+   +hoja((60+Math.cos(a)*40).toFixed(1),(84-Math.sin(a)*50).toFixed(1),(220+i*14),.82)}
+  return H+'<ellipse class="lnf" cx="60" cy="84" rx="40" ry="50"/>'+laurel
+  +'<path fill="'+U('rosaG')+'" d="M60 128c-7-5.4-8-12.4-3.6-14.4 2.2-.9 3.6.5 3.6 2.6 0-2.1 1.4-3.5 3.6-2.6C68 115.6 67 122.6 60 128Z"/>'
+  +figuraEntera(60,88,1.06,{brazos:true})
+  +'<path class="lnr" d="M40 66q20-14 40 0M42 112q18 10 36 0" opacity=".85"/>'
+  +destello(22,40,4.4,'crema')+destello(98,40,4.4,'crema')+destello(22,128,4,'crema')+destello(98,128,4,'crema')}
+ default:return H+destello(60,80,22)}
+}
+function simboloPalo(palo,x,y,e,rot){
+ if(palo==='Copas')return caliz(x,y,(e||1)*.92);
+ if(palo==='Espadas')return espada(x,y,(e||1)*.92,rot||0);
+ if(palo==='Bastos')return basto(x,y,(e||1)*.92,rot||0);
+ return '<g transform="translate('+x+' '+y+')">'+pentaculo(0,0,17*(e||1))+'</g>'}
+const POS_PUNTOS={2:[[60,52],[60,108]],3:[[60,44],[38,96],[82,96]],4:[[38,50],[82,50],[38,108],[82,108]],
+5:[[36,46],[84,46],[60,78],[36,110],[84,110]],6:[[38,44],[82,44],[38,78],[82,78],[38,112],[82,112]],
+7:[[36,42],[84,42],[60,60],[36,80],[84,80],[36,114],[84,114]],
+8:[[36,40],[84,40],[36,66],[84,66],[36,92],[84,92],[36,116],[84,116]],
+9:[[34,42],[60,42],[86,42],[34,78],[60,78],[86,78],[34,114],[60,114],[86,114]],
+10:[[34,40],[86,40],[60,54],[34,72],[86,72],[34,96],[86,96],[60,106],[34,120],[86,120]]};
 const NUM_RANGO={As:1,Dos:2,Tres:3,Cuatro:4,Cinco:5,Seis:6,Siete:7,Ocho:8,Nueve:9,Diez:10};
-function arteCarta(c){
- if(c.mayor)return ART_MAYOR[c.num]||ART_MAYOR[17];
- const n=NUM_RANGO[c.rango];
- if(n)return POS_PUNTOS[n].map(([x,y])=>simboloPalo(c.palo,x,y,n===1?1.9:n>7?.72:.9)).join('');
- const corona=c.rango==='Reina'?'<path class="b" d="M34 44l6-16 10 12 10-12 6 16Z"/>':c.rango==='Rey'?'<path class="b" d="M32 46l5-20 13 13 13-13 5 20Z"/><path class="l" d="M50 24v-8M45 20h10"/>':c.rango==='Caballo'?'<path class="l" d="M34 58q-4-24 14-30l8 10-10 6q10 2 8 14Z"/><circle class="fb2" cx="46" cy="40" r="2.6"/>':'<path class="b" d="M36 48q14-18 28 0l-6 8H42Z"/>';
- return corona+'<circle class="p" cx="50" cy="66" r="11"/><path class="l" d="M34 118V92q16-10 32 0v26"/>'+simboloPalo(c.palo,50,102,.85)}
+const COLOR_PALO={Copas:'#EE9DBE',Espadas:'#B9C2DE',Bastos:'#F2B25C',Oros:'#E9BE62'};
+function arteMenor(c){
+ const n=NUM_RANGO[c.rango],H='<circle fill="'+U('halo')+'" cx="60" cy="80" r="46"/>';
+ if(n===1){
+  let extra='';
+  if(c.palo==='Copas')extra=lunaC(60,40,10,false)+'<path class="ln" d="M34 128q13-6 26 0t26 0" stroke="#7FB3D9"/>'
+   +'<g transform="translate(26 118)"><path class="lnv" d="M0 14V0"/><path class="crema" d="M0-14q7 8 0 15-7-7 0-15Z"/><path class="rosaC" d="M-10-7q9 1 10 10-9 0-10-10ZM10-7q-9 1-10 10 9 0 10-10Z"/></g>'
+   +'<g transform="translate(94 118)"><path class="lnv" d="M0 14V0"/><path class="crema" d="M0-14q7 8 0 15-7-7 0-15Z"/><path class="rosaC" d="M-10-7q9 1 10 10-9 0-10-10ZM10-7q-9 1-10 10 9 0 10-10Z"/></g>';
+  else if(c.palo==='Espadas')extra=corona(60,44,.95)+rama(16,96,false,.9)+rama(104,96,true,.9);
+  else if(c.palo==='Bastos')extra='<path class="amaO" d="M10 134l26-22 20 14 22-18 32 26Z" opacity=".9"/>'+rosa(26,126,.85)+rosa(94,126,.85);
+  else extra=rama(15,94,false,.95)+rama(105,94,true,.95)+rosa(28,128,.85)+rosa(92,128,.85);
+  return H+extra+simboloPalo(c.palo,60,c.palo==='Copas'?88:82,1.65)
+   +destello(30,52,4.6)+destello(90,52,4.6)}
+ if(c.palo==='Espadas'&&n===3){
+  return H+'<path fill="'+U('rosaG')+'" d="M60 124C34 104 30 76 44 66c8-6 16-1 16 8 0-9 8-14 16-8 14 10 10 38-16 58Z"/>'
+   +'<path class="lnc" d="M60 80q-3 18 2 34" opacity=".55"/>'
+   +espada(60,64,1.05)+espada(38,70,.92,-24)+espada(82,70,.92,24)
+   +rosa(24,126,.9)+rosa(96,126,.9)+rama(14,98,false,.8)+rama(106,98,true,.8)}
+ if(n){
+  const e=n>7?.66:n>5?.78:.92;
+  let out=H+'<ellipse class="lnf" cx="60" cy="80" rx="42" ry="52" opacity=".5"/>'
+   +rama(13,92,false,.8)+rama(107,92,true,.8);
+  out+=POS_PUNTOS[n].map(function(p,i){
+   const rot=c.palo==='Espadas'||c.palo==='Bastos'?(i%2?7:-7):0;
+   return simboloPalo(c.palo,p[0],p[1],e,rot)}).join('');
+  return out+rosa(24,130,.7)+rosa(96,130,.7)}
+ // Figuras de la corte
+ const esReina=c.rango==='Reina',esRey=c.rango==='Rey',esCaballo=c.rango==='Caballo';
+ let out=H+'<path class="lnf" d="M26 134V62q34-30 68 0v72" opacity=".85"/>'
+  +'<path class="vest" d="M26 134V62q34-30 68 0v72Z" opacity=".35"/>';
+ if(esCaballo){
+  out+='<g transform="translate(50 114)"><ellipse fill="'+U('peloG')+'" cx="0" cy="8" rx="30" ry="15"/>'
+   +'<path fill="'+U('peloG')+'" d="M20 2q4-22 20-30l8 12-12 8q8 4 4 14Z"/>'
+   +'<path class="lnf" d="M28-20q10-8 18-6M24 0q12-14 22-20" stroke="#E8C87E"/>'
+   +'<circle class="crema" cx="38" cy="-20" r="2.2"/>'
+   +'<path class="ln" d="M-20 20v14M16 20v14M-30 2q-10 8-6 20" stroke-width="4"/></g>'
+   +caballero(44,64,.92,{armadura:true})+simboloPalo(c.palo,94,56,.82);
+ }else if(esReina){
+  out+=dama(54,84,1.16,{collar:true})+corona(54,42,1)+simboloPalo(c.palo,92,96,.95)
+   +rosa(24,128,.9)+rama(14,96,false,.85);
+ }else if(esRey){
+  out+=caballero(54,84,1.16,{barba:true,armadura:true})+corona(54,42,1.05)+simboloPalo(c.palo,92,96,.95)
+   +cristal(24,134,20)+rama(106,96,true,.85);
+ }else{ // Sota
+  out+='<g transform="translate(52 84)"><path fill="'+U('vestG')+'" d="M-22 50C-20 28-11 18 0 18C11 18 20 28 22 50Z"/>'
+   +'<ellipse fill="'+U('pielG')+'" cx="0" cy="-6" rx="11" ry="13.6"/>'
+   +'<path fill="'+U('rosaG')+'" d="M-14-15q14-18 28 0l-5 5H-9Z"/><path class="lnf" d="M-14-15q14 6 28 0" stroke="#F2D492"/>'
+   +'<circle fill="'+U('oro')+'" cx="13" cy="-14" r="3.4"/>'
+   +'<path class="lno" d="M-7-6.4q2.4 1.8 4.8 0M2.2-6.4q2.4 1.8 4.8 0"/><path d="M-3 3.4Q0 2 3 3.4Q0 5.8-3 3.4Z" fill="#B23A5E"/></g>'
+   +simboloPalo(c.palo,90,88,1.05)+rosa(24,128,.85)+rama(14,96,false,.8);
+ }
+ return out}
+function arteCarta(c){return c.mayor?arteMayor(c.num):arteMenor(c)}
+function esquina(x,y,fx,fy){return '<g transform="translate('+x+' '+y+') scale('+fx+' '+fy+')">'
+ +'<path class="lnf" d="M0 16Q0 0 16 0"/><path class="lnf" d="M0 10Q0 0 10 0" opacity=".7"/>'
+ +'<circle class="oroS" cx="3.4" cy="3.4" r="1.9"/>'+destello(13,13,3,'oroC')+'</g>'}
+function placaNombre(nombre){
+ const may=nombre.toUpperCase();let lineas=[may];
+ if(may.length>15){const palabras=may.split(' ');let mejor=null;
+  for(let i=1;i<palabras.length;i++){const a=palabras.slice(0,i).join(' '),b=palabras.slice(i).join(' ');
+   const dif=Math.abs(a.length-b.length);if(!mejor||dif<mejor.dif)mejor={dif,lineas:[a,b]}}
+  lineas=mejor.lineas}
+ const fs=lineas.length>1?9.2:(may.length>13?9:may.length>11?10:11);
+ const y0=lineas.length>1?154.5:160;
+ const textos=lineas.map(function(l,i){return '<text class="nomTxt" x="60" y="'+(y0+i*11)+'" text-anchor="middle" font-size="'+fs+'">'+l+'</text>'}).join('');
+ return '<path d="M22 142h76l7 7v13l-7 7H22l-7-7v-13Z" fill="#1D0F30" stroke="#D9A94A" stroke-width="1.6"/>'
+ +'<path d="M25 145h70l5.4 5.4v10.2L95 166H25l-5.4-5.4v-10.2Z" fill="none" stroke="#B98A2F" stroke-width=".7" opacity=".8"/>'
+ +destello(60,lineas.length>1?167.5:166.5,2.8,'oroC')+textos}
 function cartaVisual(c,pos,sinPie){
  const fig=el('figure',{className:'figVisual'});
  if(pos)fig.append(el('span',{className:'posVisual',textContent:pos}));
- const marco=el('div',{className:c.invertida?'girada':''});
- marco.innerHTML='<svg class="tv" viewBox="0 0 100 150" role="img" aria-label="'+c.nombre+(c.invertida?', invertida':'')+'"><rect class="marco" x="4" y="4" width="92" height="142" rx="11"/><rect class="marcoIn" x="11" y="11" width="78" height="128" rx="8"/>'+arteCarta(c)+'<text x="50" y="134" text-anchor="middle" font-size="8.5">'+(c.mayor?['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'][c.num]:c.rango+' · '+c.palo)+'</text></svg>';
- fig.append(marco);if(!sinPie)fig.append(el('figcaption',{},el('b',{textContent:c.nombre}),c.invertida?'invertida':'derecha'));
+ const semilla=c.mayor?c.num+3:(NUM_RANGO[c.rango]||11)*7+c.palo.length*13;
+ const valor=c.mayor?ROMANOS[c.num]:(c.rango==='As'?'AS':NUM_RANGO[c.rango]?ROMANOS[NUM_RANGO[c.rango]]:'');
+ const arte=c.invertida?'<g transform="rotate(180 60 82)">'+arteCarta(c)+'</g>':arteCarta(c);
+ const marco=el('div',{});
+ marco.innerHTML='<svg class="tv" viewBox="0 0 120 180" role="img" aria-label="'+c.nombre+(c.invertida?', invertida':'')+'">'
+ +tvDefs()
+ +'<rect class="marco" x="3" y="3" width="114" height="174" rx="12" fill="'+U('fondo')+'"/>'
+ +'<g clip-path="url(#recorte'+TVU+')">'
+ +'<ellipse fill="'+U('neblina')+'" cx="30" cy="52" rx="42" ry="30"/>'
+ +'<ellipse fill="'+U('neblina')+'" cx="94" cy="118" rx="44" ry="32"/>'
+ +tvEstrellas(semilla)
+ +arte
+ +'<rect x="8" y="8" width="104" height="164" rx="9" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5"/>'
+ +'</g>'
+ +'<rect class="marcoIn" x="8" y="8" width="104" height="164" rx="9"/>'
+ +'<rect class="marcoIn2" x="11.4" y="11.4" width="97.2" height="157.2" rx="7.4"/>'
+ +esquina(12,12,1,1)+esquina(108,12,-1,1)+esquina(12,168,1,-1)+esquina(108,168,-1,-1)
+ +(valor?'<text class="numTxt" x="60" y="27" text-anchor="middle" font-size="'+(valor.length>4?10.5:12.5)+'">'+valor+'</text>'
+   +lunaC(38,22,5.4,false)+lunaC(82,22,5.4,true)
+  :destello(60,21,5.2,'oroC')+lunaC(38,22,5.4,false)+lunaC(82,22,5.4,true))
+ +(c.invertida?'<g><circle cx="102" cy="22" r="8.6" fill="#1D0F30" stroke="#E88BB0" stroke-width="1.4"/>'+lunaC(102,22,5.6,true,'#EE9DBE')+'</g>':'')
+ +placaNombre(c.nombre)
+ +'</svg>';
+ fig.append(marco);
+ if(!sinPie)fig.append(el('figcaption',{},el('b',{textContent:c.nombre}),c.invertida?'invertida':'derecha'));
  return fig}
 const RUNA_TRAZO={'ᚠ':'M30 16v52M30 28l16-11M30 42l16-11','ᚢ':'M22 16v52M22 16l20 14v38','ᚦ':'M24 16v52M24 28l18 12-18 12','ᚨ':'M24 16v52M24 18l18 12M24 32l18 12','ᚱ':'M24 16v52M24 18h12l8 10-8 10H24M32 38l14 30','ᚲ':'M44 22L24 42l20 20','ᚷ':'M20 20l24 44M44 20L20 64','ᚹ':'M24 16v52M24 18l18 11-18 11','ᚺ':'M20 16v52M44 16v52M20 42h24','ᚾ':'M32 16v52M18 30l28 24','ᛁ':'M32 16v52','ᛃ':'M42 18L24 34l18 12M22 70l18-16-18-12','ᛇ':'M32 16v52M32 16l12 10M32 68L20 58','ᛈ':'M24 16v52M24 20l18 10-10 12 10 12-18 10','ᛉ':'M32 34v34M32 34L16 16M32 34l16-18','ᛊ':'M42 16L24 34l18 14L24 68','ᛏ':'M32 28v40M16 16l16 12 16-12','ᛒ':'M24 16v52M24 18l18 12-18 12M24 42l18 12-18 14','ᛖ':'M20 22v46M44 22v46M20 22l12 12 12-12','ᛗ':'M20 28v40M44 28v40M20 16l24 24M44 16L20 40','ᛚ':'M26 16v52M26 18l18 14','ᛜ':'M32 20l16 22-16 22-16-22Z','ᛞ':'M14 20l18 22-18 22ZM50 20L32 42l18 22Z','ᛟ':'M32 14l16 20-16 16-16-16ZM24 50L14 70M40 50l10 20M24 50l16 20M40 50L24 70'};
 function runaVisual(x,pos){
@@ -1199,13 +2032,13 @@ function visualResultado(r){
  const vs=r.lineas.map(l=>l.visual).filter(Boolean);
  if(!vs.length)return '';
  const grid=el('div',{className:'tiradaVisual'+(vs.length===1?' una':'')});
- vs.forEach(v=>grid.append(v.tipo==='carta'?cartaVisual(v.carta,v.pos):runaVisual(v.runa,v.pos)));
+ vs.forEach(v=>{if(v.tipo!=='carta'){grid.append(runaVisual(v.runa,v.pos));return}const fig=cartaVisual(v.carta,v.pos);if(v.carta.mayor){fig.classList.add('tocable');fig.title='Ver ficha completa';fig.onclick=()=>abrirFichaArcano(v.carta)}grid.append(fig)});
  return grid}
 
 function tirarTarot(){
 const [titulo,posiciones]=TIRADAS[lec.tirada],pregunta=lec.pregunta.trim();
 const cartas=barajar(MAZO).slice(0,posiciones.length).map(c=>({...c,invertida:Math.random()<.3}));
-const lineas=cartas.map((c,i)=>({pos:posiciones[i],visual:{tipo:'carta',carta:c,pos:posiciones[i]},titulo:c.nombre+(c.invertida?' (invertida)':' (derecha)'),
+const lineas=cartas.map((c,i)=>({pos:posiciones[i],carta:c,visual:{tipo:'carta',carta:c,pos:posiciones[i]},titulo:c.nombre+(c.invertida?' (invertida)':' (derecha)'),
 detalle:explicarPosicion(posiciones[i],c.nombre,significadoCarta(c),pregunta,notaEnergia(puntajeCarta(c)))}));
 lec.resultado={titulo:'Tarot · '+titulo,pregunta,lineas,combinada:interpretacionTarot(posiciones,cartas,pregunta),guardada:false,fecha:today()};render()}
 const significadoRuna=x=>x.inv?x.r[3]:x.r[2];
@@ -1269,15 +2102,15 @@ const lista=el('div'),cuenta=el('p');
 const pintar=()=>{
 const q=normTxt(guiaBusca.trim());
 const res=MAZO.filter(c=>(guiaFiltro==='Todas'||(guiaFiltro==='Arcanos mayores'?c.mayor:c.palo===guiaFiltro))&&
-(!q||normTxt(c.nombre+' '+(c.palo||'arcano mayor')+' '+c.derecho+' '+c.invertido).includes(q)));
+(!q||normTxt(c.nombre+' '+(c.palo||'arcano mayor')+' '+c.derecho+' '+c.invertido+' '+(c.mayor?BIBLIO_TXT[c.num]:'')).includes(q)));
 cuenta.textContent='Mostrando '+res.length+' de 78 cartas.';
 lista.replaceChildren(...(res.length?res.map(c=>{const entrada=card(cartaVisual(c,'',true),
 el('div',{className:'guiaCartaTxt'},
 el('b',{textContent:c.nombre}),
 el('span',{className:'guiaPalo',textContent:c.mayor?'Arcano mayor':'Palo de '+c.palo}),
 el('p',{},el('b',{textContent:'Al derecho: '}),c.derecho),
-el('p',{},el('b',{textContent:'Invertida: '}),c.invertido)));
-entrada.classList.add('guiaCarta');return entrada}):
+el('p',{},el('b',{textContent:'Invertida: '}),c.invertido),btnFicha(c)));
+entrada.classList.add('guiaCarta');if(c.mayor){entrada.classList.add('tocable');entrada.onclick=()=>abrirFichaArcano(c);entrada.title='Ver ficha completa'}return entrada}):
 [card('Ninguna carta coincide con esa búsqueda. Prueba con el nombre de la carta o un palo: Bastos, Copas, Espadas u Oros.')]))};
 let guiaTimer;const buscar=el('input',{type:'search',placeholder:'Buscar carta o palo… ej. Luna, Copas, Reina',value:guiaBusca,oninput:()=>{guiaBusca=buscar.value;clearTimeout(guiaTimer);guiaTimer=setTimeout(pintar,140)}});
 const filtros=el('div',{className:'acts'});
@@ -1294,7 +2127,7 @@ return card(h3('📚 Aprende a leer tu tarot'),
 '5. Las invertidas no son «lo contrario» sin más. Suelen hablar de energía bloqueada, hacia adentro, retrasada o en exceso. Si te confunden al principio, puedes leer solo derechas y sumar invertidas cuando tengas práctica.\n\n'+
 '6. Combina la historia. Busca el hilo: qué carta abre, cuál cierra, si predominan arcanos mayores (tema de fondo) o un palo —Bastos: acción y deseo; Copas: emociones; Espadas: mente y palabras; Oros: cuerpo y dinero—. Termina con un consejo concreto y algo a cuidar.\n\n'+
 '7. Cierra y anota. Agradece, guarda tu mazo en su lugar y anota la lectura con fecha y pregunta. Al releerla semanas después se aprende muchísimo: ahí ves qué acertó y cómo hablas tú con las cartas.\n\n'+
-'Las 78 cartas, al derecho e invertida:',
+'Biblioteca de tarot — los 22 arcanos mayores: toca un arcano mayor para abrir su ficha completa.\n\nLas 78 cartas, al derecho e invertida:',
 el('label',{},'Buscar en la guía',buscar),filtros,cuenta,lista)}
 function lecturasView(){
 const modos=[['tarot','🃏 Tarot'],['runas','ᚱ Runas'],['iching','🪙 I Ching'],['guia','📚 Aprende']];
@@ -1325,7 +2158,7 @@ el('div',{className:'acts'},btn('Lanzar las monedas',tirarIChing,'pri'))))}
 const r=lec.resultado;
 if(r)out.push(card(h3(r.titulo),r.pregunta?'Pregunta: '+r.pregunta+'\n':'',visualResultado(r),
 el('b',{textContent:'Lectura explicada, paso a paso'}),'\n',
-...r.lineas.flatMap(l=>[el('b',{textContent:l.pos+': '+l.titulo}),'\n'+l.detalle+'\n']),
+...r.lineas.flatMap(l=>[el('b',{textContent:l.pos+': '+l.titulo}),'\n'+l.detalle+'\n',btnFicha(l.carta)]),
 el('b',{textContent:'Interpretación completa'}),'\n'+r.combinada,
 el('div',{className:'acts'},r.guardada?el('span',{textContent:'✓ Guardada en tu diario'}):btn('Guardar en mi diario',guardarLectura,'pri'))));
 const hist=db.diario.filter(x=>String(x.id||'').startsWith('lectura-')).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,10);
