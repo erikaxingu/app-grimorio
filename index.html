@@ -269,6 +269,165 @@ const sm=moon(sel);
 return [card(el('div',{className:'big',textContent:m[0]}),m[1]+': '+m[2].toLowerCase()+'\nPróximo sabbat: '+nextSabbat()),diaCard(),ritualCard(),avisosCard(),historialCard(),
 el('div',{className:'acts'},btn('‹',()=>move(-1)),el('b',{textContent:new Date(y,mo-1,1).toLocaleDateString('es-MX',{month:'long',year:'numeric'})}),btn('›',()=>move(1))),grid,
 card(sel.split('-').reverse().join('/')+' · '+sm[0]+' '+sm[1]+(sabbat(sel)?'\n✨ '+sabbat(sel):'')),...db.consultas.filter(c=>c.fecha===sel).map(c=>item('consultas',c))]}
+let aq={cargado:false,cargando:false,error:'',grupos:[],miembros:[],muro:[],sel:null,codigoPendiente:(new URLSearchParams(location.search).get('aquelarre')||'').toUpperCase()};
+if(aq.codigoPendiente)view='aquelarre';
+const nombreBruja=()=>db.nombre||(sessionUser?.email||'').split('@')[0]||'Brujita';
+const genCodigo=()=>Array.from({length:7},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+function aqError(e){const m=String(e?.message||e||'');
+if(/does not exist|schema cache|Could not find the table/i.test(m))return 'El aquelarre aún no está activado en la nube. Avísale a AppIA para crear las tablas.';
+if(/duplicate|unique/i.test(m))return 'Ese código ya existe o ya eres parte de ese aquelarre.';
+if(/row-level security|permission|not authorized|JWT/i.test(m))return 'No tienes permiso para eso en este aquelarre. Revisa que entraste con tu cuenta.';
+if(/Failed to fetch|Network/i.test(m))return 'Sin conexión. Revisa tu internet e inténtalo otra vez.';
+return 'Algo salió mal: '+m}
+async function cargarAquelarres(forzar){
+if(aq.cargando||(aq.cargado&&!forzar)||!sessionUser)return;
+aq.cargando=true;aq.error='';
+try{
+if(!sb)throw new Error('Sin conexión con la nube');
+const {data:mis,error:e1}=await sb.from('aquelarre_miembros').select('aquelarre_id,user_id,nombre_bruja').eq('user_id',sessionUser.id);
+if(e1)throw e1;
+const ids=[...new Set((mis||[]).map(x=>x.aquelarre_id))];
+if(!ids.length){aq.grupos=[];aq.miembros=[];aq.muro=[];aq.sel=null}
+else{
+const [g,m,w]=await Promise.all([
+sb.from('aquelarres').select('id,nombre,foto,codigo,creadora').in('id',ids),
+sb.from('aquelarre_miembros').select('aquelarre_id,user_id,nombre_bruja').in('aquelarre_id',ids),
+sb.from('aquelarre_muro').select('id,aquelarre_id,user_id,tipo,texto,created_at').in('aquelarre_id',ids).order('created_at',{ascending:false}).limit(200)]);
+if(g.error)throw g.error;if(m.error)throw m.error;if(w.error)throw w.error;
+aq.grupos=g.data||[];aq.miembros=m.data||[];aq.muro=w.data||[];
+if(!aq.grupos.some(x=>x.id===aq.sel))aq.sel=aq.grupos[0]?.id||null}
+aq.cargado=true;
+}catch(e){aq.error=aqError(e);aq.cargado=true}
+aq.cargando=false;
+if(view==='aquelarre')render()}
+async function crearAquelarre(nombre,foto){
+try{
+let grupo=null;
+for(let i=0;i<5&&!grupo;i++){
+const {data,error}=await sb.from('aquelarres').insert({nombre,foto:foto||null,codigo:genCodigo(),creadora:sessionUser.id}).select('id,nombre,foto,codigo,creadora').single();
+if(error){if(/duplicate|unique/i.test(error.message))continue;throw error}
+grupo=data}
+if(!grupo)throw new Error('No se pudo generar un código único, inténtalo otra vez.');
+const {error:e2}=await sb.from('aquelarre_miembros').insert({aquelarre_id:grupo.id,user_id:sessionUser.id,nombre_bruja:nombreBruja()});
+if(e2)throw e2;
+aq.sel=grupo.id;aq.codigoPendiente='';
+await cargarAquelarres(true);
+alert('👑 Aquelarre creado. Tu código de invitación es '+grupo.codigo);
+}catch(e){alert(aqError(e))}}
+async function unirseAquelarre(codigo){
+try{
+const cod=codigo.trim().toUpperCase();
+if(!cod)return alert('Escribe el código de invitación.');
+const {data:grupo,error}=await sb.from('aquelarres').select('id,nombre,foto,codigo,creadora').eq('codigo',cod).maybeSingle();
+if(error)throw error;
+if(!grupo)return alert('No encontré un aquelarre con ese código. Revisa que esté bien escrito.');
+if(aq.miembros.some(m=>m.aquelarre_id===grupo.id&&m.user_id===sessionUser.id)){aq.sel=grupo.id;render();return alert('Ya eres parte de «'+grupo.nombre+'» 🌙')}
+const {error:e2}=await sb.from('aquelarre_miembros').insert({aquelarre_id:grupo.id,user_id:sessionUser.id,nombre_bruja:nombreBruja()});
+if(e2)throw e2;
+aq.sel=grupo.id;aq.codigoPendiente='';
+await cargarAquelarres(true);
+alert('🌙 Ya eres parte de «'+grupo.nombre+'»');
+}catch(e){alert(aqError(e))}}
+async function compartirInvitacion(g){
+const url=location.origin+location.pathname+'?aquelarre='+encodeURIComponent(g.codigo);
+const texto='🌙 Únete a mi aquelarre «'+g.nombre+'» en Mi Grimorio. Código de invitación: '+g.codigo;
+try{if(navigator.share){await navigator.share({title:'Mi aquelarre',text:texto,url});return}}
+catch(e){if(e.name==='AbortError')return}
+try{await navigator.clipboard.writeText(texto+'\n'+url);alert('Enlace de invitación copiado 💌')}
+catch{prompt('Copia tu enlace de invitación:',url)}}
+async function publicarMuro(tipo,texto){
+try{
+const {error}=await sb.from('aquelarre_muro').insert({aquelarre_id:aq.sel,user_id:sessionUser.id,tipo,texto});
+if(error)throw error;
+await cargarAquelarres(true);
+}catch(e){alert(aqError(e))}}
+async function marcarHecho(post){
+try{
+const marca='hecho:'+post.id;
+const mia=aq.muro.find(x=>x.tipo==='ritual-hecho'&&x.texto===marca&&x.user_id===sessionUser.id);
+const {error}=mia?await sb.from('aquelarre_muro').delete().eq('id',mia.id)
+:await sb.from('aquelarre_muro').insert({aquelarre_id:post.aquelarre_id,user_id:sessionUser.id,tipo:'ritual-hecho',texto:marca});
+if(error)throw error;
+await cargarAquelarres(true);
+}catch(e){alert(aqError(e))}}
+function comprimirFoto(file,cb){
+const img=new Image();
+img.onload=()=>{const max=600,esc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+cv.width=Math.round(img.width*esc);cv.height=Math.round(img.height*esc);
+cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+URL.revokeObjectURL(img.src);cb(cv.toDataURL('image/jpeg',0.7))};
+img.onerror=()=>alert('No se pudo leer esa foto. Prueba con otra.');
+img.src=URL.createObjectURL(file)}
+const autorMuro=p=>(aq.miembros.find(m=>m.aquelarre_id===p.aquelarre_id&&m.user_id===p.user_id)||{}).nombre_bruja||'Una brujita';
+const TIPOS_MURO={mensaje:'💬 Mensaje',ritual:'🕯️ Ritual juntas',carta:'🔮 Carta del día',luna:'🌙 Aviso de luna'};
+function aquelarreView(){
+if(!aq.cargado){cargarAquelarres();return [card(el('b',{textContent:'👑 Mi aquelarre'}),'\nCargando tu aquelarre…')]}
+const out=[card(el('b',{textContent:'👑 Mi aquelarre'}),'\nCrea tu aquelarre, invita a tus brujitas y compartan rituales, cartas y avisos de luna. Todo queda en la nube.')];
+if(aq.error)out.push(card(el('b',{textContent:'⚠️ '+aq.error}),el('div',{className:'acts'},btn('Reintentar',()=>cargarAquelarres(true),'pri'))));
+let fotoNueva='';
+const nombreIn=el('input',{maxLength:40,placeholder:'Ej. Las hijas de la luna'});
+const fotoPrev=el('img',{className:'altarFoto',alt:'Foto del aquelarre',hidden:true});
+const fotoIn=el('input',{type:'file',accept:'image/*',onchange:()=>{const f=fotoIn.files[0];if(f)comprimirFoto(f,d=>{fotoNueva=d;fotoPrev.src=d;fotoPrev.hidden=false})}});
+out.push(card(el('b',{textContent:'✨ Crea tu aquelarre'}),
+el('label',{},'Nombre del aquelarre',nombreIn),el('label',{},'Foto (opcional)',fotoIn),fotoPrev,
+el('div',{className:'acts'},btn('Crear mi aquelarre',()=>{
+if(!nombreIn.value.trim())return alert('Ponle nombre a tu aquelarre.');
+crearAquelarre(nombreIn.value.trim(),fotoNueva)},'pri'))));
+const codigoIn=el('input',{maxLength:12,placeholder:'Código de invitación',value:aq.codigoPendiente,style:'text-transform:uppercase'});
+out.push(card(el('b',{textContent:'💌 Unirme con un código'}),
+aq.codigoPendiente?'\nTe invitaron a un aquelarre: toca Unirme para entrar.':'\nSi una brujita te invitó, escribe su código.',
+el('label',{},'Código',codigoIn),
+el('div',{className:'acts'},btn('Unirme',()=>unirseAquelarre(codigoIn.value),'pri'))));
+const g=aq.grupos.find(x=>x.id===aq.sel);
+if(!g){out.push(card('Todavía no tienes aquelarre. Crea el tuyo o únete con un código 🌙'));return out}
+if(aq.grupos.length>1){
+const selG=el('select',{onchange:()=>{aq.sel=selG.value;render()}},...aq.grupos.map(x=>new Option('👑 '+x.nombre,x.id)));
+selG.value=g.id;
+out.push(card(el('label',{},'Tu aquelarre',selG)))}
+const miembros=aq.miembros.filter(m=>m.aquelarre_id===g.id);
+out.push(card(el('b',{textContent:'👑 '+g.nombre}),
+g.foto?el('img',{className:'altarFoto',src:g.foto,alt:'Foto de '+g.nombre}):'',
+'\nCódigo de invitación: '+g.codigo,
+el('div',{className:'acts'},
+btn('💌 Compartir invitación',()=>compartirInvitacion(g),'pri'),
+btn('Copiar código',async()=>{try{await navigator.clipboard.writeText(g.codigo);alert('Código copiado: '+g.codigo)}catch{prompt('Copia el código:',g.codigo)}}),
+btn('Actualizar',()=>cargarAquelarres(true)),
+btn('Salir del aquelarre',async()=>{
+if(!confirm('¿Salir de «'+g.nombre+'»?'))return;
+const {error}=await sb.from('aquelarre_miembros').delete().eq('aquelarre_id',g.id).eq('user_id',sessionUser.id);
+if(error)return alert(aqError(error));
+aq.sel=null;await cargarAquelarres(true)}))));
+out.push(card(el('b',{textContent:'👭 Brujitas del aquelarre ('+miembros.length+')'}),
+'\n'+miembros.map(m=>(m.user_id===g.creadora?'👑 ':'🌙 ')+m.nombre_bruja+(m.user_id===sessionUser.id?' (tú)':'')).join('\n')));
+const tipoSel=el('select',{},...Object.entries(TIPOS_MURO).map(([v,t])=>new Option(t,v)));
+const textoIn=el('textarea',{rows:4,placeholder:'Escribe para tu aquelarre…'});
+const proxLuna=eventosLuna().find(e=>e.titulo.includes('Luna llena'));
+out.push(card(el('b',{textContent:'✨ Compartir con tu aquelarre'}),
+el('label',{},'Qué quieres compartir',tipoSel),el('label',{},'Texto',textoIn),
+el('div',{className:'acts'},
+btn('🔮 Mi carta del día',()=>{const c=cartaDeHoy();tipoSel.value='carta';textoIn.value='Mi carta del día: '+c.name+' — '+c.text}),
+btn('🌙 Aviso de luna',()=>{tipoSel.value='luna';textoIn.value=proxLuna?'🌕 Luna llena el '+proxLuna.fecha.split('-').reverse().join('/')+'. ¿La celebramos juntas?':'🌙 Revisen la luna de hoy en Mi Grimorio.'}),
+btn('🕯️ Ritual juntas',()=>{tipoSel.value='ritual';const r=RITUALES[moon(today())[1]];textoIn.value=r?'Ritual juntas: '+r[1]+'\n'+r[2]+'\n¿Quién se suma? Marquen «Lo hice» al terminar.':'Ritual juntas: ¿quién se suma? Marquen «Lo hice» al terminar.'}),
+btn('Publicar en el muro',()=>{
+if(!textoIn.value.trim())return alert('Escribe algo para compartir.');
+publicarMuro(tipoSel.value,textoIn.value.trim())},'pri'))));
+const muro=aq.muro.filter(p=>p.aquelarre_id===g.id&&p.tipo!=='ritual-hecho');
+out.push(card(el('b',{textContent:'🌙 Muro del aquelarre'}),muro.length?'':'\nTodavía no hay publicaciones. Comparte la primera ✨'));
+muro.forEach(p=>{
+const hechos=aq.muro.filter(x=>x.tipo==='ritual-hecho'&&x.texto==='hecho:'+p.id);
+const yaHice=hechos.some(x=>x.user_id===sessionUser.id);
+const fecha=p.created_at?new Date(p.created_at).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+out.push(card(el('b',{textContent:(TIPOS_MURO[p.tipo]||'🌙')+' · '+autorMuro(p)}),
+fecha?'\n'+fecha:'','\n'+p.texto,
+p.tipo==='ritual'?'\n\n🕯️ Ya lo hicieron ('+hechos.length+'): '+(hechos.length?hechos.map(autorMuro).join(', '):'nadie todavía'):'',
+el('div',{className:'acts'},
+p.tipo==='ritual'?btn(yaHice?'✓ Ya lo hiciste (quitar)':'🕯️ Lo hice',()=>marcarHecho(p),yaHice?'':'pri'):'',
+p.user_id===sessionUser.id?btn('Borrar',async()=>{
+if(!confirm('¿Borrar esta publicación?'))return;
+const {error}=await sb.from('aquelarre_muro').delete().eq('id',p.id);
+if(error)return alert(aqError(error));
+await cargarAquelarres(true)}):'')))});
+return out}
 function authView(){
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
 const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
@@ -305,9 +464,9 @@ function render(){document.documentElement.dataset.t=localStorage.getItem('grimo
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},h3('Cargando…')));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
-const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🕯️'],['ajustes','Mi espacio','⚙️']];
+const tabs=[['inicio','Luna','🌙'],...Object.entries(S).map(([k,v])=>[k,v[0],v[1]]),['deidad','Mi deidad','🕯️'],['aquelarre','Mi aquelarre','👑'],['ajustes','Mi espacio','⚙️']];
 $('#nav').replaceChildren(...tabs.map(([k,t,i])=>{const b=btn('',()=>{if(k==='ajustes')return settings();view=k;render()});b.append(el('span',{textContent:i}),t);b.setAttribute('aria-current',k===view);return b}));
-$('#m').replaceChildren(...(view==='inicio'?home():view==='deidad'?deidadView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
+$('#m').replaceChildren(...(view==='inicio'?home():view==='deidad'?deidadView():view==='aquelarre'?aquelarreView():view==='saberes'?saberesView():[...(view==='altar'?[fotoAltarCard()]:view==='diario'?[historialCard()]:view==='grimorio'?[ritualCard()]:[]),btn('Agregar',()=>form(view,{}),'pri'),...[...db[view]].reverse().map(r=>item(view,r))]))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
 render();
