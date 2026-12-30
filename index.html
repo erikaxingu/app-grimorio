@@ -308,6 +308,9 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .aprendeSec{border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:16px;padding:13px 15px;margin:0 0 10px;background:color-mix(in srgb,var(--card) 88%,transparent);white-space:normal}
 .aprendeSec summary{cursor:pointer;font-weight:700;color:var(--ac);line-height:1.45}
 .aprendeSec p{margin:10px 0 2px;line-height:1.62}
+.significadoVela{margin:14px 0 4px}
+.significadoVela h4{font-family:var(--hfont);color:var(--ac);font-size:18px;margin:18px 0 6px}
+.significadoVela>p{line-height:1.62;margin:10px 0}
 .biblioGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:12px 0 4px;white-space:normal}
 .biblioBtn{font-size:14px;line-height:1.3;padding:10px 8px;text-align:center;border-radius:14px}
 .fichaHexMini{display:flex;flex-direction:column;gap:6px;align-items:center;margin:8px auto 4px}
@@ -3790,10 +3793,141 @@ const d=el('div',{});d.innerHTML='<svg viewBox="0 0 200 250" style="width:100%;m
 +((v.hierbas&&v.hierbas.length)?'<path d="M40 226q14-16 30-10-8 14-30 10ZM160 226q-14-16-30-10 8 14 30 10Z" fill="#5E8A52"/>':'')
 +((v.flores&&v.flores.length)?'<circle cx="42" cy="208" r="9" fill="#E8A0B4"/><circle cx="158" cy="208" r="9" fill="#E8A0B4"/><circle cx="42" cy="208" r="3.5" fill="#FFF3D6"/><circle cx="158" cy="208" r="3.5" fill="#FFF3D6"/>':'')
 +'<text x="100" y="246" text-anchor="middle" font-size="11" fill="var(--mut)" font-style="italic">'+String(v.nombre||'Tu vela').replace(/[<>&"]/g,'')+'</text></svg>';return d}
+// ===== Significado integral de la vela (reglas deterministas, sin IA) =====
+// Cada elemento aporta temas y un tono; la lectura se sintetiza desde la combinación elegida.
+const META_INTENCION_VELA={
+'Amor propio':{temas:['amor','calma','renovacion'],tono:'tierno',energia:'una ternura firme: no es vanidad, es volver a ponerte en tu propio centro',momento:'al cerrar el día, después de un baño o antes de una decisión donde sueles ponerte al final',cuidar:'que el amor propio no se vuelva exigencia: esta vela acompaña el trato amable, no una lista de pendientes contigo'},
+'Prosperidad':{temas:['prosperidad','valor','expansion'],tono:'impulsor',energia:'movimiento con dirección: abrir camino y sostener el trabajo que lo recorre',momento:'al iniciar la semana laboral, antes de enviar una propuesta o de cobrar lo que vale tu trabajo',cuidar:'que el deseo de ingreso no te haga aceptar cualquier condición: prosperidad también es saber decir no'},
+'Abundancia':{temas:['prosperidad','gratitud','expansion'],tono:'expansivo',energia:'reconocimiento que se multiplica: primero ver lo que hay, luego hacerlo crecer',momento:'cuando sientas escasez aunque tengas recursos, o al agradecer un ingreso, un cliente o un apoyo',cuidar:'no confundir abundancia con acumulación: lo que se comparte y circula es lo que esta vela honra'},
+'Protección simbólica':{temas:['proteccion','limite','claridad'],tono:'enraizante',energia:'un límite sereno: resguardo sin miedo, claridad sobre lo que entra y lo que no',momento:'antes de una conversación difícil, al llegar a casa o cuando el ambiente se siente cargado',cuidar:'que el resguardo no se vuelva encierro: protegerte es elegir, no aislarte de todo'},
+'Claridad':{temas:['claridad','intuicion','calma'],tono:'contemplativo',energia:'luz quieta sobre la mesa: ver los hechos sin la niebla de la prisa ni del enojo',momento:'antes de decidir, al escribir pros y contras o cuando una situación se repite y no entiendes por qué',cuidar:'no pedirle a la vela la respuesta que solo dan los datos: úsala para mirar, y luego verifica'},
+'Liberación':{temas:['liberacion','renovacion','limite'],tono:'cortante',energia:'corte limpio y respiro: soltar lo que ya cumplió sin pelear con el pasado',momento:'al cerrar un ciclo, tras una despedida o en luna menguante, escribiendo lo que sueltas',cuidar:'soltar no es borrar de golpe: date el duelo o el tiempo que el cierre necesite'},
+'Renovación':{temas:['renovacion','alegria','valor'],tono:'luminoso',energia:'comienzo con raíz: energía nueva que no niega lo vivido, lo convierte en suelo',momento:'al empezar un proyecto, un mes, una etapa o después de una temporada pesada',cuidar:'que lo nuevo no sea solo euforia de un día: elige un hábito pequeño que lo sostenga'},
+'Paz':{temas:['calma','amor','raiz'],tono:'sereno',energia:'descenso del ruido: el cuerpo baja la guardia y la mente deja de correr',momento:'antes de dormir, tras un día tenso o cuando necesites responder sin reaccionar',cuidar:'que la paz no sea evitar lo que debes hablar: calma para decirlo mejor, no para callarlo siempre'},
+'Gratitud':{temas:['gratitud','amor','alegria'],tono:'festivo',energia:'honra y reconocimiento: nombrar lo recibido para que no pase desapercibido',momento:'al cerrar la semana, tras una ayuda recibida o en fechas que quieras marcar con memoria',cuidar:'que agradecer no te obligue a aceptar lo que no quieres: gratitud y límites conviven'}};
+const META_COLOR_VELA={
+'Blanca':[['claridad','calma','renovacion'],'sereno','sirve como lienzo limpio: ordena la intención cuando aún no tiene forma y acompaña cualquier propósito','tradición de velas'],
+'Rosa':[['amor','calma'],'tierno','sirve para suavizar el trato contigo y con otros: reconcilia sin forzar','correspondencias modernas'],
+'Roja':[['valor','renovacion','expansion'],'impulsor','sirve para encender decisión y energía vital cuando toca actuar','simbolismo tradicional'],
+'Verde':[['prosperidad','renovacion','raiz'],'enraizante','sirve para pensar en crecimiento con paciencia, como quien riega y espera','correspondencias modernas'],
+'Dorada':[['prosperidad','gratitud','alegria'],'luminoso','sirve para celebrar logros y mirar el dinero sin culpa, con luz de sol','lenguaje simbólico'],
+'Morada':[['intuicion','liberacion','claridad'],'contemplativo','sirve para el trabajo interior: transmutar, meditar y escuchar lo que no se dice en voz alta','lecturas modernas'],
+'Azul':[['calma','comunicacion'],'sereno','sirve para bajar el tono, descansar y decir las cosas con serenidad','correspondencias modernas'],
+'Negra':[['proteccion','limite','liberacion'],'cortante','sirve para cortar, cerrar y marcar frontera; absorbe el ruido simbólico del ambiente','tradición popular de velas'],
+'Amarilla':[['claridad','alegria','comunicacion'],'luminoso','sirve para estudiar, escribir y pensar con ánimo ligero','correspondencias modernas'],
+'Naranja':[['renovacion','alegria','expansion'],'festivo','sirve para recuperar ganas, crear y abrirte a la gente','correspondencias modernas']};
+const META_TIPO_VELA={
+'Vela de vaso':[['raiz','calma'],'enraizante','contiene la llama y da sensación de hogar: la intención se queda en un lugar','rituales largos y supervisados en casa','revisa que el vidrio no esté agrietado y no la dejes quemar hasta el fondo sin vigilar','el vaso es el recipiente que guarda: simboliza contención y constancia'],
+'Vela cónica (taper)':[['claridad','valor'],'luminoso','eleva la llama a la altura de los ojos: pone la intención en alto, como una declaración','mesas de altar y momentos de palabra o decisión','exige candelabro estable y lejos de corrientes de aire','su forma alta y fina simboliza dirección: una sola línea de intención'],
+'Veladora / votiva':[['gratitud','calma'],'sereno','acompaña intenciones cotidianas sin ceremonia grande: constancia breve','rutinas diarias de unos minutos','colócala en plato resistente al calor, nunca directo sobre muebles','pequeña y de quema media, simboliza la devoción de lo diario'],
+'Vela de té (tealight)':[['claridad','calma'],'contemplativo','marca un tiempo corto y definido para reflexionar sin que el ritual se alargue','sesiones breves de escritura o respiración','su cápsula metálica se calienta: muévela solo fría y sobre superficie resistente','su luz breve simboliza un instante de atención plena'],
+'Vela pilar':[['raiz','proteccion','limite'],'enraizante','tiene presencia escultórica: ancla el espacio y dura muchas sesiones','altar fijo y rituales que se retoman varios días','úsala sobre plato resistente al calor y vigila la cera que escurre','el bloque grueso simboliza solidez: una intención que se sostiene'],
+'Vela de figura':[['intuicion','amor'],'tierno','la forma habla antes que las palabras: luna, corazón o llave refuerzan el deseo elegido','cuando quieres que el símbolo mismo te recuerde la intención','las figuras queman irregular: plato amplio y supervisión constante','la figura es el deseo hecho forma, en la tradición de velas votivas']};
+const META_HIERBA_VELA={
+'Romero':[['proteccion','memoria','claridad'],'enraizante','sirve para recordar tu intención y sentirte resguardada; su aroma despierta','tradición herbolaria europea'],
+'Lavanda':[['calma','amor'],'sereno','sirve para bajar la tensión y preparar el descanso','uso tradicional aromático'],
+'Canela':[['prosperidad','valor','alegria'],'impulsor','sirve para dar calidez y empuje a lo que quieres mover','correspondencias modernas'],
+'Ruda':[['proteccion','limite'],'cortante','sirve como guardiana de frontera en la tradición popular mexicana','tradición popular mexicana'],
+'Albahaca':[['prosperidad','calma'],'expansivo','sirve para armonizar la casa y atraer trato amable','tradición popular'],
+'Laurel':[['claridad','valor','prosperidad'],'luminoso','sirve para nombrar la victoria que buscas y escribirla con claridad','tradición clásica grecorromana'],
+'Manzanilla':[['calma','gratitud'],'tierno','sirve para dulcificar el ánimo y soltar la rigidez','uso tradicional'],
+'Salvia':[['liberacion','claridad'],'contemplativo','sirve para marcar limpieza simbólica y cambio de etapa, con respeto por su origen','varias tradiciones; úsala sin apropiarte de rituales cerrados'],
+'Pétalos de rosa':[['amor','gratitud'],'tierno','sirven para honrar el vínculo contigo y embellecer el altar','lenguaje floral'],
+'Clavo de olor':[['proteccion','prosperidad'],'enraizante','sirve para sellar la intención con un toque de resguardo y abundancia','correspondencias modernas']};
+const META_FLOR_VELA={
+'Rosa':[['amor','gratitud'],'tierno','sirve para declarar devoción: a ti, a un vínculo o a un recuerdo','lenguaje floral victoriano'],
+'Lirio':[['renovacion','claridad'],'sereno','sirve para empezar limpio, sin cargar lo anterior','simbolismo floral tradicional'],
+'Girasol':[['alegria','expansion','valor'],'luminoso','sirve para orientarte hacia lo que te da vida, como la flor sigue al sol','simbolismo floral popular'],
+'Violeta':[['memoria','calma'],'contemplativo','sirve para recordar en silencio y honrar lo discreto','lenguaje floral victoriano'],
+'Jazmín':[['amor','intuicion'],'tierno','sirve para la sensualidad serena y para escuchar tus sueños','tradición aromática'],
+'Caléndula':[['proteccion','memoria','gratitud'],'festivo','sirve para honrar a quienes ya no están y proteger la memoria familiar','tradición mexicana']};
+const META_AROMA_VELA={
+'Lavanda':[['calma'],'sereno','sirve para que el cuerpo entienda que es hora de bajar el ritmo','aromaterapia popular'],
+'Vainilla':[['amor','calma','gratitud'],'tierno','sirve para dar consuelo y sensación de casa','correspondencias modernas'],
+'Canela':[['prosperidad','valor'],'impulsor','sirve para calentar el ambiente y activar las ganas de hacer','correspondencias modernas'],
+'Sándalo':[['raiz','intuicion','calma'],'contemplativo','sirve para meditar con los pies en la tierra','tradición aromática de meditación'],
+'Rosa':[['amor'],'tierno','sirve para envolver la intención en ternura','tradición aromática'],
+'Cítricos':[['alegria','claridad','renovacion'],'luminoso','sirven para despejar la mente y recuperar ánimo','correspondencias modernas'],
+'Copal':[['liberacion','proteccion','intuicion'],'contemplativo','sirve como enlace y limpieza simbólica del espacio, con respeto por su raíz mesoamericana','tradición mesoamericana'],
+'Sin aroma':[['claridad','calma'],'sereno','sirve cuando el silencio olfativo es el cuidado: espacios sensibles, mascotas o migraña','elección práctica moderna']};
+const META_CRISTAL_VELA={
+'Cuarzo blanco':[['claridad'],'contemplativo','sirve como amplificador simbólico: pone tu intención en primer plano','asociaciones culturales modernas'],
+'Cuarzo rosa':[['amor','calma'],'tierno','sirve para recordar el trato suave contigo mientras la vela arde','cristaloterapia moderna'],
+'Amatista':[['intuicion','calma','liberacion'],'contemplativo','sirve para templar impulsos y escuchar tu voz interior','tradición lapidaria'],
+'Citrino':[['alegria','prosperidad'],'luminoso','sirve para mirar el dinero y los proyectos con ánimo','asociaciones modernas'],
+'Turmalina negra':[['proteccion','limite','raiz'],'enraizante','sirve como ancla de frontera junto a la vela','asociaciones modernas'],
+'Obsidiana':[['liberacion','claridad','limite'],'cortante','sirve como espejo interior: ver lo que toca cortar','tradición lapidaria']};
+const TEMA_VELA_TEXTO={amor:'el amor y el trato tierno',calma:'la calma',prosperidad:'la prosperidad',proteccion:'el resguardo',claridad:'la claridad',liberacion:'la liberación',renovacion:'la renovación',gratitud:'la gratitud',valor:'el valor',expansion:'la expansión',limite:'los límites',intuicion:'la intuición',alegria:'la alegría',raiz:'la raíz y la constancia',memoria:'la memoria',comunicacion:'la palabra serena'};
+const TONO_VELA_TEXTO={tierno:'ternura reparadora',sereno:'serenidad descendente',impulsor:'impulso y movimiento',enraizante:'raíz y constancia',cortante:'corte limpio',contemplativo:'contemplación y escucha interior',luminoso:'luz y ánimo alto',expansivo:'expansión generosa',festivo:'celebración'};
+const listaES=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const COMPLEMENTOS_VELA=[['impulsor','sereno','el impulso encuentra cauce y no se vuelve prisa'],['cortante','tierno','el corte se hace con amor, sin dureza contra ti'],['expansivo','enraizante','lo que crece tiene raíz y no se dispersa'],['luminoso','contemplativo','la luz no encandila: también deja escuchar'],['festivo','enraizante','la celebración se asienta en lo cotidiano'],['tierno','enraizante','la ternura se vuelve hábito y no solo momento'],['cortante','luminoso','soltar abre espacio a lo nuevo en vez de dejar vacío'],['impulsor','contemplativo','antes de moverte, miras; el paso sale más certero']];
+function elementosVela(v){
+const out=[];const inten=INTENCIONES_VELA.find(i=>i[0]===v.intencion),mi=META_INTENCION_VELA[v.intencion];
+out.push({rol:'Intención',nombre:v.intencion||'Sin intención',significado:inten?inten[1]:'la intención que tú le diste al crearla',sirve:mi?mi.energia:'es el corazón de la vela: todo lo demás la acompaña',temas:mi?mi.temas:[],tono:mi?mi.tono:'sereno',fuente:'tu elección',peso:3});
+const col=COLORES_VELA.find(c=>c[0]===v.color),mc=META_COLOR_VELA[v.color];
+if(v.color)out.push({rol:'Color',nombre:v.color,significado:col?col[2]:'color elegido por ti',sirve:mc?mc[2]:'tiñe la intención con el significado que tú le das',temas:mc?mc[0]:[],tono:mc?mc[1]:'sereno',fuente:mc?mc[3]:'tu elección',peso:2});
+const tip=TIPOS_VELA.find(t=>t[0]===v.tipo),mt=META_TIPO_VELA[v.tipo];
+if(v.tipo)out.push({rol:'Tipo y forma',nombre:v.tipo,significado:mt?mt[5]:(tip?tip[1]:'forma elegida por ti'),sirve:mt?mt[2]:(tip?tip[2]:'da cuerpo a la intención'),temas:mt?mt[0]:[],tono:mt?mt[1]:'enraizante',fuente:'tradición de velas votivas',peso:1});
+(v.hierbas||[]).forEach(h=>{const d=HIERBAS_VELA.find(x=>x[0]===h),m=META_HIERBA_VELA[h];
+out.push({rol:'Hierba',nombre:h,significado:d?d[1]:'planta elegida por ti',sirve:m?m[2]:'aporta el significado que tú le reconoces',temas:m?m[0]:[],tono:m?m[1]:'enraizante',fuente:m?m[3]:'tu elección',peso:1,nota:d?d[2]:''})});
+(v.flores||[]).forEach(f=>{const d=FLORES_VELA.find(x=>x[0]===f),m=META_FLOR_VELA[f];
+out.push({rol:'Flor',nombre:f,significado:d?d[1]:'flor elegida por ti',sirve:m?m[2]:'aporta el significado que tú le reconoces',temas:m?m[0]:[],tono:m?m[1]:'tierno',fuente:m?m[3]:'tu elección',peso:1})});
+const ar=AROMAS_VELA.find(a=>a[0]===v.aroma),ma=META_AROMA_VELA[v.aroma];
+if(v.aroma)out.push({rol:'Aroma',nombre:v.aroma,significado:ar?ar[1]:'aroma elegido por ti',sirve:ma?ma[2]:'envuelve la intención en el ambiente',temas:ma?ma[0]:[],tono:ma?ma[1]:'sereno',fuente:ma?ma[3]:'tu elección',peso:1});
+if(v.cristal&&v.cristal!=='Ninguno'){const cr=CRISTALES_VELA.find(c=>c[0]===v.cristal),mcr=META_CRISTAL_VELA[v.cristal];
+out.push({rol:'Cristal acompañante',nombre:v.cristal,significado:cr?cr[1]:'cristal elegido por ti',sirve:mcr?mcr[2]:'acompaña junto a la vela, nunca dentro de la cera',temas:mcr?mcr[0]:[],tono:mcr?mcr[1]:'contemplativo',fuente:mcr?mcr[3]:'tu elección',peso:1})}
+return out}
+function significadoVela(v){
+const els=elementosVela(v),mi=META_INTENCION_VELA[v.intencion]||{temas:[],tono:'sereno',energia:'tu intención manda',momento:'cuando necesites marcar un momento para ti',cuidar:'que la vela acompañe tu acción y no la sustituya'};
+const conteoTemas={},conteoTonos={};
+els.forEach(e=>{e.temas.forEach(t=>conteoTemas[t]=(conteoTemas[t]||0)+e.peso);conteoTonos[e.tono]=(conteoTonos[e.tono]||0)+e.peso});
+const temasTop=Object.entries(conteoTemas).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+const tonosTop=Object.entries(conteoTonos).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+const nombre=(v.nombre||'').trim()||('tu vela de '+(v.intencion||'intención').toLowerCase());
+const listaBotanica=[...(v.hierbas||[]),...(v.flores||[])];
+const aliados=els.filter(e=>e.rol!=='Intención'&&e.temas.some(t=>mi.temas.includes(t)));
+const contrapuntos=els.filter(e=>e.rol!=='Intención'&&!e.temas.some(t=>mi.temas.includes(t)));
+const seccion=(titulo,texto)=>el('p',{},el('b',{textContent:titulo+' '}),texto);
+const caja=el('div',{className:'significadoVela'});
+caja.append(el('h4',{textContent:'El significado de esta vela'}));
+caja.append(seccion('Qué representa tu combinación.',
+'«'+nombre+'» es una vela de '+(v.intencion||'').toLowerCase()+' en color '+(v.color||'').toLowerCase()+', en '+(v.tipo||'vela').toLowerCase()+(listaBotanica.length?', acompañada de '+listaBotanica.join(', ').toLowerCase():'')+(v.aroma?(v.aroma==='Sin aroma'?', sin aroma':', con aroma de '+v.aroma.toLowerCase()):'')+(v.cristal&&v.cristal!=='Ninguno'?' y '+v.cristal.toLowerCase()+' junto a ella':'')+'. Leída completa, habla sobre '+(listaES(temasTop.map(t=>TEMA_VELA_TEXTO[t]||t))||'tu intención')+': no es una suma de adornos, es una frase donde cada elemento dice una palabra.'));
+caja.append(seccion('Su energía central.',
+'Es una vela de '+(TONO_VELA_TEXTO[tonosTop[0]]||'serenidad')+(tonosTop[1]&&tonosTop[1]!==tonosTop[0]?', con un fondo de '+(TONO_VELA_TEXTO[tonosTop[1]]||''):'')+'. Su centro es '+mi.energia+'.'));
+let potencia;
+if(aliados.length)potencia=(aliados.length===1?'Se potencia ':'Se potencian ')+listaES(aliados.map(e=>e.nombre.toLowerCase()+' ('+e.rol.toLowerCase()+')'))+', porque '+(aliados.length===1?'comparte':'comparten')+' con tu intención '+(listaES(aliados.flatMap(e=>e.temas.filter(t=>mi.temas.includes(t))).filter((t,i,a)=>a.indexOf(t)===i).map(t=>TEMA_VELA_TEXTO[t]||t))||'el mismo rumbo')+': el mensaje se repite en otro lenguaje —color, planta, aroma o piedra— y por eso la vela se siente coherente.';
+else potencia='Ningún elemento repite tal cual el tema de tu intención, y eso también dice algo: tu vela trabaja por contraste, y la intención tendrá que sostenerse más en tu palabra y tu acción que en las correspondencias.';
+const equilibrios=COMPLEMENTOS_VELA.filter(c=>tonosTop.includes(c[0])&&tonosTop.includes(c[1]));
+if(equilibrios.length)potencia+=' Y se equilibran entre sí: '+equilibrios.slice(0,2).map(c=>'donde hay tono '+c[0]+' también hay tono '+c[1]+', así '+c[2]).join('; ')+'.';
+if(contrapuntos.length)potencia+=' El contrapunto lo '+(contrapuntos.length===1?'pone ':'ponen ')+listaES(contrapuntos.map(e=>e.nombre.toLowerCase()))+': no '+(contrapuntos.length===1?'empuja':'empujan')+' en la misma dirección que tu intención, y conviene mirarlo como el matiz que te pide atención, no como un error.';
+caja.append(seccion('Cómo se potencian y se equilibran.',potencia));
+const mt=META_TIPO_VELA[v.tipo];
+caja.append(seccion('Para qué momento sirve.',
+'Úsala '+mi.momento+'. Por su forma, es ideal para '+(mt?mt[3]:'un momento supervisado de reflexión')+'. Enciéndela con una acción concreta en mente: la vela marca el momento, la acción hace el cambio.'));
+let cuidar=mi.cuidar.charAt(0).toUpperCase()+mi.cuidar.slice(1)+'.';
+if(mt)cuidar+=' Por su tipo: '+mt[4]+'.';
+if((v.hierbas||[]).includes('Ruda'))cuidar+=' La ruda se manipula con guantes y sin sol en la piel.';
+if((v.hierbas||[]).includes('Salvia'))cuidar+=' La salvia se usa con respeto, sin apropiarte de rituales indígenas cerrados.';
+if(v.aroma==='Copal')cuidar+=' El copal se honra como resina sagrada mesoamericana: poco, con respeto y ventilación.';
+if(listaBotanica.length>4)cuidar+=' Elegiste muchos elementos botánicos: que ninguno quede cerca de la llama; la decoración va fuera y lejos del fuego, o la vela se satura.';
+else if(listaBotanica.length)cuidar+=' Hierbas y flores van como decoración externa, lejos de la llama, nunca dentro de la cera junto al pabilo.';
+if(v.cristal&&v.cristal!=='Ninguno')cuidar+=' El cristal acompaña junto a la vela, nunca dentro de la cera ni cerca del fuego.';
+cuidar+=' Y como toda vela: nunca sin supervisión, lejos de cortinas, papel, mascotas y niños.';
+caja.append(seccion('Qué cuidar.',cuidar));
+const afirm=(v.afirmacion||'').trim()||(INTENCIONES_VELA.find(i=>i[0]===v.intencion)||[])[2]||'';
+caja.append(seccion('Cierre.','«'+nombre+'» te recuerda esto: '+(afirm?'«'+afirm+'» ':'')+'Su significado no promete resultados; te da un espejo encendido para actuar en la dirección que elegiste.'));
+const desglose=el('details',{className:'aprendeSec'});
+desglose.append(el('summary',{textContent:'Elemento por elemento: qué significa y para qué sirve'}));
+els.forEach(e=>{desglose.append(el('p',{},el('b',{textContent:e.rol+' · '+e.nombre+': '}),
+'Significa '+e.significado+' ('+e.fuente+'). Sirve para esto: '+e.sirve+'.'+(e.nota?' Seguridad: '+e.nota+'.':'')))});
+desglose.append(el('p',{className:'muted',textContent:'Las correspondencias reúnen tradición histórica y lecturas modernas, distinguidas en cada elemento; son lenguaje simbólico, no hechos científicos ni promesas de resultados.'}));
+caja.append(desglose);
+return caja}
 function fichaVela(v){const col=COLORES_VELA.find(c=>c[0]===v.color),inten=INTENCIONES_VELA.find(i=>i[0]===v.intencion);
 return card(h3(v.nombre||'Mi vela'),velaPreview(v),
 'Intención: '+v.intencion+(inten?' — '+inten[1]:'')+'\nColor: '+v.color+(col?' — '+col[2]:'')+'\nTipo: '+v.tipo+'\nHierbas: '+((v.hierbas||[]).join(', ')||'ninguna')+'\nFlores/decoración: '+((v.flores||[]).join(', ')||'ninguna')+'\nAroma: '+(v.aroma||'Sin aroma')+'\nCristal acompañante: '+(v.cristal||'ninguno')+'\nCreada: '+String(v.fecha||'').split('-').reverse().join('/'),
 el('p',{},el('b',{textContent:'Afirmación: '}),v.afirmacion||(inten?inten[2]:'')),
+significadoVela(v),
 el('p',{textContent:'Ritual de preparación: limpia tu espacio, coloca la vela en soporte resistente al calor lejos de todo lo inflamable, respira tres veces, lee tu afirmación en voz alta, enciende supervisando y quédate presente. Al cerrar, apaga con apagavelas y registra en tu diario cómo te sentiste.'}),
 el('p',{className:'muted',textContent:'Uso seguro: '+SEGURIDAD_VELA.slice(0,4).join(' ')}),
 el('div',{className:'acts'},btn('Ritual guiado',()=>{ritualVelaPaso={vela:v,paso:0};render()}),btn('Editar',()=>{velaDraft={...v};velaEditId=v.id;render()}),btn('Borrar',()=>{if(confirm('¿Borrar esta vela de tu taller?')){db.velas=(db.velas||[]).filter(x=>x.id!==v.id);save();render()}})))}
@@ -3815,9 +3949,9 @@ const v=velaDraft;
 const selSimple=(label,opciones,valor,on)=>{const s=el('select',{},...opciones.map(o=>new Option(o,o)));s.value=valor;s.onchange=()=>{on(s.value);render()};return el('label',{},label,s)};
 const multi=(label,opciones,sel,on)=>{const box=el('div',{});box.append(el('b',{textContent:label}));opciones.forEach(o=>{const chk=el('input',{type:'checkbox'});chk.checked=sel.includes(o);chk.style.width='24px';chk.onchange=()=>{on(chk.checked?[...sel,o]:sel.filter(x=>x!==o));render()};box.append(el('label',{className:'notifFila'},el('span',{textContent:o}),chk))});return box};
 const nombre=el('input',{type:'text',placeholder:'Nombre de tu vela, ej. Luna de mi renacer',value:v.nombre||'',maxLength:60});
-nombre.oninput=()=>{v.nombre=nombre.value};
+nombre.oninput=()=>{v.nombre=nombre.value};nombre.onchange=()=>render();
 const afirm=el('input',{type:'text',placeholder:'Tu afirmación (o dejamos la de tu intención)',value:v.afirmacion||'',maxLength:140});
-afirm.oninput=()=>{v.afirmacion=afirm.value};
+afirm.oninput=()=>{v.afirmacion=afirm.value};afirm.onchange=()=>render();
 const inten=INTENCIONES_VELA.find(i=>i[0]===v.intencion);
 const out=[card(h3('Mi Alquimia · El arte de las velas'),'Diseña tu vela ritual paso a paso. Las correspondencias son lenguaje simbólico de tradiciones y lecturas modernas, no hechos científicos ni promesas de resultados.'),
 card(h3('Creador de velas'),velaPreview(v),
@@ -3836,6 +3970,7 @@ const nueva={...v,id:velaEditId||('vela-'+Date.now().toString(36)),nombre:(nombr
 db.velas=db.velas||[];const i=db.velas.findIndex(x=>x.id===nueva.id);i<0?db.velas.push(nueva):db.velas[i]=nueva;
 velaDraft=null;velaEditId=null;save();render()},'pri'),
 btn('Empezar otra',()=>{velaDraft=null;velaEditId=null;render()})))];
+out.push(card(h3('Al final: el significado de tu vela'),velaPreview(v),significadoVela(v)));
 out.push(card(h3('Mis velas creadas'),(db.velas&&db.velas.length)?'Toca «Ritual guiado» en cualquier ficha para encenderla con acompañamiento.':'Aún no guardas velas: diseña la primera arriba.'));
 (db.velas||[]).slice().reverse().forEach(x=>out.push(fichaVela(x)));
 const biblio=(titulo,items)=>{const d=el('details',{className:'aprendeSec'});d.append(el('summary',{textContent:titulo}));items.forEach(t=>d.append(el('p',{textContent:t})));return d};
