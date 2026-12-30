@@ -619,6 +619,7 @@ el('p',{textContent:'Paga tu activación de $299 con Mercado Pago. Tras pagar, E
 el('div',{className:'acts'},pagoAnualidad(),pagoActivacion(),pagoMensualidad()),
 el('p',{textContent:'¿Ya pagaste? Pide tu código de activación por WhatsApp a quien te vendió la app y escríbelo aquí. Sin código no se puede entrar.'}),
 el('div',{className:'acts'},pedirCodigoWhatsApp()),
+el('p',{textContent:'Te atienden las Brujas Erika o Melissa 🧙‍♀️'}),
 el('label',{},'Código de activación',codigo),
 el('div',{className:'acts'},submit,btn('Ya activé, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&pulledFor!==sessionUser.id){pulledFor=sessionUser.id;await pullCloud()}render()}),btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg);
 return [el('div',{className:'card auth'},fm)];
