@@ -289,6 +289,7 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .landFaq details{border:1px solid var(--linea);border-radius:18px;padding:14px 17px;margin:0 0 10px;background:color-mix(in srgb,var(--card) 88%,transparent)}
 .landFaq summary{cursor:pointer;font-weight:700;line-height:1.45}
 .landFaq p{color:var(--mut);line-height:1.65;margin:9px 0 2px}
+.landSoporte{text-align:center;padding:26px 22px}.landSoporte p{color:var(--mut);line-height:1.65;max-width:520px;margin:0 auto 14px}.landSoporte ul{list-style:none;padding:0;margin:0 auto 18px;max-width:520px;color:var(--mut);line-height:1.9}.landSoporte li::before{content:'✦ ';color:var(--oro)}.landSoporte .acts{justify-content:center}
 .landCierre{text-align:center;margin:40px 0 6px}
 .landCierre .landLibro{width:min(220px,60vw)}
 .landCierreTit{font-family:var(--hfont);font-size:clamp(26px,7vw,36px);margin:10px 0 2px}
@@ -1709,6 +1710,14 @@ const faqs=[['¿Funciona en mi teléfono?',esNativoApp()?'Sí. Esta es la app de
 ['¿Cómo funcionan las lecturas?','Escribes tu pregunta concreta y las cartas responden a ella: cada carta en su posición y orientación, el hilo que las une, tensiones, escenarios, señales, consejo práctico y un veredicto directo.'],
 ['¿Las interpretaciones predicen el futuro?','No. Son herramientas simbólicas de reflexión, no predicciones infalibles ni sustitutos de decisiones médicas, legales o financieras.']];
 const resenas=seccionResenasLanding(sec);const faq=sec('Preguntas frecuentes','',el('div',{className:'landFaq'},...faqs.map(([q,a])=>el('details',{},el('summary',{textContent:q}),el('p',{textContent:a})))));
+const soporte=sec('Soporte','Estamos para ayudarte, bruja.',
+el('div',{className:'card landSoporte'},
+el('p',{textContent:'Si algo no sale como esperabas, escríbenos y lo resolvemos contigo:'}),
+el('ul',{},
+el('li',{textContent:'Pagaste con otro correo y tu acceso no se activó'}),
+el('li',{textContent:'Dudas con tu cuenta o tu contraseña'}),
+el('li',{textContent:'Cualquier duda sobre tu grimorio'})),
+esNativoApp()?'':el('div',{className:'acts'},el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent('Hola, tengo una duda sobre Mi Grimorio.')}))));
 const visitasNodo=el('p',{className:'landVisitas',hidden:true,'aria-label':'Contador de visitas'});
 const cierre=el('section',{className:'landCierre'},
 el('div',{className:'landLibro'},libroPortada()),
@@ -1717,7 +1726,7 @@ btn('Entrar a Mi Grimorio',()=>irAcceso('login'),'pri landCta'),
 el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))),
 visitasNodo);
 contarVisitaLanding(visitasNodo);
-return el('div',{className:'landing'},hero,universos,todo,experiencia,como,precio,resenas,faq,cierre)}
+return el('div',{className:'landing'},hero,universos,todo,experiencia,como,precio,resenas,faq,soporte,cierre)}
 function authView(){
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
 const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
