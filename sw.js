@@ -1,5 +1,5 @@
 // Mi Grimorio — service worker prudente: HTML siempre desde la red para no servir versiones viejas.
-const CACHE = 'mi-grimorio-v3';
+const CACHE = 'mi-grimorio-v4';
 const ESTATICOS = ['icono-192.png', 'icono-app.png', 'apple-touch-icon.png', 'favicon.png', 'og-mi-grimorio.jpg', 'logo-mi-grimorio-transparente.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ESTATICOS)).catch(() => {}));

@@ -820,7 +820,7 @@ const esNativoApp=()=>!!(window.GrimorioNative&&GrimorioNative.esNativo());
 const pagoActivacion=()=>esNativoApp()?'':el('a',{className:'btn pri',textContent:'💳 Paga activación $299 · 1er mes gratis y después $49 al mes',target:'_blank',rel:'noopener',href:'https://mpago.la/22RkFQm'});
 const pagoMensualidad=()=>esNativoApp()?'':el('a',{className:'btn pri',textContent:'💳 Pagar mi mensualidad $49 · desde el mes 2',target:'_blank',rel:'noopener',href:'https://mpago.la/2Biy3eg'});
 const pagoAnualidad=()=>esNativoApp()?'':el('div',{className:'pagoDestacado'},el('span',{className:'etiqueta',textContent:'⭐ MÁS CONVENIENTE'}),el('a',{className:'btn pri pagoAnual',textContent:'💳 Pagar anualidad solo $499 · inscripción gratis',target:'_blank',rel:'noopener',href:'https://mpago.la/28BUg4V'}),el('span',{className:'pagoAhorro',textContent:'Precio normal $838 · ¡Ahorras $339!'}));
-const pedirCodigoWhatsApp=()=>{if(esNativoApp())return '';const correo=(sessionUser&&sessionUser.email)?sessionUser.email:'';const texto='Hola, pagué Mi Grimorio con otro correo. Mi correo de cuenta es: '+correo;return el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(texto)});};
+const pedirCodigoWhatsApp=()=>{if(esNativoApp())return '';const correo=(sessionUser&&sessionUser.email)?sessionUser.email:'';const texto='Hola, pagué Mi Grimorio con otro correo. Mi correo de cuenta es: '+correo;return el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529901038894?text='+encodeURIComponent(texto)});};
 /* Bloque nativo: acceso con cuenta existente + compra en la app (IAP
    sandbox pendiente de activar; los botones responden con honestidad). */
 function bloqueIAP(){
@@ -1658,11 +1658,11 @@ const terminos=[h3('Términos de uso'),
 ...sec('Lecturas simbólicas','Las lecturas e interpretaciones son simbólicas y de reflexión personal y entretenimiento. No predicen el futuro con certeza y no sustituyen consejo médico, psicológico, legal ni financiero profesional. Las decisiones que tomes son tuyas.'),
 ...sec('Uso seguro','Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas o pócimas sin asesoría profesional.'),
 ...sec('Tu contenido','Lo que escribes y guardas en tu grimorio es tuyo. Eres responsable de mantener segura tu contraseña y de lo que compartas en tu aquelarre.'),
-...sec('Contacto','Dudas sobre tu cuenta, tu pago o estos términos: con el botón Soporte de aquí abajo.')];
+...sec('Contacto','Dudas sobre tu cuenta, tu pago o estos términos: por WhatsApp de soporte al +52 990 103 8894 o con el botón Soporte de aquí abajo.')];
 const d=$('#d');
 d.replaceChildren(el('div',{className:'legalTxt'},...(tipo==='terminos'?terminos:privacidad),
 el('div',{className:'acts'},btn(tipo==='terminos'?'Ver Aviso de Privacidad':'Ver Términos',()=>abrirLegal(tipo==='terminos'?'privacidad':'terminos')),
-el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent('Hola, tengo una duda sobre Mi Grimorio.')}),
+el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529901038894?text='+encodeURIComponent('Hola, tengo una duda sobre Mi Grimorio.')}),
 btn('Cerrar',()=>d.close(),'pri'))));
 if(!d.open)d.showModal();d.scrollTop=0}
 /* Estadística diaria de visitas: 1 por sesión/día y navegador, sin datos
@@ -1751,7 +1751,7 @@ el('ul',{},
 el('li',{textContent:'Pagaste con otro correo y tu acceso no se activó'}),
 el('li',{textContent:'Dudas con tu cuenta o tu contraseña'}),
 el('li',{textContent:'Cualquier duda sobre tu grimorio'})),
-esNativoApp()?'':el('div',{className:'acts'},el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent('Hola, tengo una duda sobre Mi Grimorio.')}))));
+esNativoApp()?'':el('div',{className:'acts'},el('a',{className:'btn',textContent:'💬 Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529901038894?text='+encodeURIComponent('Hola, tengo una duda sobre Mi Grimorio.')}))));
 const visitasNodo=el('p',{className:'landVisitas',hidden:true,'aria-label':'Contador de visitas'});
 const cierre=el('section',{className:'landCierre'},
 el('div',{className:'landLibro'},libroPortada()),
@@ -5839,7 +5839,7 @@ function abrir(){
   var correo='';try{correo=(typeof sessionUser!=='undefined'&&sessionUser&&sessionUser.email)||''}catch(e){}
   var msg='Hola, tengo una duda sobre Mi Grimorio.'+(correo?' Mi correo de cuenta es: '+correo:'');
   dlg.append(el('p',{className:'brujitaNota',textContent:'¿No encontraste tu respuesta? Estamos para ayudarte, bruja.'}),
-   el('div',{className:'acts'},el('a',{className:'btn',textContent:'💬 Hablar con Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(msg)})));
+   el('div',{className:'acts'},el('a',{className:'btn',textContent:'💬 Hablar con Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529901038894?text='+encodeURIComponent(msg)})));
  }
  if(!dlg.open)dlg.showModal();
  dlg.scrollTop=0;
