@@ -4464,8 +4464,10 @@ function tablaNatal(filas){const t=el('div',{});t.style.overflowX='auto';
  filas.forEach((f,i)=>{const tr=el('tr',{});f.forEach(c=>{const td=el(i===0?'th':'td',{textContent:String(c)});
   td.style.cssText='border-bottom:1px solid color-mix(in srgb,var(--ac) 25%,transparent);padding:6px 8px;text-align:left;white-space:nowrap';tr.append(td)});tb.append(tr)});
  t.append(tb);return t}
+let natalSesion=null;/* carta calculada sin guardar en respaldo: se muestra y conserva los datos en esta sesión */
 function natalView(){
- const guardado=db.cartaNatal||null,met=(guardado&&guardado.metodologia)||{};
+ const guardado=natalSesion||db.cartaNatal||null,met=(guardado&&guardado.metodologia)||{};
+ const guardadaEnRespaldo=!!db.cartaNatal&&!natalSesion;
  const out=[card(h3('Mi Carta Natal'),'Motor de cálculo propio, sin inteligencia artificial: algoritmos astronómicos tipo Schlyter/Meeus (elementos orbitales públicos). No se usa Swiss Ephemeris por su licencia AGPL comercial sin resolver. Precisión honesta: Sol ~1′, planetas interiores pocos minutos, exteriores ~5–15′, Luna ~5–10′, Plutón/Quirón ~0.3–0.5°. Es una herramienta simbólica de reflexión, no un hecho científico ni sustituye una efeméride profesional.')];
  const nombre=el('input',{type:'text',placeholder:'Nombre (opcional)',value:(guardado&&guardado.nombre)||''});
  const fecha=el('input',{type:'date',value:(guardado&&guardado.fecha)||db.nacimiento||''});
@@ -4489,7 +4491,7 @@ function natalView(){
  const fortuna=sel([['secta','Fortuna según secta (día/noche)'],['diurna','Fortuna fórmula diurna ASC+Luna−Sol'],['nocturna','Fortuna fórmula nocturna ASC+Sol−Luna']],met.fortuna||'secta');
  const orbeMayor=el('input',{type:'number',step:'0.5',min:'0',max:'15',value:(met.orbes&&met.orbes[0])||8});
  const orbeMenor=el('input',{type:'number',step:'0.5',min:'0',max:'10',value:(met.orbes&&met.orbes[30])||2});
- const consent=el('input',{type:'checkbox'});consent.checked=!!guardado;consent.style.width='26px';
+ const consent=el('input',{type:'checkbox'});consent.checked=guardadaEnRespaldo;consent.style.width='26px';
  const manualBox=el('div',{});manualBox.style.display=ciudad.value==='manual'?'block':'none';
  ciudad.onchange=()=>{manualBox.style.display=ciudad.value==='manual'?'block':'none'};
  manualBox.append(el('label',{},'Ciudad o localidad',ciudadManual),el('label',{},'Estado o provincia',estado),el('label',{},'País',pais),
@@ -4506,8 +4508,8 @@ function natalView(){
    el('label',{},'Nodos lunares',nodo),el('label',{},'Lilith',lilith),el('label',{},'Parte de la Fortuna',fortuna),
    el('label',{},'Orbe conjunción/oposición (°)',orbeMayor),el('label',{},'Orbe aspectos menores (°)',orbeMenor),
    el('p',{className:'muted',textContent:'Orbes por defecto: conjunción/oposición 8°, trígono/cuadratura 6°, sextil 4°, quincuncio 3°, menores 2°. Son convenciones astrológicas configurables, no constantes astronómicas; quedan guardados con tu carta.'})),
-  el('label',{className:'notifFila'},el('span',{textContent:'Acepto guardar estos datos y el resultado en mi respaldo'}),consent),
-  el('div',{className:'acts'},btn(guardado?'Recalcular y guardar':'Calcular mi carta',()=>{
+  el('label',{className:'notifFila'},el('span',{textContent:'Acepto guardar estos datos y el resultado en mi respaldo (si no la marcas, igual ves tu carta; solo no se guarda)'}),consent),
+  el('div',{className:'acts'},btn(guardadaEnRespaldo?'Recalcular y guardar':'Calcular mi carta',()=>{
    if(!fecha.value)return alert('Elige tu fecha de nacimiento.');
    if(!sinHora.checked&&!hora.value)return alert('Escribe tu hora o marca que no la conoces.');
    let datos;const om=parseFloat(orbeMayor.value)||8,omen=parseFloat(orbeMenor.value)||2;
@@ -4524,12 +4526,15 @@ function natalView(){
     datos={nombre:nombre.value.trim(),fecha:fecha.value,hora:hora.value,sinHora:sinHora.checked,calidadHora:sinHora.checked?'desconocida':calidad.value,
      ciudad:c[0],ciudadManual:partes[0],pais:partes.slice(1).join(', '),estado:'',ciudadIdx:+ciudad.value,lat:c[1],lon:c[2],tz:c[3],metodologia}}
    try{new Intl.DateTimeFormat('es',{timeZone:datos.tz})}catch{return alert('Esa zona horaria no es válida. Ejemplo: America/Merida')}
-   const resultado=calcularNatal(datos);
+   let resultado;try{resultado=calcularNatal(datos)}catch(e){console.error('Carta natal:',e);return alert('No se pudo calcular tu carta con esos datos. Revisa fecha, hora y ciudad e inténtalo otra vez: tus datos se quedan escritos.')}
    if(resultado.errorCasas)alert(resultado.errorCasas+' No se cambió el sistema en silencio: elige otro y recalcula.');
-   if(consent.checked){db.cartaNatal={...datos,resultado};db.nacimiento=fecha.value;db.signo=resultado.planetas[0].signo;save()}
-   else{db.cartaNatal=null;save()}
-   render()},'pri'),
-   guardado?btn('Borrar mis datos natales',()=>{if(confirm('¿Borrar tus datos de nacimiento guardados?')){db.cartaNatal=null;save();render()}}):''),
+   if(consent.checked){db.cartaNatal={...datos,resultado};db.nacimiento=fecha.value;db.signo=resultado.planetas[0].signo;natalSesion=null;save()}
+   else natalSesion={...datos,resultado};/* sin casilla: se muestra la carta y se conservan los datos en sesión, sin guardar ni borrar el respaldo */
+   render();
+   const destino=document.getElementById&&document.getElementById('cartaNatalResultado');
+   if(destino&&destino.scrollIntoView)destino.scrollIntoView({behavior:'smooth',block:'start'})},'pri'),
+   guardado?btn(db.cartaNatal?'Borrar mis datos natales':'Borrar estos datos',()=>{if(confirm('¿Borrar tus datos de nacimiento '+(db.cartaNatal?'guardados':'de esta sesión')+'?')){db.cartaNatal=null;natalSesion=null;save();render()}}):''),
+  natalSesion?el('p',{className:'muted',textContent:'✨ Tu carta ya se calculó y está aquí abajo. No se guardó en tu respaldo porque no marcaste la casilla de arriba: si quieres conservarla, márcala y toca «Calcular mi carta» otra vez.'}):'',
   el('p',{className:'muted',textContent:'Privacidad: tus datos se guardan solo en tu cuenta y tu respaldo. La zona histórica se resuelve con la base IANA de tu navegador (horarios de verano registrados), nunca con el desfase actual.'}));
  out.push(formCard);
  if(!guardado){out.push(card('Completa tus datos y toca «Calcular mi carta». Si no conoces tu hora, no inventamos Ascendente ni casas: quedan indeterminados y se indica qué sí puede calcularse.'));return out}
@@ -4560,7 +4565,7 @@ function natalView(){
   ...c.puntos.map(p=>[p.simbolo+' '+p.nombre,fmtLon(p.lon),p.casa||'—','—',p.vel==null?'—':p.vel.toFixed(3),p.lat!=null?p.lat.toFixed(2)+'°':'—',p.dist!=null?p.dist.toFixed(3):'—',p.regente,'—'])];
  const filasAsp=[['Aspecto','Tipo','Orbe exacto','Estado','Partil'],
   ...c.aspectos.map(a=>[a.a+' '+a.simbolo+' '+a.b,a.tipo,a.orbe.toFixed(2)+'°',a.estado,a.partil?'sí':'no'])];
- out.push(card(h3('Tu cielo al nacer'+(guardado.nombre?' · '+guardado.nombre:'')),
+ const cartaCard=card(h3('Tu cielo al nacer'+(guardado.nombre?' · '+guardado.nombre:'')),
   guardado.fecha.split('-').reverse().join('/')+(guardado.sinHora?' · hora desconocida':' · '+guardado.hora+' ('+(guardado.calidadHora||'exacta')+')')+' · '+guardado.ciudad+'\n'+
   'UTC: '+c.utc.replace('T',' ').slice(0,16)+' · Zona '+guardado.tz+' (desfase histórico '+(c.nacimiento.desfaseUTCmin>=0?'+':'')+(c.nacimiento.desfaseUTCmin/60)+' h)\n'+
   (c.asc!=null?'ASC '+fmtLon(c.asc)+' · MC '+fmtLon(c.mc)+'\nDSC '+fmtLon(c.dsc)+' · IC '+fmtLon(c.ic)+' · Vértice '+fmtLon(c.vertex)+'\n':'Ascendente, casas, MC, Vértice y Fortuna: indeterminados (hora desconocida).\n')+
@@ -4571,7 +4576,7 @@ function natalView(){
   (c.hemisferios?'\nHemisferios: este '+c.hemisferios.este+' · oeste '+c.hemisferios.oeste+' · norte (casas 1-6) '+c.hemisferios.norte+' · sur (7-12) '+c.hemisferios.sur:''),
   rueda,
   el('p',{className:'muted',textContent:'Leyenda: anillo exterior signos, líneas moradas cúspides de casas con su número, símbolos en su longitud exacta (℞ retrógrado), líneas internas aspectos mayores (verde armónicos, rojo tensión, dorado conjunción). Ponderación elementos/modalidades: luminarias 3, personales 2, Júpiter/Saturno 1.5, exteriores 1; es convención de lectura, no medición objetiva.'}),
-  tablaNatal(filasPos)));
+  tablaNatal(filasPos));cartaCard.id='cartaNatalResultado';out.push(cartaCard);
  out.push(seccionNatal('Tabla de aspectos',[]));
  out[out.length-1].append(tablaNatal(filasAsp.length>1?filasAsp:[['Aspecto'],['Sin aspectos dentro de los orbes configurados.']]));
  const sol=porNombre('Sol'),luna=porNombre('Luna'),venus=porNombre('Venus'),marte=porNombre('Marte'),jup=porNombre('Júpiter'),sat=porNombre('Saturno'),merc=porNombre('Mercurio');
