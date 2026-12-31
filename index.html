@@ -326,6 +326,33 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 .fichaArcano h4{color:var(--ac);font-family:var(--hfont);margin:16px 0 4px;font-size:16px}
 .fichaArcano p{margin:0 0 8px;line-height:1.62}
 .legalLinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}.legalLinks button{font-size:14px;padding:8px 12px}.legalTxt h4{font-family:var(--hfont);color:var(--ac);margin:16px 0 4px;font-size:16px}.legalTxt p{line-height:1.62;margin:6px 0}
+
+/* Brujita asistente: solo la brujita, arrastrable abajo izquierda-derecha */
+.brujitaBtn{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:calc(100vw - 122px);z-index:85;width:108px;height:78px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5))}
+.brujitaBtn:active{cursor:grabbing}
+.brujitaBtn svg{width:100%;height:100%;display:block;overflow:visible;animation:brujitaVuela 2.6s ease-in-out infinite}
+.brujitaBtn.volteada svg{transform:scaleX(-1)}
+@keyframes brujitaVuela{0%,100%{translate:0 0;rotate:-1.2deg}50%{translate:0 -6px;rotate:1.4deg}}
+@media(prefers-reduced-motion:reduce){.brujitaBtn svg{animation:none}}
+#brujitaDialog{width:min(520px,94vw)}
+#brujitaDialog .brujitaCerrar{position:sticky;top:0;float:right;z-index:2;width:54px;height:54px;border-radius:50%;border:1px solid var(--linea);background:linear-gradient(150deg,var(--ac),var(--oro));color:#2A1608;font-size:24px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+#brujitaDialog .brujitaCab{display:flex;gap:14px;align-items:center;margin:2px 60px 6px 0}
+#brujitaDialog .brujitaCab svg{width:104px;height:74px;flex:0 0 104px;overflow:visible}
+#brujitaDialog h3{font-family:var(--hfont);color:var(--ac);font-size:24px;margin:0 0 4px}
+#brujitaDialog .brujitaSub{color:var(--mut);margin:0;line-height:1.5;font-size:15px}
+#brujitaDialog h4{font-family:var(--hfont);color:var(--ac);font-size:18px;margin:20px 0 10px}
+#brujitaDialog input[type=search],#brujitaDialog textarea{width:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--linea);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);font:inherit;font-size:16px}
+#brujitaDialog textarea{min-height:104px;resize:vertical;line-height:1.55}
+.brujitaMods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.brujitaMod{text-align:left;padding:11px 13px;border-radius:14px;border:1px solid var(--linea);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);cursor:pointer;font:inherit}
+.brujitaMod b{display:block;color:var(--ac);font-size:15.5px;line-height:1.3}
+.brujitaMod span{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.brujitaChips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.brujitaChip{padding:9px 13px;border-radius:999px;border:1px solid var(--linea);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);cursor:pointer;font:inherit;font-size:14.5px}
+.brujitaChip.activa{background:linear-gradient(150deg,var(--ac),var(--oro));color:#2A1608;font-weight:700}
+#brujitaDialog .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#brujitaDialog details p{color:var(--mut);line-height:1.6}
+.brujitaNota{color:var(--mut);font-size:14px;line-height:1.55}
 </style></head><body><header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
 <footer><div class="legalLinks"><button type="button" onclick="abrirLegal('privacidad')">Aviso de Privacidad</button><button type="button" onclick="abrirLegal('terminos')">Términos</button></div>Calendario lunar aproximado. Diario espiritual y de entretenimiento: no sustituye atención médica, legal ni financiera. Nunca dejes velas encendidas sin vigilancia ni ingieras hierbas sin asesoría profesional.<br>Creado por AppIA - 2026 © Todos los derechos reservados.</footer><dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -5615,6 +5642,195 @@ const intentarInvitar=()=>{if(typeof sessionUser!=='undefined'&&sessionUser&&typ
   if(++intentosInvit<30)setTimeout(intentarInvitar,1000)};
 if(document.readyState==='complete')intentarInvitar();
 else window.addEventListener('load',intentarInvitar);
+})();
+</script>
+<button type="button" id="brujitaBtn" class="brujitaBtn" aria-label="Abrir asistente de Mi Grimorio" title="Asistente" hidden></button>
+<dialog id="brujitaDialog" aria-label="Asistente de Mi Grimorio"></dialog>
+<script>
+(function(){
+'use strict';
+/* Brujita asistente de Mi Grimorio: búsqueda de módulos, respuestas
+   rápidas, FAQ y Soporte. Sin IA: todo sale de textos listos y de los
+   módulos reales de la app; la usuaria elige, edita y envía. */
+var SVG_BRUJITA='<svg viewBox="0 0 180 120" aria-hidden="true" focusable="false">'
++'<g fill="var(--oro)"><path d="M18 22l1.8 4.6L24.5 28l-4.7 1.5L18 34l-1.8-4.5L11.5 28l4.7-1.4z"/><path d="M158 14l1.4 3.6 3.6 1.1-3.6 1.2L158 23.5l-1.4-3.6-3.6-1.2 3.6-1.1z"/><circle cx="146" cy="38" r="2"/><circle cx="30" cy="52" r="1.8"/></g>'
++'<path d="M152 30a13 13 0 1 0 8 18 15 15 0 0 1-8-18z" fill="var(--oro)" opacity=".9"/>'
+/* capa al viento */
++'<path d="M82 52C58 40 34 44 16 64c16-2 26 4 38 10 10 5 22 4 32-2z" fill="var(--ac2)" stroke="var(--oro)" stroke-width="1.4" stroke-linejoin="round"/>'
+/* escoba: cerdas */
++'<path d="M52 86C38 74 22 70 8 74c10 4 16 10 20 16-8-2-14 0-20 5 14 6 30 4 46-3z" fill="#C6A15B" stroke="#8A6A2F" stroke-width="1.4" stroke-linejoin="round"/>'
++'<path d="M50 84C38 80 26 79 15 82M50 90c-12 1-24 0-34-4" fill="none" stroke="#8A6A2F" stroke-width="1.3" stroke-linecap="round"/>'
+/* palo de la escoba */
++'<path d="M48 88L156 66" stroke="#7A4E24" stroke-width="5" stroke-linecap="round"/>'
++'<path d="M48 88L156 66" stroke="#A8743A" stroke-width="1.6" stroke-linecap="round"/>'
+/* cabello al viento */
++'<path d="M92 30c-14 2-24 12-27 28-1 9 3 16 9 20-1-10 2-18 7-24-4 10-3 20 3 27 6-8 8-18 7-28z" fill="#2A1608"/>'
+/* vestido */
++'<path d="M88 48c8-3 17 1 20 9l8 20c1 4-2 7-6 7l-34 3c-5 0-8-5-5-9l10-22c2-4 4-7 7-8z" fill="var(--ac2)" stroke="var(--oro)" stroke-width="1.5" stroke-linejoin="round"/>'
++'<path d="M76 84c12 3 26 2 38-3" fill="none" stroke="var(--oro)" stroke-width="2" stroke-linecap="round"/>'
++'<circle cx="97" cy="62" r="3.2" fill="var(--oro)"/>'
+/* piernas y botitas colgando */
++'<path d="M104 84c3 7 8 12 15 15" fill="none" stroke="#F2C9A4" stroke-width="5" stroke-linecap="round"/>'
++'<path d="M96 86c1 8 5 14 11 18" fill="none" stroke="#F2C9A4" stroke-width="5" stroke-linecap="round"/>'
++'<path d="M117 97l12 3c3 1 2 6-1 6h-11z" fill="#2A1608" stroke="var(--oro)" stroke-width="1.2" stroke-linejoin="round"/>'
++'<path d="M105 102l12 4c3 1 2 6-1 6h-11z" fill="#2A1608" stroke="var(--oro)" stroke-width="1.2" stroke-linejoin="round"/>'
+/* brazos al palo */
++'<path d="M104 56c9 4 16 10 21 18" fill="none" stroke="#F2C9A4" stroke-width="5" stroke-linecap="round"/>'
++'<path d="M100 62c7 6 12 12 15 19" fill="none" stroke="#E8B48C" stroke-width="5" stroke-linecap="round"/>'
+/* carita */
++'<circle cx="96" cy="38" r="13" fill="#F2C9A4"/>'
++'<circle cx="101" cy="37" r="1.7" fill="#2A1608"/><path d="M99 44c2.4 2 5.6 2 8-.4" fill="none" stroke="#8E4A3C" stroke-width="1.6" stroke-linecap="round"/>'
++'<circle cx="105" cy="42" r="2.6" fill="#E58AA5" opacity=".75"/>'
+/* sombrero */
++'<ellipse cx="95" cy="27" rx="22" ry="5.5" fill="#241028" stroke="var(--oro)" stroke-width="1.3"/>'
++'<path d="M82 26c2-11 9-19 20-23 6-2 12 1 14 6-6 1-10 4-12 9-2 5-2 8-1 10z" fill="#241028" stroke="var(--oro)" stroke-width="1.3" stroke-linejoin="round"/>'
++'<path d="M84 23c7 2 14 2 20-1" fill="none" stroke="var(--oro)" stroke-width="3" stroke-linecap="round"/>'
++'<path d="M116 9l1.3 3.4 3.4 1-3.4 1.2L116 18l-1.3-3.4-3.4-1.2 3.4-1z" fill="var(--oro)"/>'
++'</svg>';
+var btn=document.getElementById('brujitaBtn');
+var dlg=document.getElementById('brujitaDialog');
+if(!btn||!dlg)return;
+btn.innerHTML=SVG_BRUJITA;
+
+/* --- visibilidad: solo dentro, con sesión y acceso vigente --- */
+function visible(){
+ try{return !!(typeof sessionUser!=='undefined'&&sessionUser&&typeof activada!=='undefined'&&activada&&!(typeof accesoVencido==='function'&&accesoVencido()))}catch(e){return false}
+}
+function refrescar(){btn.hidden=!visible();if(btn.hidden&&dlg.open)dlg.close();if(!arrastre)ubicar()}
+setInterval(refrescar,900);
+
+/* --- arrastre horizontal abajo: izquierda <-> derecha --- */
+var CLAVE='grimorio_brujita_x';
+function maxX(){return Math.max(8,window.innerWidth-btn.offsetWidth-8)}
+function ubicar(){
+ var r=null;try{r=parseFloat(localStorage.getItem(CLAVE))}catch(e){}
+ var x=(r!==null&&isFinite(r))?8+r*(maxX()-8):maxX();
+ btn.style.left=Math.min(maxX(),Math.max(8,x))+'px';
+}
+window.addEventListener('resize',ubicar);
+var arrastre=null,suprimirClick=false;
+btn.addEventListener('pointerdown',function(e){
+ arrastre={x0:e.clientX,left:btn.offsetLeft,movio:false};
+ try{btn.setPointerCapture(e.pointerId)}catch(err){}
+});
+btn.addEventListener('pointermove',function(e){
+ if(!arrastre)return;
+ var dx=e.clientX-arrastre.x0;
+ if(Math.abs(dx)>6)arrastre.movio=true;
+ if(!arrastre.movio)return;
+ btn.classList.toggle('volteada',dx<-2);
+ if(dx>2)btn.classList.remove('volteada');
+ btn.style.left=Math.min(maxX(),Math.max(8,arrastre.left+dx))+'px';
+});
+function finArrastre(){
+ if(!arrastre)return;
+ if(arrastre.movio){
+  suprimirClick=true;setTimeout(function(){suprimirClick=false},350);
+  try{localStorage.setItem(CLAVE,String((btn.offsetLeft-8)/Math.max(1,maxX()-8)))}catch(e){}
+ }
+ arrastre=null;
+}
+btn.addEventListener('pointerup',finArrastre);
+btn.addEventListener('pointercancel',finArrastre);
+btn.addEventListener('click',function(){if(suprimirClick)return;abrir()});
+
+/* --- panel --- */
+var PALABRAS={inicio:'portada carta dia horoscopo cielo hoy',ajustes:'perfil tema respaldo cuenta resena notificaciones',deidad:'diosa sigilo lilith hecate',natal:'carta natal ascendente luna sol signos',grimorio:'rituales guardados hechizos',saberes:'biblioteca notas aprender tarot runas',diario:'registro escribir cartas suenos',lecturas:'tarot runas i ching tirada lectura',consultas:'clientes agenda citas cobrar',suenos:'suenos onirico interpretar dormir',altar:'altar velas ofrendas deidad',trabajos:'amarre endulzamiento abundancia refuerzo',pocimas:'pocimas hierbas botica inventario',alquimia:'velas cera intencion color',calendario:'luna llena nueva sabbat fechas',aquelarre:'circulo brujas comunidad muro invitar'};
+var RESPUESTAS=[
+ ['Agendar consulta','Hola, hermosa. ¿Te gustaría agendar tu consulta? Dime qué día y hora te quedan bien y te confirmo. 🔮'],
+ ['Confirmar consulta','Hola, hermosa. Te confirmo tu consulta. Prepárate con tu pregunta clara y un momentito de calma para ti. ✨'],
+ ['Recordatorio','Hola, hermosa. Te recuerdo tu consulta. Si necesitas cambiarla, avísame con tiempo y la movemos. 🌙'],
+ ['Invitar a mi aquelarre','Hola, bruja. Te invito a mi aquelarre en Mi Grimorio para compartir rituales y saberes. ¿Te unes? 🔮'],
+ ['Compartir Mi Grimorio','Estoy usando Mi Grimorio: tarot, runas, I Ching, carta natal, sueños y velas en mi teléfono. Te va a encantar. ✨'],
+ ['Gracias y cierre','Gracias por confiar en mí, hermosa. Que lo que vimos hoy te acompañe con claridad. 🌙']];
+var FAQ=[
+ ['Pagué y no se activó mi acceso','Si pagaste con el mismo correo de tu cuenta, tu acceso se activa solo: entra y toca «Ya pagué, verificar». Solo si pagaste con otro correo, avísanos a Soporte con tu correo de cuenta.'],
+ ['¿Dónde está mi carta del día?','En Inicio, al abrir tu grimorio: cada día te espera una carta nueva, y tu historial queda guardado.'],
+ ['¿Cómo activo mis notificaciones?','Instala Mi Grimorio en tu pantalla de inicio, ábrelo desde ahí y acepta las notificaciones: te avisará tu horóscopo y tu carta del día. En Mi espacio ajustas los horarios.'],
+ ['¿Mi información se guarda sola?','Sí: tu grimorio se respalda automáticamente en tu cuenta. Entra con el mismo correo y contraseña y todo vuelve.'],
+ ['¿Cómo cambio el tema?','Con el botón Tema, arriba: elige entre Místico Imperial, Bruja Nocturna, Rosa Alquimia, Bosque Sagrado y Lunar. Se aplica a toda la app.'],
+ ['¿Cómo califico la app?','En Mi espacio, en «Califica esta app»: deja tus estrellas y, si quieres, tu reseña con un alias público. Tu nombre de bruja nunca se publica.']];
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function el(tag,props){var n=document.createElement(tag);if(props)for(var k in props){if(k==='textContent')n.textContent=props[k];else n.setAttribute(k,props[k])}for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c)n.append(c)}return n}
+function abrir(){
+ dlg.replaceChildren();
+ var cerrar=el('button',{type:'button',className:'brujitaCerrar','aria-label':'Cerrar asistente',textContent:'✕'});
+ cerrar.addEventListener('click',function(){dlg.close()});
+ var cab=el('div',{className:'brujitaCab'});
+ var arte=el('div',{});arte.innerHTML=SVG_BRUJITA;cab.append(arte.firstChild);
+ cab.append(el('div',{},el('h3',{textContent:'Tu brujita asistente'}),
+  el('p',{className:'brujitaSub',textContent:'Busca un módulo, usa una respuesta lista o resuelve tu duda. Tú eliges, editas y envías.'})));
+ dlg.append(cerrar,cab);
+
+ /* búsqueda rápida de módulos */
+ dlg.append(el('h4',{textContent:'🔎 Búsqueda rápida'}));
+ var buscar=el('input',{type:'search',placeholder:'Busca: tarot, velas, sueños, luna…','aria-label':'Buscar módulo'});
+ var lista=el('div',{className:'brujitaMods'});
+ function pintarMods(){
+  var q=norm(buscar.value).trim();lista.replaceChildren();var n=0;
+  (typeof MODULOS_PORTAL!=='undefined'?MODULOS_PORTAL:[]).forEach(function(k){
+   var nombre=(typeof nombreModulo==='function'?nombreModulo(k):k);
+   var desc=(typeof DESC_MODULO!=='undefined'&&DESC_MODULO[k])||'';
+   if(q&&norm(nombre+' '+desc+' '+(PALABRAS[k]||'')).indexOf(q)<0)return;
+   n++;
+   var b=el('button',{type:'button',className:'brujitaMod'},
+    el('b',{textContent:nombre}),el('span',{textContent:desc}));
+   b.addEventListener('click',function(){dlg.close();if(typeof irModulo==='function')irModulo(k)});
+   lista.append(b);
+  });
+  if(!n)lista.append(el('p',{className:'brujitaNota',textContent:'Ningún módulo coincide. Prueba con «tarot», «velas» o «luna».'}));
+ }
+ buscar.addEventListener('input',pintarMods);pintarMods();
+ dlg.append(buscar,lista);
+
+ /* respuestas rápidas */
+ dlg.append(el('h4',{textContent:'💬 Respuestas rápidas'}));
+ var chips=el('div',{className:'brujitaChips'});
+ var texto=el('textarea',{placeholder:'Elige una respuesta y aquí la editas antes de enviarla.','aria-label':'Respuesta rápida editable'});
+ RESPUESTAS.forEach(function(r){
+  var c=el('button',{type:'button',className:'brujitaChip',textContent:r[0]});
+  c.addEventListener('click',function(){
+   chips.querySelectorAll('.brujitaChip').forEach(function(x){x.classList.remove('activa')});
+   c.classList.add('activa');texto.value=r[1];texto.focus();
+  });
+  chips.append(c);
+ });
+ var copiar=el('button',{type:'button',className:'btn',textContent:'Copiar mensaje'});
+ copiar.addEventListener('click',function(){
+  if(!texto.value)return;
+  var listo=function(){copiar.textContent='¡Copiado! ✓';setTimeout(function(){copiar.textContent='Copiar mensaje'},1800)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(texto.value).then(listo).catch(function(){texto.select();document.execCommand('copy');listo()});
+  else{texto.select();document.execCommand('copy');listo()}
+ });
+ var whats=el('a',{className:'btn',textContent:'Enviar por WhatsApp',target:'_blank',rel:'noopener',href:'https://wa.me/?text='});
+ whats.addEventListener('click',function(){whats.href='https://wa.me/?text='+encodeURIComponent(texto.value)});
+ dlg.append(chips,texto,el('div',{className:'acts'},copiar,whats));
+
+ /* FAQ */
+ dlg.append(el('h4',{textContent:'✦ Preguntas frecuentes'}));
+ FAQ.forEach(function(f){
+  dlg.append(el('details',{},el('summary',{textContent:f[0]}),el('p',{textContent:f[1]})));
+ });
+
+ /* Soporte */
+ dlg.append(el('h4',{textContent:'Soporte'}));
+ var nativo=false;try{nativo=typeof esNativoApp==='function'&&esNativoApp()}catch(e){}
+ if(nativo){
+  dlg.append(el('p',{className:'brujitaNota',textContent:'¿No encontraste tu respuesta? Escríbenos desde la página de Mi Grimorio y te ayudamos.'}));
+ }else{
+  var correo='';try{correo=(typeof sessionUser!=='undefined'&&sessionUser&&sessionUser.email)||''}catch(e){}
+  var msg='Hola, tengo una duda sobre Mi Grimorio.'+(correo?' Mi correo de cuenta es: '+correo:'');
+  dlg.append(el('p',{className:'brujitaNota',textContent:'¿No encontraste tu respuesta? Estamos para ayudarte, bruja.'}),
+   el('div',{className:'acts'},el('a',{className:'btn',textContent:'💬 Hablar con Soporte',target:'_blank',rel:'noopener',href:'https://wa.me/529995379406?text='+encodeURIComponent(msg)})));
+ }
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;
+}
+dlg.addEventListener('click',function(e){
+ var r=dlg.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();
+});
+refrescar();
 })();
 </script>
 </body></html>
