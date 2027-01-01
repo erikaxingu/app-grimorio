@@ -1903,9 +1903,9 @@ const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracte
 const msg=el('p',{className:'msg',role:'status'});
 const submit=el('button',{className:'pri',type:'submit',textContent:authMode==='login'?'Entrar':'Crear cuenta'});
 const acepta=authMode==='signup'?el('input',{type:'checkbox',required:true,'aria-label':'Acepto los Términos y el Aviso de Privacidad'}):null;
-const mantener=authMode==='login'?el('input',{type:'checkbox',checked:mantenerSesion(),'aria-label':'Mantener sesión activa en este dispositivo'}):null;
+const mantener=authMode==='login'?el('input',{type:'checkbox',checked:mantenerSesion(),'aria-label':'Mantener sesión activa para recibir notificaciones diarias a tu teléfono'}):null;
 if(mantener){mantener.style.width='auto';mantener.style.display='inline-block';mantener.style.marginRight='8px';mantener.style.accentColor='var(--ac)'}
-const mantenerLabel=mantener?el('label',{style:'display:flex;align-items:flex-start;gap:4px;font-weight:400;line-height:1.45'},mantener,el('span',{},'Mantener sesión activa en este dispositivo')):'';
+const mantenerLabel=mantener?el('label',{style:'display:flex;align-items:flex-start;gap:4px;font-weight:400;line-height:1.45'},mantener,el('span',{},'Mantener sesión activa para recibir notificaciones diarias a tu teléfono')):'';
 if(acepta){acepta.style.width='auto';acepta.style.display='inline-block';acepta.style.marginRight='8px';acepta.style.accentColor='var(--ac)'}
 const legalBtn=(t,tipo)=>el('button',{type:'button',textContent:t,style:'padding:0;border:0;background:none;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer',onclick:e=>{e.preventDefault();e.stopPropagation();abrirLegal(tipo)}});
 const aceptaLabel=acepta?el('label',{style:'display:flex;align-items:flex-start;gap:4px;font-weight:400;line-height:1.45'},acepta,el('span',{},'Acepto los ',legalBtn('Términos','terminos'),' y el ',legalBtn('Aviso de Privacidad','privacidad'),'.')):'';
