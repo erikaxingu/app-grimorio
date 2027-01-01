@@ -1,5 +1,5 @@
 // Mi Grimorio — service worker prudente: HTML siempre desde la red para no servir versiones viejas.
-const CACHE = 'mi-grimorio-v9';
+const CACHE = 'mi-grimorio-v10';
 const ESTATICOS = ['tarjeta-2027-appia.png','icono-192.png', 'icono-app.png', 'apple-touch-icon.png', 'favicon.png', 'og-mi-grimorio.jpg', 'logo-mi-grimorio-transparente.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ESTATICOS)).catch(() => {}));
@@ -59,12 +59,17 @@ const TEXTOS_PUSH = {
     titulo: 'Tu carta del día te espera',
     cuerpo: 'El tarot tiene un mensaje para ti. Descubre qué carta acompaña tu jornada',
     url: '/?seccion=carta'
+  },
+  portal: {
+    titulo: 'Hoy se abre el Portal 11:11',
+    cuerpo: 'Mes 1, día 1 y 2+0+2+7=11. A las 11:11 nombra tu intención en Mi Grimorio',
+    url: '/?portal=1111'
   }
 };
 self.addEventListener('push', (e) => {
   let datos = {};
   try { datos = e.data ? e.data.json() : {}; } catch { datos = {}; }
-  const tipo = datos.tipo === 'horoscopo' ? 'horoscopo' : 'carta';
+  const tipo = TEXTOS_PUSH[datos.tipo] ? datos.tipo : 'carta';
   const base = TEXTOS_PUSH[tipo];
   const titulo = datos.titulo || base.titulo;
   const cuerpo = datos.cuerpo || base.cuerpo;
@@ -81,7 +86,7 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const datos = e.notification.data || {};
-  const tipo = datos.tipo === 'horoscopo' ? 'horoscopo' : 'carta';
+  const tipo = TEXTOS_PUSH[datos.tipo] ? datos.tipo : 'carta';
   const url = datos.url || TEXTOS_PUSH[tipo].url;
   e.waitUntil((async () => {
     const clientes = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
