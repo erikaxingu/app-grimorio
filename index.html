@@ -870,7 +870,13 @@ const icoFino=n=>{const s=document.createElement('span');s.innerHTML=svgFino(n);
 $('#instalarBtn').replaceChildren(ico('instalar'),'Poner en pantalla de inicio');$('#coloresBtn').replaceChildren(ico('paleta'));$('#coloresBtn').setAttribute('aria-label','Cambiar el tema de Mi Grimorio');$('#coloresBtn').title='Tema';
 const SUPABASE_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
-const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const mantenerSesion=()=>{try{return localStorage.getItem('grimorio_mantener_sesion')!=='0'}catch{return true}};
+const almacenSesion={
+ getItem:k=>{try{return (mantenerSesion()?localStorage:sessionStorage).getItem(k)}catch{return null}},
+ setItem:(k,v)=>{try{(mantenerSesion()?localStorage:sessionStorage).setItem(k,v)}catch{}},
+ removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch{}}};
+const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:almacenSesion,storageKey:'sb-zyqpdvktmkwxwnrlsdkz-auth-token'}}):null;
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}
 let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null;
 let activada=null,activacionPara=null,activacionError='',venceEn=null;
 function sbError(err){
@@ -1897,6 +1903,9 @@ const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracte
 const msg=el('p',{className:'msg',role:'status'});
 const submit=el('button',{className:'pri',type:'submit',textContent:authMode==='login'?'Entrar':'Crear cuenta'});
 const acepta=authMode==='signup'?el('input',{type:'checkbox',required:true,'aria-label':'Acepto los Términos y el Aviso de Privacidad'}):null;
+const mantener=authMode==='login'?el('input',{type:'checkbox',checked:mantenerSesion(),'aria-label':'Mantener sesión activa en este dispositivo'}):null;
+if(mantener){mantener.style.width='auto';mantener.style.display='inline-block';mantener.style.marginRight='8px';mantener.style.accentColor='var(--ac)'}
+const mantenerLabel=mantener?el('label',{style:'display:flex;align-items:flex-start;gap:4px;font-weight:400;line-height:1.45'},mantener,el('span',{},'Mantener sesión activa en este dispositivo')):'';
 if(acepta){acepta.style.width='auto';acepta.style.display='inline-block';acepta.style.marginRight='8px';acepta.style.accentColor='var(--ac)'}
 const legalBtn=(t,tipo)=>el('button',{type:'button',textContent:t,style:'padding:0;border:0;background:none;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer',onclick:e=>{e.preventDefault();e.stopPropagation();abrirLegal(tipo)}});
 const aceptaLabel=acepta?el('label',{style:'display:flex;align-items:flex-start;gap:4px;font-weight:400;line-height:1.45'},acepta,el('span',{},'Acepto los ',legalBtn('Términos','terminos'),' y el ',legalBtn('Aviso de Privacidad','privacidad'),'.')):'';
@@ -1907,6 +1916,7 @@ if(!sb){msg.textContent='No se pudo cargar el inicio de sesión. Revisa tu conex
 submit.disabled=true;
 try{
 if(authMode==='login'){
+try{localStorage.setItem('grimorio_mantener_sesion',mantener&&mantener.checked?'1':'0')}catch{}
 const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});
 if(error)throw error;
 }else{
@@ -1918,7 +1928,7 @@ if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmar
 }catch(err){console.warn('Acceso:',err?.message||err);msg.textContent=sbError(err)}
 submit.disabled=false;
 }},h3(authMode==='login'?'Iniciar sesión':'Crear cuenta nueva'),
-el('label',{},'Correo',email),el('label',{},'Contraseña',pass),aceptaLabel,
+el('label',{},'Correo',email),el('label',{},'Contraseña',pass),mantenerLabel,aceptaLabel,
 el('div',{className:'acts'},submit,toggle),el('p',{className:'msg',textContent:'Paga con el mismo correo y tu acceso se activa solo.'}),authMode==='login'?el('div',{className:'legalLinks'},btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),btn('Términos',()=>abrirLegal('terminos'))):'',msg);
 if(!sb)msg.replaceChildren(icoFino('alerta'),'Sin conexión: no se pudo cargar el inicio de sesión. Revisa tu internet y recarga; tus datos guardados en este dispositivo no se pierden.');
 const acceso=el('div',{className:'card auth'},fm);acceso.id='acceso';
@@ -5481,7 +5491,9 @@ render();
 if(!sb){authChecked=true;setSync('alerta','Sin conexión: no se pudo cargar el servicio de cuentas. Revisa tu internet y recarga la página.');render();return}
 const {data:{session}}=await sb.auth.getSession();
 await enterSession(session?.user||null);
-sb.auth.onAuthStateChange(async(_e,s)=>{await enterSession(s?.user||null)});
+sb.auth.onAuthStateChange((evento,s)=>{const u=s?.user||null;
+if(evento==='TOKEN_REFRESHED'&&sessionUser&&u&&sessionUser.id===u.id)return;
+setTimeout(()=>{enterSession(u).catch(err=>console.warn('Sesión:',err&&err.message||err))},0)});
 })();
 </script><script>
 (()=>{const K='grimorio_colores_appia';
@@ -5656,16 +5668,30 @@ async function activar(){
  if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,
   applicationServerKey:b64aBytes(VAPID_PUBLICA)});
  const {error}=await guardarSuscripcion(sub);
+ if(error)return 'error-guardar';
  guardar({activadas:true,fecha:Date.now()});
- return error?'error-guardar':'ok'}
+ return 'ok'}
 async function desactivar(){if(nativo()){await cancelarNativas();return}const sub=await suscripcionActual();
  if(sub){if(typeof sb!=='undefined'&&sb){try{await sb.from('grimorio_push_subs').delete().eq('endpoint',sub.endpoint)}catch{}}
   try{await sub.unsubscribe()}catch{}}
  guardar({activadas:false,fecha:Date.now()})}
 function quitar(){const x=document.querySelector('.invitNotif');if(x)x.remove()}
+async function resincronizarSuscripcion(){
+ // Permiso ya concedido: la suscripción local debe existir Y estar guardada
+ // en Supabase para esta usuaria; si falta cualquiera, se recrea/re-guarda.
+ if(nativo()||!soportado()||Notification.permission!=='granted')return;
+ if(typeof sessionUser==='undefined'||!sessionUser)return;
+ try{const r=await registroSW();if(!r)return;
+  let sub=await r.pushManager.getSubscription();
+  if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64aBytes(VAPID_PUBLICA)});
+  const {error}=await guardarSuscripcion(sub);
+  if(!error)guardar({activadas:true,fecha:Date.now()});
+  else console.warn('Push: no se pudo guardar la suscripción',error);
+ }catch(e){console.warn('Push: resincronización',e&&e.message||e)}}
+window.__resincronizarPush=resincronizarSuscripcion;
 function invitar(){if(document.querySelector('.invitNotif'))return;
  if(typeof sessionUser==='undefined'||!sessionUser)return;
- if(!nativo()&&soportado()&&Notification.permission==='granted')return;
+ if(!nativo()&&soportado()&&Notification.permission==='granted'){resincronizarSuscripcion();return;}
  const est=leer();if(est&&est.pospuesto&&Date.now()-est.pospuesto<14*24*60*60*1000)return;
  if(est&&est.activadas)return;
  const caja=document.createElement('div');caja.className='invitInstalar invitNotif';
@@ -5743,13 +5769,24 @@ async function abrirPreferencias(){const d=document.querySelector('#d');if(!d)re
   if(s2){const {error}=await guardarSuscripcion(s2);
    msg.textContent=error?'Preferencias guardadas en tu cuenta; no se pudo actualizar el dispositivo.':'Preferencias guardadas.'}
   else msg.textContent='Preferencias guardadas. Activa las notificaciones en este dispositivo para recibirlas.'};
+ const btnPrueba=document.createElement('button');btnPrueba.type='button';
+ btnPrueba.textContent='Enviar notificación de prueba';
+ btnPrueba.onclick=async()=>{msg.textContent='Enviando prueba…';
+  try{await resincronizarSuscripcion();
+   const {data:{session}}=await sb.auth.getSession();
+   if(!session){msg.textContent='Primero inicia sesión.';return}
+   const r=await fetch('https://mi-grimorio-push.roderxidis.workers.dev/prueba',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});
+   const d=await r.json().catch(()=>({}));
+   msg.textContent=r.ok&&d.enviados>0?'Prueba enviada a este dispositivo. Debe llegar en segundos, aunque cierres la app.'
+    :'No se pudo enviar la prueba ('+(d.error||r.status)+'). Revisa que las notificaciones estén activadas en este dispositivo.';
+  }catch(e){msg.textContent='No se pudo enviar la prueba. Revisa tu conexión e inténtalo de nuevo.'}};
  const btnDesactivar=document.createElement('button');btnDesactivar.type='button';
  btnDesactivar.textContent='Desactivar en este dispositivo';
  btnDesactivar.onclick=async()=>{await desactivar();
   msg.textContent='Notificaciones desactivadas en este dispositivo. Tus preferencias e historial se conservan.'};
  const cerrar=document.createElement('button');cerrar.type='button';cerrar.textContent='Cerrar';
  cerrar.onclick=()=>d.close();
- acts.append(btnActivar,btnGuardar,btnDesactivar,cerrar);
+ acts.append(btnActivar,btnGuardar,btnPrueba,btnDesactivar,cerrar);
  d.replaceChildren(h,intro,
   mkFila('Horóscopo diario',chkH),mkFila('Hora del horóscopo',horaH),
   mkFila('Carta del día',chkC),mkFila('Hora de la carta',horaC),
@@ -5780,7 +5817,7 @@ try{const sec=new URLSearchParams(location.search).get('seccion');
 // Invitación tras cargar, solo con sesión (la suscripción se asocia a la usuaria).
 let intentosInvit=0;
 const intentarInvitar=()=>{if(typeof sessionUser!=='undefined'&&sessionUser&&typeof activada!=='undefined'&&activada){
-   setTimeout(invitar,2600);return}
+   resincronizarSuscripcion();setTimeout(invitar,2600);return}
   if(++intentosInvit<30)setTimeout(intentarInvitar,1000)};
 if(document.readyState==='complete')intentarInvitar();
 else window.addEventListener('load',intentarInvitar);

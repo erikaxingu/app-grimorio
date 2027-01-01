@@ -1,5 +1,5 @@
 // Mi Grimorio — service worker prudente: HTML siempre desde la red para no servir versiones viejas.
-const CACHE = 'mi-grimorio-v10';
+const CACHE = 'mi-grimorio-v11';
 const ESTATICOS = ['tarjeta-2027-appia.png','icono-192.png', 'icono-app.png', 'apple-touch-icon.png', 'favicon.png', 'og-mi-grimorio.jpg', 'logo-mi-grimorio-transparente.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ESTATICOS)).catch(() => {}));
@@ -79,7 +79,7 @@ self.addEventListener('push', (e) => {
     icon: 'icono-192.png',
     badge: 'favicon.png',
     tag: 'mi-grimorio-' + tipo,
-    renotify: false,
+    renotify: true,
     data: { tipo, url }
   }));
 });
