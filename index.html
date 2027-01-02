@@ -145,7 +145,7 @@ footer{padding-bottom:26px}
 
 body{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 header{position:relative}
-.perfilCab{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 80%,transparent)}
+.perfilCab{position:fixed;z-index:90;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));border:1px solid var(--linea);backdrop-filter:blur(6px);box-shadow:0 6px 18px color-mix(in srgb,var(--bg) 55%,transparent);width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 80%,transparent)}
 .perfilCab .ico{margin:0}.perfilCab .ico svg{width:24px;height:24px}
 .volverPortal{margin:4px 0 2px;font-size:14.5px;padding:8px 14px;border-radius:999px}
 .fichaArcano{white-space:normal;line-height:1.65;font-size:16.5px}
@@ -573,7 +573,7 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 
 <!-- GrimorIA: campanita y centro de notificaciones -->
 <style>
-#campanitaBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:90;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--linea);color:var(--oro);backdrop-filter:blur(6px);box-shadow:0 6px 18px color-mix(in srgb,var(--bg) 55%,transparent)}
+#campanitaBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(68px + env(safe-area-inset-right,0px));z-index:90;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--linea);color:var(--oro);backdrop-filter:blur(6px);box-shadow:0 6px 18px color-mix(in srgb,var(--bg) 55%,transparent)}
 #campanitaBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #campanitaContador{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ac);color:var(--bg);border:1.5px solid var(--bg);font:800 12px/18px var(--font);text-align:center}
 #centroNotif{width:min(520px,94vw);max-height:88dvh}
