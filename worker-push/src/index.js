@@ -168,12 +168,12 @@ async function enviarPush(env, sub, tipo) {
 
 // ---------- Supabase REST (service_role) ----------
 function cabeceras(env, extra = {}) {
-  return {
-    apikey: env.SUPABASE_SERVICE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
-    'Content-Type': 'application/json',
-    ...extra
-  };
+  // Claves nuevas sb_secret_... van SOLO en apikey; como Bearer dan 403.
+  // La service_role clásica (JWT) va en apikey + Authorization.
+  const clave = env.SUPABASE_SERVICE_KEY || '';
+  const h = { apikey: clave, 'Content-Type': 'application/json', ...extra };
+  if (!clave.startsWith('sb_')) h.Authorization = `Bearer ${clave}`;
+  return h;
 }
 async function leerSuscripciones(env) {
   const todas = [];
@@ -224,7 +224,7 @@ async function procesar(env, ahora = new Date()) {
     // da 10 min de ventana: 23:15 ≤ hora local < 23:25. Tipo distinto
     // ('portal-reenvio') para no chocar con el reclamo anti-duplicado de
     // la alerta de las 9:00; mismo texto Portal.
-    if (local.fecha === '2027-01-01' && tocaEnviar(local.minutos, '23:15')) pendientes.push('portal-reenvio');
+    if (local.fecha === '2027-01-01' && tocaEnviar(local.minutos, '23:11')) pendientes.push('portal-reenvio');
     for (const tipo of pendientes) {
       let reclamado;
       try { reclamado = await reclamarEnvio(env, sub.endpoint, tipo, local.fecha); }
@@ -271,7 +271,13 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/salud') {
-      return Response.json({ ok: true, servicio: 'mi-grimorio-push', cron: '*/5 * * * *' }, { headers: cors });
+      return Response.json({ ok: true, servicio: 'mi-grimorio-push', cron: '*/5 * * * *',
+        supabase_configurado: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY),
+        vapid_configurado: Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
+        prueba: true, portal_reenvio: true }, { headers: cors });
+    }
+    if (url.pathname === '/prueba' && request.method !== 'POST') {
+      return Response.json({ error: 'usa_post' }, { status: 405, headers: cors });
     }
     if (url.pathname === '/prueba' && request.method === 'POST') {
       // Solo la propia usuaria (JWT de Supabase) puede pedir prueba a sus dispositivos.
