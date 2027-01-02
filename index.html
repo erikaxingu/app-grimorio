@@ -392,6 +392,7 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
     catch(e){d.remove();abierto=false;nativo(cola.shift());mostrar();}
   }
   window.alert=function(m){
+    try{window.__registrarNotificacion&&window.__registrarNotificacion({tipo:'aviso',titulo:'Aviso de GrimorIA',texto:String(m==null?'':m)})}catch(e){}
     cola.push(String(m==null?'':m));
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mostrar,{once:true});
     else mostrar();
@@ -500,6 +501,7 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
       caja.remove();
     });
     document.body.insertBefore(caja,document.body.firstChild);
+    try{window.__registrarNotificacion&&window.__registrarNotificacion({id:"festividad-"+hoy.getFullYear()+"-"+md+"-"+f.id,tipo:"festividad",titulo:f.titulo,texto:f.texto,seccion:"festividad"})}catch(e){}
   }
   if(document.body) mostrar(); else document.addEventListener("DOMContentLoaded",mostrar);
 })();
@@ -566,8 +568,128 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
     var festividad=document.getElementById("appiaFestividad");
     if(festividad&&festividad.parentNode)festividad.parentNode.insertBefore(caja,festividad.nextSibling);
     else document.body.insertBefore(caja,document.body.firstChild);
+    try{window.__registrarNotificacion&&window.__registrarNotificacion({id:"portal-1111-2027",tipo:"portal",titulo:"Hoy se abre el Portal 11:11",texto:"Mes 1, día 1 y 2+0+2+7=11. Nombra tu intención y lee tu carta para este portal.",seccion:"portal"})}catch(e){}
   }
   if(document.body)mostrar();else document.addEventListener("DOMContentLoaded",mostrar);
+})();
+</script>
+
+<!-- GrimorIA: campanita y centro de notificaciones -->
+<style>
+#campanitaBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:64px;z-index:61;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--linea);color:var(--oro);backdrop-filter:blur(6px);box-shadow:0 6px 18px color-mix(in srgb,var(--bg) 55%,transparent)}
+#campanitaBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#campanitaContador{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ac);color:var(--bg);border:1.5px solid var(--bg);font:800 12px/18px var(--font);text-align:center}
+#centroNotif{width:min(520px,94vw);max-height:88dvh}
+#centroNotif h3{margin:2px 52px 4px 0}
+#centroNotif .cn-sub{color:var(--mut);margin:0 0 14px;font-size:14.5px;line-height:1.5}
+.cn-lista{display:flex;flex-direction:column;gap:10px}
+.cn-item{width:100%;text-align:left;border-radius:18px;padding:14px 16px;background:linear-gradient(165deg,color-mix(in srgb,var(--card) 94%,transparent),color-mix(in srgb,var(--bg) 72%,transparent));border:1px solid var(--linea);color:var(--ink)}
+.cn-item.nueva{border-color:var(--oro);box-shadow:0 0 0 1px var(--oro),0 10px 24px color-mix(in srgb,var(--bg) 55%,transparent)}
+.cn-item b{display:block;font-family:var(--hfont);color:var(--oro);font-size:16px;line-height:1.35}
+.cn-item span{display:block;color:var(--ink);font-size:14.5px;line-height:1.5;margin-top:3px;white-space:pre-line}
+.cn-item small{display:block;color:var(--mut);font-size:12.5px;margin-top:7px}
+.cn-nueva{display:inline-block!important;color:var(--bg)!important;background:var(--oro);border-radius:999px;padding:1px 8px;font-size:11px!important;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin:0 0 7px!important}
+.cn-vacio{text-align:center;color:var(--mut);padding:26px 10px;line-height:1.6}
+.cn-acciones{display:flex;justify-content:flex-end;margin-top:16px}
+</style>
+<script>
+(function(){
+  function usuaria(){try{return window.__grimorioUsuarioId||localStorage.getItem('grimorio_usuario_actual')||'invitada'}catch(e){return 'invitada'}}
+  function clave(){return 'grimoria_notificaciones_'+usuaria()}
+  function leer(){try{var a=JSON.parse(localStorage.getItem(clave())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function guardar(a){try{localStorage.setItem(clave(),JSON.stringify(a.slice(0,120)))}catch(e){}}
+  function actualizar(){
+    var b=document.getElementById('campanitaContador');if(!b)return;
+    var n=leer().filter(function(x){return !x.leida}).length;
+    b.hidden=!n;b.textContent=n>99?'99+':String(n);
+    var btn=document.getElementById('campanitaBtn');
+    if(btn)btn.setAttribute('aria-label','Notificaciones'+(n?', '+n+' sin leer':''));
+  }
+  window.__actualizarCampanita=actualizar;
+  window.__registrarNotificacion=function(n){
+    if(!n||!n.titulo)return;
+    var a=leer(),id=n.id||('n-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));
+    if(a.some(function(x){return x.id===id}))return;
+    a.unshift({id:id,tipo:n.tipo||'aviso',titulo:String(n.titulo),texto:String(n.texto||''),seccion:n.seccion||'',fecha:new Date().toISOString(),leida:false});
+    guardar(a);actualizar();
+  };
+  function fechaBonita(iso){
+    try{return new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(iso))}catch(e){return ''}
+  }
+  function ir(n){
+    var d=document.getElementById('centroNotif');if(d&&d.open)d.close();
+    if(n.seccion==='portal'){
+      var p=document.getElementById('grimorioPortal1111');
+      if(p){p.scrollIntoView({behavior:'smooth',block:'start'});return}
+      location.href='/?portal=1111';return;
+    }
+    if(n.seccion==='festividad'){
+      var f=document.getElementById('appiaFestividad');
+      if(f){f.scrollIntoView({behavior:'smooth',block:'start'});return}
+      window.scrollTo({top:0,behavior:'smooth'});return;
+    }
+    if(n.seccion==='carta'||n.seccion==='horoscopo'){
+      var id=n.seccion==='carta'?'seccionCartaDia':'seccionHoroscopo';
+      if(document.getElementById(id)&&window.__abrirSeccion){window.__abrirSeccion(n.seccion);return}
+      location.href='/?seccion='+n.seccion;return;
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function abrir(){
+    var d=document.getElementById('centroNotif');if(!d)return;
+    var a=leer(),nuevas=a.filter(function(x){return !x.leida}).map(function(x){return x.id});
+    d.replaceChildren();
+    var cerrar=document.createElement('button');cerrar.type='button';cerrar.className='cerrarX';cerrar.textContent='×';cerrar.setAttribute('aria-label','Cerrar notificaciones');cerrar.onclick=function(){d.close()};
+    var h=document.createElement('h3');h.textContent='Notificaciones';
+    var sub=document.createElement('p');sub.className='cn-sub';sub.textContent=nuevas.length?'Tienes '+nuevas.length+(nuevas.length===1?' nueva':' nuevas')+'. Toca una para ir a su sección.':'Tus avisos nuevos y pasados, en un solo lugar.';
+    d.append(cerrar,h,sub);
+    if(!a.length){
+      var v=document.createElement('p');v.className='cn-vacio';v.textContent='Todavía no tienes notificaciones. Aquí verás tu carta, tu horóscopo, saludos y avisos de GrimorIA.';
+      d.append(v);
+    }else{
+      var lista=document.createElement('div');lista.className='cn-lista';
+      a.forEach(function(n){
+        var b=document.createElement('button');b.type='button';b.className='cn-item'+(nuevas.includes(n.id)?' nueva':'');
+        if(nuevas.includes(n.id)){var e=document.createElement('span');e.className='cn-nueva';e.textContent='Nueva';b.append(e)}
+        var t=document.createElement('b');t.textContent=n.titulo;
+        var x=document.createElement('span');x.textContent=n.texto;
+        var f=document.createElement('small');f.textContent=fechaBonita(n.fecha);
+        b.append(t,x,f);b.onclick=function(){ir(n)};lista.append(b);
+      });
+      d.append(lista);
+      var acciones=document.createElement('div');acciones.className='cn-acciones';
+      var borrar=document.createElement('button');borrar.type='button';borrar.textContent='Borrar historial';
+      borrar.onclick=function(){if(confirm('¿Borrar todo tu historial de notificaciones?')){guardar([]);actualizar();abrir()}};
+      acciones.append(borrar);d.append(acciones);
+    }
+    if(!d.open)d.showModal();
+    /* Al abrir quedan leídas; la marca Nueva se conserva en esta vista. */
+    guardar(a.map(function(x){x.leida=true;return x}));actualizar();
+  }
+  function montar(){
+    if(document.getElementById('campanitaBtn'))return;
+    var b=document.createElement('button');b.type='button';b.id='campanitaBtn';b.title='Notificaciones';
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span id="campanitaContador" hidden></span>';
+    b.onclick=abrir;
+    var d=document.createElement('dialog');d.id='centroNotif';d.setAttribute('aria-label','Centro de notificaciones');
+    document.body.append(b,d);actualizar();
+    /* Apertura desde push: Portal, carta u horóscopo quedan en el historial. */
+    try{
+      var q=new URLSearchParams(location.search),hoy=new Date().toISOString().slice(0,10);
+      if(q.get('portal')==='1111')window.__registrarNotificacion({id:'portal-1111-2027',tipo:'portal',titulo:'Hoy se abre el Portal 11:11',texto:'Mes 1, día 1 y 2+0+2+7=11. Nombra tu intención y lee tu carta para este portal.',seccion:'portal'});
+      if(q.get('seccion')==='carta')window.__registrarNotificacion({id:'carta-'+hoy,tipo:'carta',titulo:'Tu carta del día te espera',texto:'El tarot tiene un mensaje para ti. Descubre qué carta acompaña tu jornada.',seccion:'carta'});
+      if(q.get('seccion')==='horoscopo')window.__registrarNotificacion({id:'horoscopo-'+hoy,tipo:'horoscopo',titulo:'Tu cielo tiene un mensaje para ti',texto:'Tu horóscopo de hoy está listo. Descubre qué energías acompañan tu signo.',seccion:'horoscopo'});
+    }catch(e){}
+    if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){
+      if(!e.data||e.data.tipo!=='abrir-seccion')return;
+      var sec=e.data.seccion,hoy=new Date().toISOString().slice(0,10);
+      if(sec==='portal')window.__registrarNotificacion({id:'portal-1111-2027',tipo:'portal',titulo:'Hoy se abre el Portal 11:11',texto:'Mes 1, día 1 y 2+0+2+7=11. Nombra tu intención y lee tu carta para este portal.',seccion:'portal'});
+      if(sec==='carta')window.__registrarNotificacion({id:'carta-'+hoy,tipo:'carta',titulo:'Tu carta del día te espera',texto:'El tarot tiene un mensaje para ti.',seccion:'carta'});
+      if(sec==='horoscopo')window.__registrarNotificacion({id:'horoscopo-'+hoy,tipo:'horoscopo',titulo:'Tu cielo tiene un mensaje para ti',texto:'Tu horóscopo de hoy está listo.',seccion:'horoscopo'});
+      if(sec==='portal')setTimeout(function(){ir({seccion:'portal'})},350);
+    });
+  }
+  if(document.body)montar();else document.addEventListener('DOMContentLoaded',montar);
 })();
 </script>
 <header id="h"></header><div id="coloresBar"><button type="button" id="instalarBtn" hidden>Poner en pantalla de inicio</button><button type="button" id="coloresBtn" hidden>Tema</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div><p class="sync" id="syncEstado" aria-live="polite"></p><nav id="nav"></nav><main id="m"></main>
@@ -1264,6 +1386,7 @@ function cartaDiaCard(){
  const fig=cartaVisual({...c,invertida:r.invertida},'',true);
  if(c.mayor){fig.classList.add('tocable');fig.title='Ver ficha completa';fig.onclick=()=>abrirFichaArcano(c)}
  const sec=(t,txt,cls='')=>el('div',{className:'cartaDiaSeccion '+cls},el('b',{textContent:t}),el('p',{textContent:txt}));
+ try{window.__registrarNotificacion&&window.__registrarNotificacion({id:'carta-'+r.fecha,tipo:'carta',titulo:'Tu carta del día: '+r.nombre,texto:r.orientacion+' · '+i.mensaje,seccion:'carta'})}catch(e){}
  return el('div',{className:'card cartaDia',id:'seccionCartaDia'},
   el('p',{className:'cartaDiaKicker',textContent:'☾ Carta del día'}),
   el('div',{className:'cartaDiaVisual'},fig),
@@ -1520,6 +1643,7 @@ el('div',{className:'acts'},btn('Guardar y ver mi día',()=>{
 db.nacimiento=nac.value;db.signo=signoSel.value||signoDeFecha(nac.value);
 if(!db.signo||!db.nacimiento)return alert('Elige tu signo y tu fecha de nacimiento.');
 save();ensureDia();render()},'pri')));_dc.id='seccionHoroscopo';return _dc}
+try{window.__registrarNotificacion&&window.__registrarNotificacion({id:'horoscopo-'+today()+'-'+db.signo,tipo:'horoscopo',titulo:'Tu horóscopo de '+db.signo,texto:d.horo,seccion:'horoscopo'})}catch(e){}
 const _dc=card(el('b',{textContent:'Tu día sincronizado'}),
 '\nHoróscopo de '+db.signo+': '+d.horo+
 '\nNúmeros de la suerte: '+d.suerte.join(', ')+
@@ -5562,7 +5686,7 @@ el('p',{textContent:'El grimorio ordena la noche en cinco umbrales. Toca cada un
 el('div',{className:'acts'},...umbrales.map(([etiqueta,nombre])=>btn(etiqueta,()=>{const g=GRIMORIO_SUENOS.find(x=>x[1]===nombre);if(g)abrirSimbolo(g)})))));
 return out}
 
-function render(){window.__temaSesion=temaValido(window.__temaSesion||(typeof db!=='undefined'&&db&&db.tema));document.documentElement.dataset.t=window.__temaSesion;
+function render(){try{window.__grimorioUsuarioId=(sessionUser&&(sessionUser.id||sessionUser.email))||'invitada';localStorage.setItem('grimorio_usuario_actual',window.__grimorioUsuarioId);window.__actualizarCampanita&&window.__actualizarCampanita()}catch(e){}window.__temaSesion=temaValido(window.__temaSesion||(typeof db!=='undefined'&&db&&db.tema));document.documentElement.dataset.t=window.__temaSesion;
 const cab=[el('img',{className:'logoCab',src:logoTema(window.__temaSesion),alt:'GrimorIA'}),el('span',{className:'saludoCab',textContent:'Tu magia de hoy comienza aquí'})];
 if(sessionUser&&activada){const pf=btn('',()=>settings(),'perfilCab');pf.setAttribute('aria-label','Mi espacio y configuración');pf.append(ico('modEspacio'));cab.push(pf)}
 const coloresBtn=$('#coloresBtn');coloresBtn.hidden=false;cab.push(coloresBtn);
