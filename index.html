@@ -470,20 +470,55 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
 #grimorioPortal1111 .gp-cuenta{margin:12px auto 0;color:#ffe9a8;font-size:clamp(18px,5vw,24px);line-height:1.35}
 #grimorioPortal1111 .gp-texto{margin:10px auto 0;max-width:540px;font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;color:#fff5e6}
 #grimorioPortal1111 .gp-cerrar{position:absolute;z-index:2;top:10px;right:10px;width:38px;height:38px;border:1px solid rgba(212,175,55,.8);border-radius:999px;background:rgba(255,245,230,.12);color:#fff5e6;font-size:22px;line-height:1;cursor:pointer}
+#grimorioPortal1111 .gp-leer{margin:16px auto 2px;display:inline-block;border:1px solid #d4af37;border-radius:999px;background:linear-gradient(145deg,#d4af37,#b98a2f);color:#2b0714;font-family:system-ui,-apple-system,sans-serif;font-size:15px;font-weight:800;padding:12px 22px;cursor:pointer;box-shadow:0 8px 22px rgba(212,175,55,.35)}
+#grimorioPortal1111 .gp-carta{margin:18px auto 4px;max-width:480px;border:1px solid rgba(212,175,55,.55);border-radius:18px;background:rgba(22,3,11,.55);padding:18px 18px 16px}
+#grimorioPortal1111 .gp-carta .figVisual{margin:0 auto;max-width:170px}
+#grimorioPortal1111 .gp-carta .figVisual svg{width:100%;height:auto;display:block}
+#grimorioPortal1111 .gp-carta h3{margin:12px 0 2px;font-size:26px;color:#ffe9a8}
+#grimorioPortal1111 .gp-orientacion{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#e8c96a}
+#grimorioPortal1111 .gp-significado,#grimorioPortal1111 .gp-mensaje{margin:10px auto 0;font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;color:#fff5e6;text-align:left}
+#grimorioPortal1111 .gp-mensaje{border-top:1px solid rgba(212,175,55,.4);padding-top:10px}
+#grimorioPortal1111 .gp-acciones{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#grimorioPortal1111 .gp-otra,#grimorioPortal1111 .gp-cerrarCarta{border:1px solid rgba(212,175,55,.8);border-radius:999px;background:rgba(255,245,230,.12);color:#fff5e6;font-family:system-ui,-apple-system,sans-serif;font-size:14px;font-weight:700;padding:10px 18px;cursor:pointer}
+#grimorioPortal1111 .gp-otra{background:linear-gradient(145deg,#d4af37,#b98a2f);color:#2b0714}
 </style>
 <script>
 (function(){
   var hoy=new Date();
-  if(hoy.getFullYear()!==2027||hoy.getMonth()!==0||hoy.getDate()!==1)return;
-  var clave="grimorio-portal-1111-2027-01-01-vista";
-  try{if(localStorage.getItem(clave)==="1")return;}catch(e){}
+  var desdeAlerta=false;
+  try{desdeAlerta=new URLSearchParams(location.search).get("portal")==="1111";}catch(e){}
+  if(!desdeAlerta&&(hoy.getFullYear()!==2027||hoy.getMonth()!==0||hoy.getDate()!==1))return;
+  var clave="grimorio-portal-1111-2027-01-01-vista-v2";
+  try{if(!desdeAlerta&&localStorage.getItem(clave)==="1")return;}catch(e){}
   function mostrar(){
     if(document.getElementById("grimorioPortal1111"))return;
     try{localStorage.setItem(clave,"1");}catch(e){}
     var caja=document.createElement("section");
     caja.id="grimorioPortal1111";caja.setAttribute("role","status");caja.setAttribute("aria-label","Portal 11:11");
-    caja.innerHTML='<button type="button" class="gp-cerrar" aria-label="Cerrar ventana del Portal 11:11">×</button><p class="gp-kicker">Hoy se abre el portal</p><h2>Portal 11:11</h2><p class="gp-cuenta">Mes 1 · Día 1<br>2 + 0 + 2 + 7 = 11</p><p class="gp-texto">A las 11:11, respira, nombra tu intención y deja que el año la reciba. GrimorIA te acompaña.</p>';
+    caja.innerHTML='<button type="button" class="gp-cerrar" aria-label="Cerrar ventana del Portal 11:11">×</button><p class="gp-kicker">Hoy se abre el portal</p><h2>Portal 11:11</h2><p class="gp-cuenta">Mes 1 · Día 1<br>2 + 0 + 2 + 7 = 11</p><p class="gp-texto">A las 11:11, respira, nombra tu intención y deja que el año la reciba. GrimorIA te acompaña.</p><button type="button" class="gp-leer">Leer tu carta para este portal</button><div class="gp-resultado" aria-live="polite"></div>';
     caja.querySelector(".gp-cerrar").addEventListener("click",function(){caja.remove();});
+    function sacarCarta(){
+      var zona=caja.querySelector(".gp-resultado");
+      if(typeof MAZO==="undefined"||!MAZO.length){zona.textContent="El mazo se está cargando, toca de nuevo en un momento.";return;}
+      var c=MAZO[Math.floor(Math.random()*MAZO.length)];
+      var invertida=Math.random()<0.3;
+      var carta=Object.assign({},c,{invertida:invertida});
+      var cajaCarta=document.createElement("div");cajaCarta.className="gp-carta";
+      if(typeof cartaVisual==="function"){try{cajaCarta.appendChild(cartaVisual(carta,"",true));}catch(e){}}
+      var nombre=document.createElement("h3");nombre.textContent=c.nombre;cajaCarta.appendChild(nombre);
+      var orientacion=document.createElement("p");orientacion.className="gp-orientacion";orientacion.textContent=invertida?"Invertida":"Derecha";cajaCarta.appendChild(orientacion);
+      var significado=document.createElement("p");significado.className="gp-significado";significado.textContent=invertida?c.invertido:c.derecho;cajaCarta.appendChild(significado);
+      var mensaje=document.createElement("p");mensaje.className="gp-mensaje";
+      mensaje.textContent="Mensaje para este portal: "+c.nombre+" te acompaña al cruzar el 11:11. Nombra tu intención en voz alta y deja que esta carta sea tu primera acción del año: "+(invertida?"primero reconoce lo que pide atención por dentro, sin forzarlo.":"actúa en su dirección hoy, con un paso concreto y visible.");
+      cajaCarta.appendChild(mensaje);
+      var acciones=document.createElement("div");acciones.className="gp-acciones";
+      var otra=document.createElement("button");otra.type="button";otra.className="gp-otra";otra.textContent="Sacar otra carta";otra.addEventListener("click",sacarCarta);
+      var cerrar=document.createElement("button");cerrar.type="button";cerrar.className="gp-cerrarCarta";cerrar.textContent="Cerrar";cerrar.addEventListener("click",function(){caja.remove();});
+      acciones.appendChild(otra);acciones.appendChild(cerrar);cajaCarta.appendChild(acciones);
+      zona.replaceChildren(cajaCarta);
+      cajaCarta.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+    caja.querySelector(".gp-leer").addEventListener("click",sacarCarta);
     var festividad=document.getElementById("appiaFestividad");
     if(festividad&&festividad.parentNode)festividad.parentNode.insertBefore(caja,festividad.nextSibling);
     else document.body.insertBefore(caja,document.body.firstChild);
