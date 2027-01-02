@@ -1,13 +1,23 @@
 name = "mi-grimorio-push"
-main = "index.js"
-compatibility_date = "2026-12-30"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
 workers_dev = true
+
+# Cron cada 5 minutos (UTC). El Worker convierte a la zona horaria
+# de cada usuaria y solo envía dentro de la ventana de su horario.
+[triggers]
+crons = ["*/5 * * * *"]
 
 [vars]
 SUPABASE_URL = "https://zyqpdvktmkwxwnrlsdkz.supabase.co"
 APP_URL = "https://app-grimorio.pages.dev"
+# Clave PÚBLICA VAPID (la misma que va en index.html). No es secreta.
 VAPID_PUBLIC_KEY = "BPXcViW3zkoXDWnGRPtBtyGe42OsuAOPUKvcNSWIjyb9Job7F1pvyyXF2NCVjHPFdBt43fC1VzYrEOur6OdaU8c"
 VAPID_SUBJECT = "mailto:notificaciones@app-grimorio.pages.dev"
 
-[triggers]
-crons = ["*/5 * * * *"]
+# Secrets (wrangler secret put ...), NUNCA en este archivo:
+#   SUPABASE_SERVICE_KEY   service_role key de Supabase
+#   VAPID_PRIVATE_KEY      clave privada VAPID (base64url)
+
+[observability]
+enabled = true
