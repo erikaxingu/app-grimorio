@@ -1,6 +1,6 @@
 // GrimorIA — service worker prudente: HTML siempre desde la red para no servir versiones viejas.
-const CACHE = 'grimoria-v14';
-const ESTATICOS = ['tarjeta-2027-appia.png','icono-192.png', 'icono-app.png', 'apple-touch-icon.png', 'favicon.png', 'og-mi-grimorio.jpg', 'logo-mi-grimorio-transparente.png'];
+const CACHE = 'grimoria-v15';
+const ESTATICOS = ['tarjeta-2027-appia.png','icono-192.png', 'icono-app.png', 'apple-touch-icon.png', 'favicon.png', 'og-mi-grimorio.jpg', 'logo-grimoria-rosa.png','logo-grimoria-crema.png','logo-grimoria-verde.png','logo-grimoria-multi.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ESTATICOS)).catch(() => {}));
   self.skipWaiting();

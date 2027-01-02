@@ -122,7 +122,7 @@ header{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 2px}
 header .nombreCab{font-size:clamp(27px,7.2vw,37px)}
 header .esloganCab{font-size:13px;font-weight:500;color:var(--mut);letter-spacing:.06em;margin-top:1px}
 header .saludoCab{display:block;font-family:var(--font);font-size:15.5px;color:var(--ink);margin-top:7px}
-header .logoCab{display:block;width:min(70px,22vw);height:auto;margin:0 auto;background:none;border:none;border-radius:0;box-shadow:none}
+header .logoCab{display:block;width:min(150px,44vw);height:auto;margin:0 auto;background:none;border:none;border-radius:0;box-shadow:none}
 
 #coloresBtn,#salirBtn{display:none!important}
 #coloresBar{padding-top:0}
@@ -694,6 +694,9 @@ const $=s=>document.querySelector(s),KEY='grimorio_v1';
 const TEMAS_BRUJA=['mistico-imperial','bruja-nocturna','rosa-alquimia','bosque-sagrado','lunar','noche-pistacho','loto-lunar','sangre-loto','amatista-nocturna','oro-medianoche'];
 const MAPA_TEMAS={'bosque-medianoche':'noche-pistacho','bruja-cosmica':'mistico-imperial','bruja-botanica':'bosque-sagrado','bruja-ancestral':'bruja-nocturna','bruja-astral':'lunar','bruja-encantadora':'rosa-alquimia','bruja-alquimista':'bruja-nocturna','noche-oro':'mistico-imperial','grimorio':'mistico-imperial','appia':'bosque-sagrado','bosque-mistico':'bosque-sagrado','bosque':'bosque-sagrado','vino-luna':'bruja-nocturna','appia-oscuro':'bruja-nocturna','obsidiana':'lunar','blue-klein':'lunar','amanecer-bruja':'rosa-alquimia','appia-claro':'rosa-alquimia','rosa':'rosa-alquimia','pergamino':'bruja-nocturna','':'mistico-imperial'};
 const temaValido=t=>TEMAS_BRUJA.includes(t)?t:(MAPA_TEMAS[t||'']||'mistico-imperial');
+const LOGO_TEMA={'mistico-imperial':'logo-grimoria-crema.png','bruja-nocturna':'logo-grimoria-crema.png','rosa-alquimia':'logo-grimoria-rosa.png','bosque-sagrado':'logo-grimoria-verde.png','lunar':'logo-grimoria-crema.png','noche-pistacho':'logo-grimoria-crema.png','loto-lunar':'logo-grimoria-rosa.png','sangre-loto':'logo-grimoria-crema.png','amatista-nocturna':'logo-grimoria-crema.png','oro-medianoche':'logo-grimoria-crema.png'};
+const logoTema=t=>LOGO_TEMA[temaValido(t)]||'logo-grimoria-crema.png';
+const pintarLogo=()=>{document.querySelectorAll('img.logoCab').forEach(i=>{const src=logoTema(document.documentElement.dataset.t);if(!i.src.endsWith(src))i.src=src})};
 let universoAbierto=null;
 const MODULOS_PORTAL=['inicio','ajustes','deidad','natal','grimorio','saberes','diario','lecturas','consultas','suenos','altar','trabajos','pocimas','alquimia','calendario','aquelarre'];
 const iconoModulo=k=>({inicio:'modInicio',ajustes:'modEspacio',deidad:'modDeidad',grimorio:'modGrimorio',saberes:'modSaberes',diario:'modDiario',lecturas:'modLecturas',consultas:'modConsultas',suenos:'modSuenos',altar:'modAltar',trabajos:'modTrabajos',pocimas:'modPocimas',natal:'modNatal',alquimia:'modAlquimia',calendario:'modCalendario',aquelarre:'modAquelarre'}[k]||'estrella');
@@ -5481,7 +5484,7 @@ el('div',{className:'acts'},...umbrales.map(([etiqueta,nombre])=>btn(etiqueta,()
 return out}
 
 function render(){window.__temaSesion=temaValido(window.__temaSesion||(typeof db!=='undefined'&&db&&db.tema));document.documentElement.dataset.t=window.__temaSesion;
-const cab=[el('img',{className:'logoCab',src:'logo-mi-grimorio-transparente.png',alt:'GrimorIA'}),el('span',{className:'saludoCab',textContent:'Tu magia de hoy comienza aquí'})];
+const cab=[el('img',{className:'logoCab',src:logoTema(window.__temaSesion),alt:'GrimorIA'}),el('span',{className:'saludoCab',textContent:'Tu magia de hoy comienza aquí'})];
 if(sessionUser&&activada){const pf=btn('',()=>settings(),'perfilCab');pf.setAttribute('aria-label','Mi espacio y configuración');pf.append(ico('modEspacio'));cab.push(pf)}
 const coloresBtn=$('#coloresBtn');coloresBtn.hidden=false;cab.push(coloresBtn);
 $('#h').replaceChildren(...cab);
@@ -5516,7 +5519,7 @@ const TEMAS=[['mistico-imperial','Místico Imperial','Ciruela, morado profundo y
 ['sangre-loto','Sangre de Loto','Vino casi negro, loto intenso y dorado',['#17060D','#3D0A1C','#7A1030','#E75480','#D8B98A']],
 ['amatista-nocturna','Amatista Nocturna','Amatista oscuro, lavanda y pistacho suave',['#150B26','#2E1B52','#5B3A8E','#B79CED','#B5CC8E']],
 ['oro-medianoche','Oro de Medianoche','Negro azulado, dorado y loto pálido',['#070D1A','#16233D','#2A3A5F','#E3B84F','#F2C9D8']]];
-const aplicar=(t,guardar)=>{t=temaValido(t);window.__temaSesion=t;document.documentElement.dataset.t=t;try{window.GrimorioStorage?GrimorioStorage.set(K,t,{sellar:true}):localStorage.setItem(K,t)}catch{}
+const aplicar=(t,guardar)=>{t=temaValido(t);window.__temaSesion=t;document.documentElement.dataset.t=t;try{pintarLogo()}catch{}try{window.GrimorioStorage?GrimorioStorage.set(K,t,{sellar:true}):localStorage.setItem(K,t)}catch{}
 if(guardar){try{if(typeof db!=='undefined'&&db){db.tema=t;save()}}catch{}}};
 let guardado=null;try{guardado=localStorage.getItem(K)}catch{}
 aplicar(guardado||window.__temaSesion);
