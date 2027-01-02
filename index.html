@@ -506,7 +506,7 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
   if(document.body) mostrar(); else document.addEventListener("DOMContentLoaded",mostrar);
 })();
 </script>
-<!-- GrimorIA: Portal 11:11 · solo 1 de enero de 2027, una vez -->
+<!-- GrimorIA: Portal 11:11 · 1 de enero de 2027, en cada apertura -->
 <style>
 #grimorioPortal1111{position:relative;z-index:59;margin:10px auto 4px;width:min(680px,calc(100% - 24px));box-sizing:border-box;border:1px solid var(--linea);border-radius:22px;padding:24px 54px 22px;color:var(--ink);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--oro) 28%,transparent),transparent 52%),linear-gradient(145deg,var(--bg),var(--tinta3) 48%,color-mix(in srgb,var(--ac2) 72%,var(--bg)));box-shadow:0 16px 38px color-mix(in srgb,var(--bg) 55%,transparent);text-align:center;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
 #grimorioPortal1111:before,#grimorioPortal1111:after{content:"☾ ✦ ☽";position:absolute;top:10px;color:var(--oro);font-size:14px;letter-spacing:5px;opacity:.9}
@@ -534,11 +534,8 @@ footer{color:color-mix(in srgb,var(--mut) 82%,transparent)}
   var desdeAlerta=false;
   try{desdeAlerta=new URLSearchParams(location.search).get("portal")==="1111";}catch(e){}
   if(!desdeAlerta&&(hoy.getFullYear()!==2027||hoy.getMonth()!==0||hoy.getDate()!==1))return;
-  var clave="grimorio-portal-1111-2027-01-01-vista-v2";
-  try{if(!desdeAlerta&&localStorage.getItem(clave)==="1")return;}catch(e){}
   function mostrar(){
     if(document.getElementById("grimorioPortal1111"))return;
-    try{localStorage.setItem(clave,"1");}catch(e){}
     var caja=document.createElement("section");
     caja.id="grimorioPortal1111";caja.setAttribute("role","status");caja.setAttribute("aria-label","Portal 11:11");
     caja.innerHTML='<button type="button" class="gp-cerrar" aria-label="Cerrar ventana del Portal 11:11">×</button><p class="gp-kicker">Hoy se abre el portal</p><h2>Portal 11:11</h2><p class="gp-cuenta">Mes 1 · Día 1<br>2 + 0 + 2 + 7 = 11</p><p class="gp-texto">A las 11:11, respira, nombra tu intención y deja que el año la reciba. GrimorIA te acompaña.</p><button type="button" class="gp-leer">Leer tu carta para este portal</button><div class="gp-resultado" aria-live="polite"></div>';
